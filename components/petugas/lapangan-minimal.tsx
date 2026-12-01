@@ -8,6 +8,16 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, Save, Camera, Sparkles } from "lucide-react";
 
+type LapanganPayload = {
+  hasilPanen?: number;
+  pemupukan?: string | null;
+  pengobatan?: string | null;
+  status?: string;
+  tinggiM?: number | null;
+  lingkarBatangCm?: number | null;
+  phTanah?: number | null;
+};
+
 export function PetugasLapanganMinimal({
   pohon,
   panenTerakhir,
@@ -73,7 +83,7 @@ export function PetugasLapanganMinimal({
     try {
       const token = localStorage.getItem("token") || "";
       // 1. Snapshot jika ada perubahan status/pupuk/obat + panen kali ini (kosong = tidak panen)
-      const payload: any = {};
+      const payload: LapanganPayload = {};
       const panenInput = form.hasilPanen.trim();
       if (panenInput !== "") {
         const n = Number(panenInput);
@@ -135,8 +145,8 @@ export function PetugasLapanganMinimal({
       setPreview(null);
       // small reload to refresh history
       setTimeout(() => window.location.reload(), 900);
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal simpan lapangan");
     } finally {
       setLoading(false);
     }

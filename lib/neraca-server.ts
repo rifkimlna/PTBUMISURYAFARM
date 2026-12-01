@@ -403,7 +403,7 @@ export async function getNeracaSnapshot(
   // total nilai opname awal untuk modal
   let totalNilaiOpnameAwal = 0;
   for (const val of masukNilaiByBarang.values()) totalNilaiOpnameAwal += val;
-  let totalNilaiOpname = totalNilaiOpnameAwal;
+  const totalNilaiOpname = totalNilaiOpnameAwal;
   for (const b of barang) {
     const qty = (b.stokAwal ?? 0) + (stokByBarang.get(b.id) ?? 0);
     if (qty === 0) continue;

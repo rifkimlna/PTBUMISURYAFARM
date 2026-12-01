@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, signToken } from "@/lib/auth";
+import { hashPassword, signToken, type Role } from "@/lib/auth";
 import { registerSchema } from "@/lib/validations/authValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       email: user.email,
       nama: user.nama,
-      role: user.role as any,
+      role: user.role as Role,
     });
 
     return successResponse({ user, token }, "Registrasi berhasil", 201);

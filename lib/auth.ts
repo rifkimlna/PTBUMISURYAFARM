@@ -2,7 +2,10 @@ import bcrypt from "bcryptjs";
 import * as jose from "jose";
 import type { NextRequest } from "next/server";
 
-// Secret - fallback untuk dev, wajib diisi di production
+// Secret - fallback hanya untuk dev; production wajib punya JWT_SECRET.
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET wajib diisi di production");
+}
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-pt-bst-please-change-in-production-32chars!";
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 

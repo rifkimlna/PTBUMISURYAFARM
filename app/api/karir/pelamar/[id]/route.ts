@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
+import { deleteCvFile } from "@/lib/storage";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 
 const patchSchema = z.object({
@@ -31,7 +32,14 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
 
   try {
     const { id } = await params;
+    const pelamar = await prisma.pelamar.findUnique({
+      where: { id },
+      select: { id: true, cvUrl: true },
+    });
+    if (!pelamar) return errorResponse("Pelamar tidak ditemukan", 404);
+
     await prisma.pelamar.delete({ where: { id } });
+    await deleteCvFile(pelamar.cvUrl);
     return successResponse(null, "Pelamar dihapus");
   } catch (e) {
     return errorResponse(e instanceof Error ? e.message : "Gagal menghapus pelamar", 500);

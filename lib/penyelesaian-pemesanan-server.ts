@@ -149,8 +149,8 @@ export async function getPenyelesaianSnapshot(
       : Promise.resolve([]),
     ids.length > 0
       ? prisma.dokumenPenjualan.findMany({
-          where: { tipe: "PENAGIHAN", referensiIds: { hasSome: ids } },
-          select: { id: true, total: true, tagihanId: true, referensiIds: true },
+          where: { tipe: "PENAGIHAN", referensi: { some: { refId: { in: ids } } } },
+          select: { id: true, total: true, tagihanId: true, referensi: { select: { refId: true } } },
         })
       : Promise.resolve([]),
   ]);
@@ -177,7 +177,7 @@ export async function getPenyelesaianSnapshot(
   const fakturPerPesanan = new Map<string, { total: number; bayar: number }>();
   for (const f of faktur) {
     const bayarFaktur = f.tagihanId ? (bayarPerTagihan.get(f.tagihanId) ?? 0) : 0;
-    for (const ref of f.referensiIds) {
+    for (const ref of f.referensi.map((r) => r.refId)) {
       if (!ids.includes(ref)) continue;
       const cur = fakturPerPesanan.get(ref) ?? { total: 0, bayar: 0 };
       cur.total += num(f.total);

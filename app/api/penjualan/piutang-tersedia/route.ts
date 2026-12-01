@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       where: {
         tipe: "PIUTANG",
         status: { not: "LUNAS" },
-        ...(q ? { pihak: { contains: q, mode: "insensitive" } } : {}),
+        ...(q ? { pihak: { contains: q } } : {}),
       },
       orderBy: { jatuhTempo: "asc" },
       take: 50,

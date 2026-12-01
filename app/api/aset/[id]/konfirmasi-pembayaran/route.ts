@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { konfirmasiPembayaranSchema } from "@/lib/validations/keuanganValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { hitungSusut } from "@/lib/aset";
@@ -20,8 +20,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
   if (auth instanceof Response) return auth;
 
-  const session = await getSessionFromRequest(req);
-  const adminIdFromSession = (session as { userId?: string } | null)?.userId || null;
+  const adminIdFinal = auth.userId;
 
   const { id } = await params;
   try {
@@ -99,11 +98,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
     const sumberDana =
       akunPenerimaKode === "1101" ? "KAS" : akunPenerimaKode === "1103" ? "BANK" : "TABUNGAN";
-
-    const adminIdFinal: string | null = adminIdFromSession || (await prisma.user.findFirst({ select: { id: true } }))?.id || null;
-    if (!adminIdFinal) {
-      return errorResponse("Admin tidak ditemukan", 500);
-    }
 
     const untungRugi = Math.round(hargaJual - nilaiBuku);
 

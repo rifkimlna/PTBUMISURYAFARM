@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
-import { createPohonSchema, queryPohonSchema } from "@/lib/validations/pohonValidation";
+import { requireAuthAndRole } from "@/lib/auth";
+import { createPohonSchema, queryPohonSchema, type CreatePohonInput } from "@/lib/validations/pohonValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { uploadFotoLapangan, parseFotoFromFormData } from "@/lib/storage";
 import { ZodError } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 
 // GET /api/pohon - list (SUPER_ADMIN, ADMIN_PERTANIAN, PETUGAS_LAPANGAN read-only utk daftar blok)
 export async function GET(req: NextRequest) {
@@ -19,8 +20,8 @@ export async function GET(req: NextRequest) {
       varietas: searchParams.get("varietas") || undefined,
       namaPohon: searchParams.get("namaPohon") || undefined,
       koordinat: searchParams.get("koordinat") || undefined,
-      hasGeotag: (searchParams.get("hasGeotag") as any) || undefined,
-      kategoriUkuran: (searchParams.get("kategoriUkuran") as any) || undefined,
+      hasGeotag: searchParams.get("hasGeotag") || undefined,
+      kategoriUkuran: searchParams.get("kategoriUkuran") || undefined,
       minTinggi: searchParams.get("minTinggi") || undefined,
       maxTinggi: searchParams.get("maxTinggi") || undefined,
       phMin: searchParams.get("phMin") || undefined,
@@ -33,14 +34,14 @@ export async function GET(req: NextRequest) {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
 
-    const where: any = {};
-    if (query.lokasiBlok) where.lokasiBlok = { contains: query.lokasiBlok, mode: "insensitive" };
+    const where: Prisma.PohonWhereInput = {};
+    if (query.lokasiBlok) where.lokasiBlok = { contains: query.lokasiBlok };
     if (query.status) where.status = query.status;
-    if (query.varietas) where.varietas = { contains: query.varietas, mode: "insensitive" };
-    if (query.namaPohon) where.namaPohon = { contains: query.namaPohon, mode: "insensitive" };
-    if (query.koordinat) where.koordinat = { contains: query.koordinat, mode: "insensitive" };
-    if ((query as any).hasGeotag === "true") where.fotoGeotagUrl = { not: null };
-    if ((query as any).hasGeotag === "false") where.fotoGeotagUrl = null;
+    if (query.varietas) where.varietas = { contains: query.varietas };
+    if (query.namaPohon) where.namaPohon = { contains: query.namaPohon };
+    if (query.koordinat) where.koordinat = { contains: query.koordinat };
+    if (query.hasGeotag === "true") where.fotoGeotagUrl = { not: null };
+    if (query.hasGeotag === "false") where.fotoGeotagUrl = null;
     if (query.minTinggi != null || query.maxTinggi != null) {
       where.tinggiM = {};
       if (query.minTinggi != null) where.tinggiM.gte = query.minTinggi;
@@ -77,14 +78,14 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/pohon - create (tanpa login untuk demo - tambah data bebas)
+// POST /api/pohon - create (wajib login petugas lapangan/admin)
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req); // optional, tanpa login tetap boleh
-  const auth = session ? session : null;
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_PERTANIAN", "PETUGAS_LAPANGAN"]);
+  if (auth instanceof Response) return auth;
 
   try {
     const contentType = req.headers.get("content-type") || "";
-    let parsed: any;
+    let parsed: CreatePohonInput;
     let fotoGeotagUrl: string | null = null;
     let latitude: number | null = null;
     let longitude: number | null = null;
@@ -94,10 +95,10 @@ export async function POST(req: NextRequest) {
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
-      const fotoFile = await parseFotoFromFormData(formData as any, "foto");
-      const fotoFile2 = await parseFotoFromFormData(formData as any, "fotoGeotag");
+      const fotoFile = await parseFotoFromFormData(formData, "foto");
+      const fotoFile2 = await parseFotoFromFormData(formData, "fotoGeotag");
       const file = fotoFile || fotoFile2;
-      const body: any = {
+      const body: Record<string, unknown> = {
         id: formData.get("id"),
         namaPohon: formData.get("namaPohon"),
         varietas: formData.get("varietas"),
@@ -170,26 +171,26 @@ export async function POST(req: NextRequest) {
         lokasiBlok: parsed.lokasiBlok,
         tanggalTanam: parsed.tanggalTanam,
         koordinat: koordinatFinal,
-        hasilPanen: (parsed.hasilPanen as any) ?? null,
+        hasilPanen: parsed.hasilPanen ?? null,
         pemupukan: (parsed.pemupukan as string) || null,
         pengobatan: (parsed.pengobatan as string) || null,
-        tinggiM: (parsed.tinggiM as number) ?? null,
-        lingkarBatangCm: (parsed.lingkarBatangCm as number) ?? null,
-        phTanah: (parsed.phTanah as number) ?? null,
+        tinggiM: parsed.tinggiM ?? null,
+        lingkarBatangCm: parsed.lingkarBatangCm ?? null,
+        phTanah: parsed.phTanah ?? null,
         ...(hasDimensi ? { diukurPada: new Date() } : {}),
-        status: parsed.status as any,
+        status: parsed.status,
         ...(fotoGeotagUrl
           ? {
               fotoGeotagUrl,
               latitude,
               longitude,
               geotagAccuracy,
-              geotagSource: geotagSource as any,
+              geotagSource: geotagSource as "GPS" | "EXIF" | "MANUAL",
               geotagTimestamp,
-              geotagAdminId: (auth as any)?.userId || null,
+              geotagAdminId: auth.userId || null,
             }
           : {}),
-      } as any,
+      },
     });
 
     return successResponse(pohon, "Pohon berhasil ditambahkan", 201);

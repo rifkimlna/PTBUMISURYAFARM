@@ -141,8 +141,8 @@ export default function TambahPohonPage() {
       if (!res.ok) throw new Error(j.message || j.error || "Gagal tambah pohon");
       setMsg(`Tersimpan: ${j.data?.id || form.id}`);
       setTimeout(() => router.push("/perkebunan/pohon"), 1200);
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal tambah pohon");
     } finally {
       setLoading(false);
     }

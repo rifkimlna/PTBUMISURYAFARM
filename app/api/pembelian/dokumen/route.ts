@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createDokumenBeliSchema } from "@/lib/validations/pembelianValidation";
 import { generateNoDokumenBeli, hitungJumlahBarisBeli } from "@/lib/pembelian-server";
 import { hubungkanProdukItem } from "@/lib/produk-master";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
+import { referensiCreate } from "@/lib/referensi";
 import { ZodError } from "zod";
 
 // POST /api/pembelian/dokumen - simpan dokumen pembelian tahap awal.
@@ -14,13 +15,9 @@ import { ZodError } from "zod";
 // TUKAR_FAKTUR: hanya merujuk faktur (Tagihan HUTANG) yang belum lunas,
 // tanpa utang/Kas baru, status awal TERBUKA.
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as { userId?: string } | null)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
 
   try {
     const body = await req.json();
@@ -110,7 +107,7 @@ export async function POST(req: NextRequest) {
           memo: parsed.memo?.trim() || null,
           subtotal,
           total: subtotal,
-          referensiIds: parsed.referensiIds,
+          referensi: referensiCreate(parsed.referensiIds),
           adminId: adminId!,
           items: {
             create: items.map((it) => ({

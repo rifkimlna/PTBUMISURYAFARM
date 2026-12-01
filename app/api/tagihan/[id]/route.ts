@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { kodeAkunByNama } from "@/lib/coa";
 import { getKodeAkunByNamaFromDB } from "@/lib/coa-server";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
@@ -66,7 +66,7 @@ export async function GET(req: NextRequest, { params }: Params) {
             id: true,
             tipe: true,
             noDokumen: true,
-            referensiIds: true,
+            referensi: { select: { refId: true } },
             items: {
               orderBy: { id: "asc" },
               select: {
@@ -100,7 +100,7 @@ export async function GET(req: NextRequest, { params }: Params) {
       noInvoice: tagihan.noInvoice,
       dokumenId: tagihan.dokumenPenjualan?.id ?? null,
       dokumenNo: tagihan.dokumenPenjualan?.noDokumen ?? null,
-      referensiIds: tagihan.dokumenPenjualan?.referensiIds ?? [],
+      referensiIds: tagihan.dokumenPenjualan?.referensi.map((r) => r.refId) ?? [],
       // Detail Produk nyata dari DokumenPenjualan tertaut (bukan dummy).
       items: (tagihan.dokumenPenjualan?.items ?? []).map((it) => ({
         id: it.id,
@@ -131,13 +131,9 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // PUT /api/tagihan/[id] - catat pembayaran (parsial/lunas) + otomatis jadi transaksi kas
 export async function PUT(req: NextRequest, { params }: Params) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as { userId?: string } | null)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
 
   const { id } = await params;
 
@@ -165,8 +161,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
           kategori,
           // Database dulu (tahan penomoran ulang COA), lalu statis agar tetap nyambung walau nama akun diubah/di-rename.
           kodeAkun:
-            (await getKodeAkunByNamaFromDB(kategori, tipeKas as any)) ??
-            kodeAkunByNama(tipeKas as any, kategori),
+            (await getKodeAkunByNamaFromDB(kategori, tipeKas)) ??
+            kodeAkunByNama(tipeKas, kategori),
           sumberDana: parsed.sumberDana,
           tag: isHutang ? null : "TERIMA_PIUTANG",
           jumlah: parsed.jumlahBayar,

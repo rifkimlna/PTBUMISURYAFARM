@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
-import { uploadFotoLapangan } from "@/lib/storage";
+import { saveCvFile } from "@/lib/storage";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 
 const lamarSchema = z.object({
@@ -33,12 +33,8 @@ export async function POST(req: NextRequest) {
     });
     if (!lowongan) return errorResponse("Lowongan tidak ditemukan atau sudah ditutup", 404);
 
-    // Reuse storage helper (Supabase di production, local disk di dev) - khusus PDF, maks 5MB
-    const result = await uploadFotoLapangan(file, {
-      folder: "cv",
-      maxSizeMB: 5,
-      allowedTypes: ["application/pdf"],
-    });
+    // CV disimpan di private storage; akses hanya lewat /api/files/cv/... (admin).
+    const result = await saveCvFile(file);
 
     const pelamar = await prisma.pelamar.create({
       data: {

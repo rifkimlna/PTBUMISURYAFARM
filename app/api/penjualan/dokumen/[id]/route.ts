@@ -7,6 +7,7 @@ import { hubungkanProdukItem } from "@/lib/produk-master";
 import { deleteBuktiFile } from "@/lib/storage";
 import { hapusDokumenPenjualanSumber } from "@/lib/hapus-rantai";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
+import { referensiSelect, referensiSync } from "@/lib/referensi";
 import { z, ZodError } from "zod";
 
 type Params = { params: Promise<{ id: string }> };
@@ -29,6 +30,7 @@ export async function GET(req: NextRequest, { params }: Params) {
       pelanggan: true,
       items: { orderBy: { id: "asc" } },
       lampiran: { orderBy: { createdAt: "asc" } },
+      referensi: referensiSelect,
       tagihan: { select: { id: true, status: true, sisa: true, noInvoice: true, jenis: true } },
       pengiriman: {
         orderBy: { createdAt: "desc" },
@@ -37,6 +39,7 @@ export async function GET(req: NextRequest, { params }: Params) {
     },
   });
   if (!dokumen) return errorResponse("Dokumen tidak ditemukan", 404);
+  const referensiIds = dokumen.referensi.map((r) => r.refId);
 
   const pembayaranCount = dokumen.tagihanId
     ? await prisma.transaksiKas.count({ where: { tagihanId: dokumen.tagihanId } })
@@ -45,9 +48,9 @@ export async function GET(req: NextRequest, { params }: Params) {
   // Tukar Faktur merujuk Tagihan PIUTANG (bukan dokumen) — sertakan rinciannya
   // sekaligus hitung ulang total dari sisa rujukan (dokumen lama bisa tersimpan 0).
   const rujukanPiutang =
-    dokumen.tipe === "TUKAR_FAKTUR" && dokumen.referensiIds.length > 0
+    dokumen.tipe === "TUKAR_FAKTUR" && referensiIds.length > 0
       ? await prisma.tagihan.findMany({
-          where: { id: { in: dokumen.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: { id: true, pihak: true, jumlah: true, sisa: true, status: true, jatuhTempo: true, noInvoice: true },
           orderBy: { jatuhTempo: "asc" },
         })
@@ -57,14 +60,14 @@ export async function GET(req: NextRequest, { params }: Params) {
   // Telusur relasi: dokumen sumber (referensiIds menunjuk id dokumen lain)
   // dan dokumen turunan (dokumen lain yang referensiIds-nya memuat id ini).
   const [sumber, turunan] = await Promise.all([
-    dokumen.referensiIds.length > 0
+    referensiIds.length > 0
       ? prisma.dokumenPenjualan.findMany({
-          where: { id: { in: dokumen.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true, status: true },
         })
       : Promise.resolve([]),
     prisma.dokumenPenjualan.findMany({
-      where: { referensiIds: { has: dokumen.id } },
+      where: { referensi: { some: { refId: dokumen.id } } },
       select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true, status: true },
       orderBy: { tanggal: "desc" },
     }),
@@ -72,6 +75,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   return successResponse({
     ...dokumen,
+    referensiIds,
     subtotal: dokumen.tipe === "TUKAR_FAKTUR" ? Math.round(totalRujukan * 100) / 100 : Number(dokumen.subtotal),
     total: dokumen.tipe === "TUKAR_FAKTUR" ? Math.round(totalRujukan * 100) / 100 : Number(dokumen.total),
     rujukanPiutang: rujukanPiutang.map((r) => ({ ...r, jumlah: Number(r.jumlah), sisa: Number(r.sisa) })),
@@ -192,7 +196,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
           memo: parsed.memo?.trim() || null,
           subtotal: newTotal,
           total: newTotal,
-          referensiIds: parsed.referensiIds,
+          referensi: referensiSync(parsed.referensiIds),
           items: {
             deleteMany: {},
             create: items.map((it) => ({

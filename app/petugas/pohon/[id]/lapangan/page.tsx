@@ -48,7 +48,7 @@ export default async function PetugasLapanganPage({ params }: { params: Promise<
               <span className="font-mono text-[11px] font-bold tracking-widest text-slate-500 bg-slate-50 border border-slate-200 px-2 py-1 rounded-full">{pohon.id}</span>
               <Badge variant={pohon.status === "SEHAT" ? "sehat" : pohon.status === "PERLU_PERHATIAN" ? "perhatian" : pohon.status === "SAKIT" ? "sakit" : "secondary"} className="shrink-0">{pohon.status}</Badge>
             </div>
-            <h1 className="mt-2 text-[18px] font-semibold tracking-tight text-slate-900 leading-tight truncate">{(pohon as any).namaPohon || pohon.varietas}</h1>
+            <h1 className="mt-2 text-[18px] font-semibold tracking-tight text-slate-900 leading-tight truncate">{pohon.namaPohon || pohon.varietas}</h1>
             <p className="text-sm text-slate-600">{pohon.varietas} • {pohon.lokasiBlok}</p>
           </div>
         </div>
@@ -61,11 +61,11 @@ export default async function PetugasLapanganPage({ params }: { params: Promise<
             </a>
           )}
         </div>
-        {(pohon as any).tinggiM != null || (pohon as any).phTanah != null ? (
+        {pohon.tinggiM != null || pohon.phTanah != null ? (
           <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-            {(pohon as any).tinggiM != null && <span className="rounded-full bg-blue-50 border border-blue-100 px-2.5 py-1 font-medium text-blue-800">📏 {Number((pohon as any).tinggiM).toFixed(2)}m</span>}
-            {(pohon as any).lingkarBatangCm != null && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">Ø {Number((pohon as any).lingkarBatangCm).toFixed(0)}cm</span>}
-            {(pohon as any).phTanah != null && <span className="rounded-full bg-amber-50 border border-amber-100 px-2.5 py-1 font-medium text-amber-800">🧪 pH {Number((pohon as any).phTanah).toFixed(1)}</span>}
+            {pohon.tinggiM != null && <span className="rounded-full bg-blue-50 border border-blue-100 px-2.5 py-1 font-medium text-blue-800">📏 {Number(pohon.tinggiM).toFixed(2)}m</span>}
+            {pohon.lingkarBatangCm != null && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">Ø {Number(pohon.lingkarBatangCm).toFixed(0)}cm</span>}
+            {pohon.phTanah != null && <span className="rounded-full bg-amber-50 border border-amber-100 px-2.5 py-1 font-medium text-amber-800">🧪 pH {Number(pohon.phTanah).toFixed(1)}</span>}
           </div>
         ) : null}
         <p className="mt-3 text-[11px] leading-relaxed text-slate-500">Fokus update di bawah — panen, ukur, pupuk & obat. Tersimpan otomatis ke data global perkebunan.</p>
@@ -74,12 +74,12 @@ export default async function PetugasLapanganPage({ params }: { params: Promise<
       <PetugasLapanganMinimal
         pohon={{
           id: pohon.id,
-          pemupukan: (pohon as any).pemupukan || "",
-          pengobatan: (pohon as any).pengobatan || "",
+          pemupukan: pohon.pemupukan || "",
+          pengobatan: pohon.pengobatan || "",
           status: pohon.status as string,
-          tinggiM: (pohon as any).tinggiM != null ? String((pohon as any).tinggiM) : "",
-          lingkarBatangCm: (pohon as any).lingkarBatangCm != null ? String((pohon as any).lingkarBatangCm) : "",
-          phTanah: (pohon as any).phTanah != null ? String((pohon as any).phTanah) : "",
+          tinggiM: pohon.tinggiM != null ? String(pohon.tinggiM) : "",
+          lingkarBatangCm: pohon.lingkarBatangCm != null ? String(pohon.lingkarBatangCm) : "",
+          phTanah: pohon.phTanah != null ? String(pohon.phTanah) : "",
         }}
         panenTerakhir={
           panenHist[0]

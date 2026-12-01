@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScanLine, Camera, Keyboard, AlertCircle, CheckCircle2 } from "lucide-react";
+import type { Html5Qrcode } from "html5-qrcode";
 
 function AdminScanInner() {
   const router = useRouter();
@@ -23,7 +24,7 @@ function AdminScanInner() {
   const [success, setSuccess] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [hasCamera, setHasCamera] = useState(true);
-  const scannerRef = useRef<any>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
 
   const startScan = async () => {
     setError(null);
@@ -55,8 +56,8 @@ function AdminScanInner() {
         (decodedText) => handleDecoded(decodedText),
         () => {}
       );
-    } catch (e: any) {
-      const msg = e?.message || "";
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
       if (msg.includes("NotAllowedError") || msg.includes("Permission")) setError("Izin kamera ditolak. Aktifkan di pengaturan browser & pakai HTTPS.");
       else if (msg.includes("NotFoundError")) setError("Kamera tidak ditemukan.");
       else setError(msg || "Kamera tidak tersedia. Pakai input manual.");

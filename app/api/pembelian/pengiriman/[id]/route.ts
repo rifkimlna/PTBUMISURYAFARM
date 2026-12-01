@@ -101,7 +101,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   // dan belum ada faktur yang merujuknya.
   const [sisaKirim, fakturTerkait] = await Promise.all([
     prisma.pengirimanPembelian.count({ where: { pesananId: data.pesananId } }),
-    prisma.fakturPembelian.count({ where: { referensiIds: { has: data.pesananId } } }),
+    prisma.fakturPembelian.count({ where: { referensi: { some: { refId: data.pesananId } } } }),
   ]);
   if (sisaKirim === 0 && fakturTerkait === 0) {
     await prisma.dokumenPembelian.updateMany({

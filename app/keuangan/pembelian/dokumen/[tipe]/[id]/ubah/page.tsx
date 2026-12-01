@@ -36,6 +36,7 @@ export default async function UbahDokumenBeliPage({
       supplier: true,
       items: { orderBy: { id: "asc" } },
       lampiran: { orderBy: { createdAt: "asc" } },
+      referensi: { select: { refId: true } },
     },
   });
   if (!doc || doc.tipe !== tipe) notFound();
@@ -61,7 +62,7 @@ export default async function UbahDokumenBeliPage({
         fileType: l.fileType,
         fileSize: l.fileSize,
       })),
-      referensiIds: doc.referensiIds,
+      referensiIds: doc.referensi.map((r) => r.refId),
       supplierNama: doc.supplier?.nama,
     };
     return (
@@ -113,7 +114,7 @@ export default async function UbahDokumenBeliPage({
       fileType: l.fileType,
       fileSize: l.fileSize,
     })),
-    referensiIds: doc.referensiIds,
+    referensiIds: doc.referensi.map((r) => r.refId),
     supplierNama: doc.supplier?.nama,
   };
 

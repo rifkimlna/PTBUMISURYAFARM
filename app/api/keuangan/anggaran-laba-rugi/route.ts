@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { isNonLabaRugiTag } from "@/lib/anggaran-tag";
 import { getTagAkunNonLabaRugi } from "@/lib/anggaran-tag-server";
@@ -97,7 +97,6 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
   if (auth instanceof Response) return auth;
-  const session = await getSessionFromRequest(req);
 
   try {
     const body = await req.json();
@@ -112,7 +111,7 @@ export async function POST(req: NextRequest) {
         tahunMulai: parsed.tahunMulai,
         bulanMulai: parsed.bulanMulai,
         durasi: parsed.durasi,
-        createdById: session?.userId ?? null,
+        createdById: auth.userId,
         items: {
           create: nonzero.map((i) => ({
             kodeAkun: i.kodeAkun,

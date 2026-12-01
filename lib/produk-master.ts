@@ -17,7 +17,7 @@
 // produk dan penyimpanan dokumen bersifat atomik.
 
 import type { Prisma } from "@/generated/prisma/client";
-import { generateKodeProduk } from "@/lib/persediaan";
+import { formatKodeProduk, generateKodeProduk, getMaxKodeProdukNumber } from "@/lib/persediaan";
 import { kategoriPersediaanList } from "@/lib/validations/persediaanValidation";
 
 type Tx = Prisma.TransactionClient;
@@ -54,6 +54,8 @@ export type InputProduk = {
   sumberProduk?: SumberProduk | null;
 };
 
+type InputProdukBaru = Omit<InputProduk, "nama"> & { nama: string };
+
 const angka = (v: number | null | undefined) =>
   Number.isFinite(v) ? Math.max(0, Number(v)) : null;
 
@@ -71,7 +73,7 @@ export async function pastikanProdukId(tx: Tx, input: InputProduk): Promise<stri
   if (nama.length < NAMA_MIN || nama.length > NAMA_MAX) return null;
 
   const ada = await tx.persediaanBarang.findFirst({
-    where: { namaBarang: { equals: nama, mode: "insensitive" } },
+    where: { namaBarang: { equals: nama } },
     select: { id: true },
   });
   if (ada) return ada.id;
@@ -112,25 +114,77 @@ export type ItemProduk = {
 
 /**
  * Petakan baris item dokumen: isi produkId dari master bila kosong.
- * Urutan berurutan (bukan paralel) agar dua baris bernama sama dalam satu
- * dokumen tidak membuat dua produk berbeda.
+ * Produk existing dicari sekali (batch), produk baru dibuat dengan createMany
+ * agar dokumen berisi banyak baris tidak menghasilkan query per baris.
  */
 export async function hubungkanProdukItem<T extends ItemProduk>(
   tx: Tx,
   items: T[]
 ): Promise<Array<T & { produkId: string | null }>> {
-  const hasil: Array<T & { produkId: string | null }> = [];
+  const namaUnik = new Map<string, InputProdukBaru>();
+
   for (const it of items) {
-    let produkId = it.produkId?.trim() || null;
-    if (!produkId) {
-      produkId = await pastikanProdukId(tx, {
-        nama: it.deskripsi,
+    if (it.produkId?.trim()) continue;
+    const nama = normalkanNamaProduk(it.deskripsi);
+    if (nama.length < NAMA_MIN || nama.length > NAMA_MAX) continue;
+    const key = nama.toLowerCase();
+    if (!namaUnik.has(key)) {
+      namaUnik.set(key, {
+        nama,
         satuan: it.unit,
         hargaJual: it.harga,
         sumberProduk: it.sumberProduk ?? null,
       });
     }
-    hasil.push({ ...it, produkId });
   }
-  return hasil;
+
+  const produkPerNama = new Map<string, string>();
+
+  if (namaUnik.size > 0) {
+    const existing = await tx.persediaanBarang.findMany({
+      where: {
+        OR: Array.from(namaUnik.values()).map((input) => ({
+          namaBarang: { equals: input.nama },
+        })),
+      },
+      select: { id: true, namaBarang: true },
+    });
+    for (const produk of existing) {
+      produkPerNama.set(normalkanNamaProduk(produk.namaBarang).toLowerCase(), produk.id);
+    }
+
+    const belumAda = Array.from(namaUnik.entries()).filter(
+      ([key]) => !produkPerNama.has(key)
+    );
+
+    if (belumAda.length > 0) {
+      let nomor = (await getMaxKodeProdukNumber(tx)) + 1;
+      const data = belumAda.map(([key, input]) => {
+        const id = formatKodeProduk(nomor++);
+        const hargaJual = angka(input.hargaJual);
+        const hargaBeli = angka(input.hargaBeli);
+        produkPerNama.set(key, id);
+        return {
+          id,
+          namaBarang: input.nama,
+          kategori: kategoriPersediaanList[0],
+          sumberProduk: input.sumberProduk ?? null,
+          satuan: (input.satuan ?? "").trim().slice(0, 20) || "pcs",
+          hargaSatuan: hargaJual ?? hargaBeli ?? 0,
+          hargaJual,
+          hargaBeli,
+          stokAwal: 0,
+          batasMinimum: 0,
+        };
+      });
+      await tx.persediaanBarang.createMany({ data });
+    }
+  }
+
+  return items.map((it) => {
+    const explicit = it.produkId?.trim() || null;
+    if (explicit) return { ...it, produkId: explicit };
+    const nama = normalkanNamaProduk(it.deskripsi);
+    return { ...it, produkId: produkPerNama.get(nama.toLowerCase()) ?? null };
+  });
 }

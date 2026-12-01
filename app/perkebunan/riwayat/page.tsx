@@ -11,6 +11,15 @@ import { DbErrorBanner } from "@/components/admin/db-error-banner";
 
 const PAGE_SIZE = 20;
 
+type RiwayatDbRow = {
+  id: string;
+  tanggalCek: Date;
+  gejala: string;
+  fotoUrl: string | null;
+  pohon: { id: string; varietas: string };
+  petugas: { nama: string };
+};
+
 export default async function RiwayatPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q || "").trim();
@@ -19,14 +28,14 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
   const where = q
     ? {
         OR: [
-          { pohonId: { contains: q, mode: "insensitive" as const } },
-          { petugas: { nama: { contains: q, mode: "insensitive" as const } } },
+          { pohonId: { contains: q } },
+          { petugas: { nama: { contains: q } } },
         ],
       }
     : {};
 
   let total = 0;
-  let data: any[] = [];
+  let data: RiwayatDbRow[] = [];
   let dbError = false;
   try {
     [total, data] = await Promise.all([

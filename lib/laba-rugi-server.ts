@@ -414,7 +414,7 @@ export async function getLabaRugiSnapshot(
   catatan.push("Sistem belum mencatat pendapatan komprehensif lain, sehingga total komprehensif sama dengan laba bersih.");
 
   // Samakan dengan perhitungan Neraca via fungsi bersama
-  const { totalPendapatan: tpShared, totalHpp: hppShared, totalBeban: bebanShared, labaBersih: labaShared, pendapatanDetails, bebanDetails, missingHppItems = [] } = await getLabaRugi(start, end) as any;
+  const { totalPendapatan: tpShared, totalHpp: hppShared, totalBeban: bebanShared, labaBersih: labaShared, pendapatanDetails, bebanDetails, missingHppItems = []   } = await getLabaRugi(start, end);
   // Override totals agar sama dengan Neraca
   totalPendapatan = tpShared;
   totalHpp = hppShared;

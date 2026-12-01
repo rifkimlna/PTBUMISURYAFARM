@@ -60,7 +60,9 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   // dan belum ada penagihan yang merujuknya.
   const [sisaKirim, penagihanTerkait] = await Promise.all([
     prisma.pengirimanPenjualan.count({ where: { pesananId: data.pesananId } }),
-    prisma.dokumenPenjualan.count({ where: { tipe: "PENAGIHAN", referensiIds: { has: data.pesananId } } }),
+    prisma.dokumenPenjualan.count({
+      where: { tipe: "PENAGIHAN", referensi: { some: { refId: data.pesananId } } },
+    }),
   ]);
   if (sisaKirim === 0 && penagihanTerkait === 0) {
     await prisma.dokumenPenjualan.updateMany({

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
 import { hitungSusut } from "@/lib/aset";
 import { AsetContent } from "@/components/admin/aset-content";
+import type { Aset } from "@/generated/prisma/client";
 
 // Halaman Aset PT BST (modul Aset Tetap, route lama /keuangan/aset dipakai terus).
 // Data: model Aset yang diperluas (lifecycle TERTUNDA/AKTIF/DIJUAL/DILEPAS +
@@ -13,9 +14,9 @@ import { AsetContent } from "@/components/admin/aset-content";
 // dihitung/dicatat tanpa Kas otomatis.
 export default async function AsetPage() {
   let dbError = false;
-  let aset: any[] = [];
-  let akun: any[] = [];
-  let cookieStore: any = null;
+  let aset: Aset[] = [];
+  let akun: { kode: string; nama: string; kelompok: string; golongan: string }[] = [];
+  let cookieStore: Awaited<ReturnType<typeof cookies>> | null = null;
 
   try {
     cookieStore = await cookies();

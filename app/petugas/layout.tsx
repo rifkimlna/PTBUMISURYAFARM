@@ -2,17 +2,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LogOut, Sprout } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function PetugasLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const isLogin = pathname === "/petugas/login";
   const [user, setUser] = useState<{ nama: string; role: string; email: string } | null>(null);
 
   useEffect(() => {
-    if (isLogin) return;
     try {
       const raw = localStorage.getItem("user");
       if (raw) {
@@ -58,7 +55,7 @@ export default function PetugasLayout({ children }: { children: React.ReactNode 
     } catch {
       router.push("/login");
     }
-  }, [isLogin, router]);
+  }, [router]);
 
   const logout = async () => {
     try {
@@ -69,7 +66,7 @@ export default function PetugasLayout({ children }: { children: React.ReactNode 
     router.push("/login");
   };
 
-  if (isLogin) return <>{children}</>;
+
 
   return (
     <div className="min-h-screen bg-[#FCFCFD] flex flex-col">

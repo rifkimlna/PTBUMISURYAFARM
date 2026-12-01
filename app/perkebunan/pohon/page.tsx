@@ -16,6 +16,29 @@ const STATUS_LIST = ["SEHAT", "PERLU_PERHATIAN", "SAKIT", "MATI"];
 
 type Params = { q?: string; blok?: string; status?: string; ukuran?: string; hasGeotag?: string; page?: string };
 
+type PohonDbRow = {
+  id: string;
+  namaPohon: string | null;
+  varietas: string;
+  lokasiBlok: string;
+  tanggalTanam: Date;
+  koordinat: string | null;
+  hasilPanen: unknown;
+  pemupukan: string | null;
+  pengobatan: string | null;
+  tinggiM: unknown;
+  lingkarBatangCm: unknown;
+  phTanah: unknown;
+  diukurPada: Date | null;
+  status: string;
+  fotoGeotagUrl: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  geotagSource: string | null;
+  geotagTimestamp: Date | null;
+  _count: { riwayat: number };
+};
+
 function qs(p: Omit<Params, "page"> & { page?: string | number }) {
   const s = new URLSearchParams();
   if (p.q) s.set("q", p.q);
@@ -41,9 +64,9 @@ export default async function DataPohonPage({ searchParams }: { searchParams: Pr
   if (q) {
     and.push({
       OR: [
-        { id: { contains: q, mode: "insensitive" } },
-        { namaPohon: { contains: q, mode: "insensitive" } },
-        { varietas: { contains: q, mode: "insensitive" } },
+        { id: { contains: q } },
+        { namaPohon: { contains: q } },
+        { varietas: { contains: q } },
       ],
     });
   }
@@ -63,7 +86,7 @@ export default async function DataPohonPage({ searchParams }: { searchParams: Pr
   const where: Prisma.PohonWhereInput = and.length > 0 ? { AND: and } : {};
 
   let total = 0;
-  let pohon: any[] = [];
+  let pohon: PohonDbRow[] = [];
   let blokRows: { lokasiBlok: string }[] = [];
   let dbError = false;
   try {
@@ -153,26 +176,26 @@ export default async function DataPohonPage({ searchParams }: { searchParams: Pr
 
       <Card className="overflow-hidden border-slate-100">
         <PohonTable
-          data={pohon.map((p: any) => ({
+          data={pohon.map((p) => ({
             id: p.id,
             namaPohon: p.namaPohon,
             varietas: p.varietas,
             lokasiBlok: p.lokasiBlok,
             tanggalTanam: p.tanggalTanam.toISOString(),
             koordinat: p.koordinat,
-            hasilPanen: p.hasilPanen != null ? p.hasilPanen.toString() : null,
+            hasilPanen: p.hasilPanen == null ? null : String(p.hasilPanen),
             pemupukan: p.pemupukan,
             pengobatan: p.pengobatan,
             tinggiM: p.tinggiM == null ? null : Number(p.tinggiM),
-            lingkarBatangCm: p.lingkarBatangCm != null ? p.lingkarBatangCm.toString() : null,
-            phTanah: p.phTanah != null ? p.phTanah.toString() : null,
-            diukurPada: p.diukurPada?.toISOString?.() ?? null,
-            status: p.status as string,
+            lingkarBatangCm: p.lingkarBatangCm == null ? null : String(p.lingkarBatangCm),
+            phTanah: p.phTanah == null ? null : String(p.phTanah),
+            diukurPada: p.diukurPada?.toISOString() ?? null,
+            status: p.status,
             fotoGeotagUrl: p.fotoGeotagUrl,
             latitude: p.latitude,
             longitude: p.longitude,
             geotagSource: p.geotagSource,
-            geotagTimestamp: p.geotagTimestamp?.toISOString?.() ?? null,
+            geotagTimestamp: p.geotagTimestamp?.toISOString() ?? null,
             _count: p._count,
           }))}
         />

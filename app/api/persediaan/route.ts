@@ -10,10 +10,51 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
   if (auth instanceof Response) return auth;
 
-  const [barang, agg] = await Promise.all([
-    prisma.persediaanBarang.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.riwayatStok.groupBy({ by: ["barangId", "jenis"], _sum: { jumlah: true } }),
-  ]);
+  const { searchParams } = new URL(req.url);
+  const ringkas = searchParams.get("ringkas") === "1";
+
+  // Mode ringkas untuk dropdown form transaksi: tanpa agregasi riwayat stok.
+  if (ringkas) {
+    const barang = await prisma.persediaanBarang.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        namaBarang: true,
+        kategori: true,
+        satuan: true,
+        hargaSatuan: true,
+        tipeProduk: true,
+        hargaBeli: true,
+        hargaJual: true,
+        batasMinimum: true,
+      },
+    });
+    return successResponse({
+      data: barang.map((b) => ({
+        id: b.id,
+        namaBarang: b.namaBarang,
+        kategori: b.kategori,
+        satuan: b.satuan,
+        hargaSatuan: Number(b.hargaSatuan),
+        tipeProduk: b.tipeProduk ?? "BARANG",
+        hargaBeli: b.hargaBeli == null ? null : Number(b.hargaBeli),
+        hargaJual: b.hargaJual == null ? null : Number(b.hargaJual),
+        batasMinimum: b.batasMinimum,
+      })),
+      summary: { totalJenis: barang.length, totalStok: 0, nilaiPersediaan: 0 },
+    });
+  }
+
+  const barang = await prisma.persediaanBarang.findMany({ orderBy: { createdAt: "desc" } });
+  const ids = barang.map((b) => b.id);
+  const agg =
+    ids.length > 0
+      ? await prisma.riwayatStok.groupBy({
+          by: ["barangId", "jenis"],
+          where: { barangId: { in: ids } },
+          _sum: { jumlah: true },
+        })
+      : [];
 
   const map = new Map<string, { MASUK: number; KELUAR: number }>();
   for (const a of agg) {

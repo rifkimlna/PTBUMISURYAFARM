@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Leaf, Menu, X, ChevronDown, Building2, Users, FileCheck, MapPinned, Sprout, ScanLine, Package, Award, Phone } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-type Sub = { label: string; href: string; desc: string; icon: any };
+type Sub = { label: string; href: string; desc: string; icon: LucideIcon };
 const menus: { label: string; href?: string; subs?: Sub[] }[] = [
   { label: "Beranda", href: "/" },
   {

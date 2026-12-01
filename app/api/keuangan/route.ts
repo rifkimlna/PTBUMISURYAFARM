@@ -1,12 +1,13 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createTransaksiKasSchema, queryKeuanganSchema, updateTransaksiKasSchema } from "@/lib/validations/keuanganValidation";
 import { kodeAkunByNama, SUMBER_DANA_KODE_MAP } from "@/lib/coa";
 import { getKodeAkunByNamaFromDB } from "@/lib/coa-server";
 import { getSaldoPerSumber, generateNoTransaksi } from "@/lib/keuangan-server";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 
 // GET /api/keuangan - SUPER_ADMIN, ADMIN_KEUANGAN only
 export async function GET(req: NextRequest) {
@@ -29,32 +30,32 @@ export async function GET(req: NextRequest) {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
 
-    const where: any = {};
+    const where: Prisma.TransaksiKasWhereInput = {};
     if (query.tipe) where.tipe = query.tipe;
-    if (query.kategori) where.kategori = { contains: query.kategori, mode: "insensitive" };
+    if (query.kategori) where.kategori = { contains: query.kategori };
     if (query.sumberDana) where.sumberDana = query.sumberDana;
-    if (query.startDate || query.endDate) {
-      where.tanggal = {};
-      // Periode mencakup seluruh hari yang dipilih (dari 00:00 sampai 23:59:59)
-      if (query.startDate) {
-        const start = new Date(query.startDate);
-        start.setHours(0, 0, 0, 0);
-        where.tanggal.gte = start;
-      }
-      if (query.endDate) {
-        const end = new Date(query.endDate);
-        end.setHours(23, 59, 59, 999);
-        where.tanggal.lte = end;
-      }
+    // Periode mencakup seluruh hari yang dipilih (dari 00:00 sampai 23:59:59)
+    const dateRange: { gte?: Date; lte?: Date } = {};
+    if (query.startDate) {
+      const start = new Date(query.startDate);
+      start.setHours(0, 0, 0, 0);
+      dateRange.gte = start;
     }
+    if (query.endDate) {
+      const end = new Date(query.endDate);
+      end.setHours(23, 59, 59, 999);
+      dateRange.lte = end;
+    }
+    if (query.startDate || query.endDate) where.tanggal = dateRange;
 
     // Ringkasan pemasukan/pengeluaran: TRANSFER dikecualikan (perpindahan
     // internal) dan setoran modal 31xx dikecualikan (bukan pendapatan/beban).
     // Saldo kas per sumber (getSaldoPerSumber) tetap mencakup 31xx karena
     // uangnya memang masuk Kas/Bank/Tabungan.
-    const summaryWhere: any = {
+    const notFilter = where.NOT ? (Array.isArray(where.NOT) ? where.NOT : [where.NOT]) : [];
+    const summaryWhere: Prisma.TransaksiKasWhereInput = {
       ...where,
-      NOT: [...(where.NOT ?? []), { kodeAkun: { startsWith: "31" } }],
+      NOT: [...notFilter, { kodeAkun: { startsWith: "31" } }],
     };
 
     const [data, total, summary, perSumber] = await Promise.all([
@@ -70,7 +71,7 @@ export async function GET(req: NextRequest) {
       // Posisi dana per sumber: hanya ikut filter tanggal (abaikan filter tipe/kategori/sumber
       // tabel) agar ketiga sumber selalu tampil utuh dalam periode yang sama.
       // Transfer dihitung dari sumberDana (keluar) DAN sumberDanaTujuan (masuk).
-      getSaldoPerSumber(where.tanggal ? { gte: where.tanggal.gte, lte: where.tanggal.lte } : undefined),
+      getSaldoPerSumber(query.startDate || query.endDate ? dateRange : undefined),
     ]);
 
     // Filter out TRANSFER from pemasukan/pengeluaran totals
@@ -98,15 +99,11 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/keuangan - tanpa login demo
+// POST /api/keuangan - wajib login (SUPER_ADMIN / ADMIN_KEUANGAN)
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as any)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
 
   try {
     const body = await req.json();
@@ -134,13 +131,13 @@ export async function POST(req: NextRequest) {
         // Database dulu (tahan penomoran ulang COA), lalu data statis agar
         // akun baru dari Daftar Akun langsung tersimpan kodenya (tidak null).
         resolvedKodeAkun =
-          (await getKodeAkunByNamaFromDB(parsed.kategori, parsed.tipe as any)) ??
-          kodeAkunByNama(parsed.tipe as any, parsed.kategori);
+          (await getKodeAkunByNamaFromDB(parsed.kategori, parsed.tipe)) ??
+          kodeAkunByNama(parsed.tipe, parsed.kategori);
       }
 
       const created = await tx.transaksiKas.create({
         data: {
-          tipe: parsed.tipe as any,
+          tipe: parsed.tipe,
           kategori: parsed.kategori,
           kodeAkun: resolvedKodeAkun,
           sumberDana: parsed.sumberDana ?? "KAS",
@@ -148,7 +145,7 @@ export async function POST(req: NextRequest) {
           ...(parsed.tipe === "TRANSFER" && resolvedSumberDanaTujuan
             ? { sumberDanaTujuan: resolvedSumberDanaTujuan }
             : {}),
-          jumlah: parsed.jumlah as any,
+          jumlah: parsed.jumlah,
           keterangan: parsed.keterangan ?? null,
           tanggal: tanggalTransaksi,
           noTransaksi,

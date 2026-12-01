@@ -96,7 +96,7 @@ function useProduk() {
   const [list, setList] = useState<Produk[]>([]);
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/persediaan", { credentials: "include" })
+    fetch("/api/persediaan?ringkas=1", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : null))
       .then((result) => {
         if (cancelled) return;

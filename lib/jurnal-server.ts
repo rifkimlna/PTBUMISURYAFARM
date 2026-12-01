@@ -11,7 +11,7 @@
 
 import { prisma } from "@/lib/prisma";
 import type { JurnalLeg, JurnalPeriode, JurnalSnapshot, JurnalVoucher } from "@/lib/jurnal-types";
-import { getCOAMappingByKategori } from "@/lib/persediaan-coa-mapping";
+import { getCOAMappingByKategori, type KategoriPersediaan } from "@/lib/persediaan-coa-mapping";
 import { DOKUMEN_PENJUALAN_STATUS_SAH } from "@/lib/piutang-rules";
 
 export { JURNAL_PERIODE, JURNAL_PERIODE_LABEL } from "@/lib/jurnal-types";
@@ -346,7 +346,7 @@ export async function getJurnalSnapshot(
   // --- Helper akun persediaan : sama dengan logika Neraca ---
   const getAkunPersediaanKode = (barang: { kodeAkunCOA?: string|null; kategori?: string|null }) => {
     if (barang.kodeAkunCOA?.trim()) return barang.kodeAkunCOA.trim();
-    const mapping = getCOAMappingByKategori(barang.kategori as any);
+    const mapping = getCOAMappingByKategori(barang.kategori as KategoriPersediaan);
     if (!mapping) return "";
     // 1. cari akun di COA berdasarkan nama mapping (seperti Neraca)
     const namaTarget = mapping.namaAkunPersediaan.trim().toLowerCase();

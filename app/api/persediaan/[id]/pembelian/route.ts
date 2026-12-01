@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createPembelianSchema } from "@/lib/validations/persediaanValidation";
 import { getCOAMappingByKategori, getKodeAkunPersediaan, getKodeAkunSumberDana, getNamaAkunSumberDana, validateKategoriHasCOAMapping } from "@/lib/persediaan-coa-mapping";
 import { getKodeAkunByNamaFromDB } from "@/lib/coa-server";
@@ -74,14 +74,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     // Hitung total
     const total = Number(parsed.hargaSatuan) * parsed.jumlah;
 
-    // Get admin ID
-    const session = await getSessionFromRequest(req);
-    let adminId: string | null = session?.userId ?? null;
-    if (!adminId) {
-      const fallback = await prisma.user.findFirst({ select: { id: true } });
-      adminId = fallback?.id ?? null;
-    }
-    if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+    const adminId = auth.userId;
 
     // Execute in transaction untuk konsistensi data
     const result = await prisma.$transaction(async (tx) => {

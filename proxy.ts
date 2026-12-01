@@ -1,70 +1,73 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifyToken } from "./lib/auth";
+import { verifyToken, type Role } from "./lib/auth";
 
-// Path yang tidak perlu auth
-const PUBLIC_PATHS = [
-  "/api/auth/login",
-  "/api/auth/register",
-  "/api/health",
+// Endpoint yang memang publik. Selain daftar ini, SEMUA /api wajib token.
+// Format: prefix path + method yang diizinkan.
+const PUBLIC_ROUTES: Array<{ path: string; methods: string[] }> = [
+  { path: "/api/auth/login", methods: ["POST"] },
+  { path: "/api/auth/register", methods: ["POST"] },
+  { path: "/api/auth/logout", methods: ["POST", "GET"] },
+  { path: "/api/health", methods: ["GET", "HEAD"] },
+  { path: "/api/publik", methods: ["GET", "HEAD"] },
+  { path: "/api/karir/lowongan", methods: ["GET", "HEAD"] },
+  { path: "/api/karir/lamar", methods: ["POST"] },
 ];
 
-// Prefix yang wajib auth (sesuai spec: /api/admin/*)
-const PROTECTED_PREFIXES = ["/api/admin", "/api/pohon", "/api/keuangan", "/api/aset", "/api/persediaan"];
+function isPublicRoute(pathname: string, method: string): boolean {
+  return PUBLIC_ROUTES.some(
+    (route) =>
+      (pathname === route.path || pathname.startsWith(route.path + "/")) &&
+      route.methods.includes(method)
+  );
+}
 
-// Tambah data tanpa login (demo) - POST di beberapa endpoint jadi public
-const PUBLIC_POST_PATHS = [
-  "/api/pohon",
-  "/api/keuangan",
-  "/api/aset",
-  "/api/upload",
+const PAGE_ROLES: Array<{ prefix: string; roles: Role[] }> = [
+  { prefix: "/keuangan", roles: ["SUPER_ADMIN", "ADMIN_KEUANGAN"] },
+  { prefix: "/perkebunan", roles: ["SUPER_ADMIN", "ADMIN_PERTANIAN"] },
+  { prefix: "/petugas", roles: ["SUPER_ADMIN", "ADMIN_PERTANIAN", "PETUGAS_LAPANGAN"] },
+  { prefix: "/admin", roles: ["SUPER_ADMIN"] },
 ];
+
+function getToken(req: NextRequest): string | null {
+  const authHeader = req.headers.get("authorization");
+  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+  const cookieToken = req.cookies.get("token")?.value || req.cookies.get("auth-token")?.value;
+  return bearer || cookieToken || null;
+}
+
+function homeForRole(role: Role): string {
+  if (role === "SUPER_ADMIN") return "/admin";
+  if (role === "ADMIN_KEUANGAN") return "/keuangan";
+  if (role === "ADMIN_PERTANIAN") return "/perkebunan";
+  return "/petugas/scan";
+}
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const method = req.method;
 
-  // Skip non-API atau public
-  if (!pathname.startsWith("/api")) return NextResponse.next();
-  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-    return NextResponse.next();
-  }
+  if (!pathname.startsWith("/api")) {
+    const pageRule = PAGE_ROLES.find(
+      (rule) => pathname === rule.prefix || pathname.startsWith(rule.prefix + "/")
+    );
+    if (!pageRule) return NextResponse.next();
 
-  // Demo: allow POST tanpa login untuk tambah data
-  if (method === "POST" && PUBLIC_POST_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
-    const authHeader = req.headers.get("authorization");
-    const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    const cookieToken = req.cookies.get("token")?.value || req.cookies.get("auth-token")?.value;
-    const token = bearer || cookieToken || null;
-    if (token) {
-      const payload = await verifyToken(token);
-      if (payload) {
-        const requestHeaders = new Headers(req.headers);
-        requestHeaders.set("x-user-id", payload.userId);
-        requestHeaders.set("x-user-role", payload.role);
-        requestHeaders.set("x-user-email", payload.email);
-        return NextResponse.next({ request: { headers: requestHeaders } });
-      }
+    const pageToken = getToken(req);
+    const pageSession = pageToken ? await verifyToken(pageToken) : null;
+    if (!pageSession) {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
+    if (!pageRule.roles.includes(pageSession.role)) {
+      return NextResponse.redirect(new URL(homeForRole(pageSession.role), req.url));
     }
     return NextResponse.next();
   }
 
-  // Lapangan & geotag sekarang wajib login petugas (PETUGAS_LAPANGAN) - hapus bypass demo
-  // Biarkan jatuh ke pengecekan protected di bawah yang wajib token
-  // (tidak return NextResponse.next() tanpa token)
+  if (method === "OPTIONS") return NextResponse.next();
+  if (isPublicRoute(pathname, method)) return NextResponse.next();
 
-  // Cek apakah termasuk protected prefix atau /api/admin
-  const isProtected =
-    PROTECTED_PREFIXES.some((p) => pathname.startsWith(p)) || pathname.startsWith("/api/admin");
-
-  if (!isProtected) return NextResponse.next();
-
-  // Ambil token dari Authorization atau Cookie
-  const authHeader = req.headers.get("authorization");
-  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  const cookieToken = req.cookies.get("token")?.value || req.cookies.get("auth-token")?.value;
-  const token = bearer || cookieToken || null;
-
+  const token = getToken(req);
   if (!token) {
     return NextResponse.json(
       { success: false, message: "Unauthorized - silakan login terlebih dahulu" },
@@ -91,5 +94,11 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  matcher: [
+    "/api/:path*",
+    "/keuangan/:path*",
+    "/perkebunan/:path*",
+    "/petugas/:path*",
+    "/admin/:path*",
+  ],
 };

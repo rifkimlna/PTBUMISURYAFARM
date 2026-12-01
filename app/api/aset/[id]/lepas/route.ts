@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { lepasAsetSchema } from "@/lib/validations/keuanganValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { hitungSusut } from "@/lib/aset";
@@ -26,8 +26,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
   if (auth instanceof Response) return auth;
 
-  const session = await getSessionFromRequest(req);
-  const adminIdFromSession = (session as { userId?: string } | null)?.userId || null;
+  const adminIdFinal = auth.userId;
 
   const { id } = await params;
   try {
@@ -74,16 +73,6 @@ export async function POST(req: NextRequest, { params }: Params) {
     let untungRugi: number | null = null;
     let transaksiKasJualId: string | null = null;
     let tagihanPiutangId: string | null = null;
-
-    // Resolve admin ID: session user first, fallback to any user
-    let adminIdFinal: string | null = adminIdFromSession;
-    if (!adminIdFinal) {
-      const fallback = await prisma.user.findFirst({ select: { id: true } });
-      adminIdFinal = fallback?.id || null;
-    }
-    if (!adminIdFinal) {
-      return errorResponse("Admin tidak ditemukan", 500);
-    }
 
     const updated = await prisma.$transaction(async (tx) => {
       if (parsed.jenisPelepasan === "DIJUAL_SUDAH_DIBAYAR") {
@@ -195,24 +184,13 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
   if (auth instanceof Response) return auth;
 
-  const session = await getSessionFromRequest(req);
-  const adminIdFromSession = (session as { userId?: string } | null)?.userId || null;
+  const adminIdFinal = auth.userId;
 
   const { id } = await params;
   const exists = await prisma.aset.findUnique({ where: { id } });
   if (!exists) return errorResponse("Aset tidak ditemukan", 404);
   if (exists.statusAset !== "DIJUAL" && exists.statusAset !== "DILEPAS") {
     return errorResponse("Aset tidak dalam status dijual/dilepas", 400);
-  }
-
-  // Resolve admin ID
-  let adminIdFinal: string | null = adminIdFromSession;
-  if (!adminIdFinal) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminIdFinal = fallback?.id || null;
-  }
-  if (!adminIdFinal) {
-    return errorResponse("Admin tidak ditemukan", 500);
   }
 
   await prisma.$transaction(async (tx) => {

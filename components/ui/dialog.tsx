@@ -10,11 +10,24 @@ interface DialogProps {
 }
 
 export function Dialog({ open, onOpenChange, children }: DialogProps) {
+  React.useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onOpenChange(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onOpenChange]);
+
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/50" onClick={() => onOpenChange(false)} aria-hidden="true" />
-      <div className="relative z-[101] w-full max-w-lg max-h-[90vh] overflow-auto overscroll-contain p-0 sm:p-0">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative z-[101] w-full max-w-lg max-h-[90vh] overflow-auto overscroll-contain p-0 sm:p-0"
+      >
         {children}
       </div>
     </div>

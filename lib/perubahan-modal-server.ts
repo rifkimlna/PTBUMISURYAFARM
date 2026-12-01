@@ -135,8 +135,10 @@ export async function getPerubahanModalSnapshot(
   const hasOpening = openingEnd >= epoch;
 
   const [openingJurnal, periodJurnal] = await Promise.all([
-    hasOpening ? getJurnalSnapshot(epoch, openingEnd, periode as any, "") : Promise.resolve({ voucher: [] }),
-    getJurnalSnapshot(start, end, periode as any, label),
+    hasOpening
+      ? getJurnalSnapshot(epoch, openingEnd, periode as unknown as Parameters<typeof getJurnalSnapshot>[2], "")
+      : Promise.resolve({ voucher: [] }),
+    getJurnalSnapshot(start, end, periode as unknown as Parameters<typeof getJurnalSnapshot>[2], label),
   ]);
 
   const aggregate = (vouchers: { legs: { kode: string; debit: number; kredit: number }[] }[]) => {
@@ -244,7 +246,7 @@ export async function getPerubahanModalSnapshot(
     "tanggal": "custom",
   };
   const neracaPeriode = neracaPeriodeMap[periode] ?? "custom";
-  const neracaSnap = await getNeracaSnapshot(end, neracaPeriode as any, label, start);
+  const neracaSnap = await getNeracaSnapshot(end, neracaPeriode as unknown as Parameters<typeof getNeracaSnapshot>[1], label, start);
   const totalModalNeraca = neracaSnap.totalModal;
 
   const catatan: string[] = [];

@@ -31,8 +31,8 @@ export async function GET(req: NextRequest) {
         ...(query.q
           ? {
               OR: [
-                { kode: { contains: query.q, mode: "insensitive" } },
-                { nama: { contains: query.q, mode: "insensitive" } },
+                { kode: { contains: query.q } },
+                { nama: { contains: query.q } },
               ],
             }
           : {}),

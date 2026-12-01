@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import type { Prisma } from "@/generated/prisma/client";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { z } from "zod";
 
@@ -64,11 +65,6 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ kode: string }> }
 ) {
-  const session = await getSessionFromRequest(req);
-  if (!session?.userId) {
-    return errorResponse("Unauthorized", 401);
-  }
-
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN"]);
   if (auth instanceof Response) return auth;
 
@@ -93,7 +89,7 @@ export async function PUT(
       Beban: "PENGELUARAN",
     };
 
-    const updateData: any = { ...parsed };
+    const updateData: Prisma.AkunCOAUpdateInput = { ...parsed };
     if (parsed.kelompok) {
       updateData.tipe = tipeMap[parsed.kelompok];
     }
@@ -116,11 +112,6 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ kode: string }> }
 ) {
-  const session = await getSessionFromRequest(req);
-  if (!session?.userId) {
-    return errorResponse("Unauthorized", 401);
-  }
-
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN"]);
   if (auth instanceof Response) return auth;
 

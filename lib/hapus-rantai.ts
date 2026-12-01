@@ -12,6 +12,7 @@
 // (pola yang sama dengan kedua route asal).
 
 import type { Prisma } from "@/generated/prisma/client";
+import { referensiIds as idsOf, referensiSelect } from "@/lib/referensi";
 
 type Tx = Prisma.TransactionClient;
 
@@ -30,9 +31,17 @@ export async function hapusDokumenPenjualanSumber(
 ): Promise<HasilHapusSumber> {
   const dokumen = await tx.dokumenPenjualan.findUnique({
     where: { id: dokumenId },
-    select: { id: true, tipe: true, noDokumen: true, tagihanId: true, referensiIds: true, tanggal: true },
+    select: {
+      id: true,
+      tipe: true,
+      noDokumen: true,
+      tagihanId: true,
+      referensi: referensiSelect,
+      tanggal: true,
+    },
   });
   if (!dokumen) throw new Error("Dokumen penjualan tidak ditemukan");
+  const refIds = idsOf(dokumen);
 
   const lampiran = await tx.dokumenLampiran.findMany({
     where: { dokumenId },
@@ -74,14 +83,14 @@ export async function hapusDokumenPenjualanSumber(
 
   // Kembalikan dokumen asal ke Belum Ditagih bila sudah tidak dirujuk dokumen lain
   // dan (untuk pesanan) sudah tidak ada pengirimannya.
-  if (dokumen.referensiIds.length > 0) {
+  if (refIds.length > 0) {
     const asal = await tx.dokumenPenjualan.findMany({
-      where: { id: { in: dokumen.referensiIds }, tipe: { in: ["PESANAN", "PENAWARAN"] } },
+      where: { id: { in: refIds }, tipe: { in: ["PESANAN", "PENAWARAN"] } },
       select: { id: true, tipe: true },
     });
     for (const a of asal) {
       const [masihDirujuk, sisaKirim] = await Promise.all([
-        tx.dokumenPenjualan.count({ where: { referensiIds: { has: a.id } } }),
+        tx.dokumenPenjualan.count({ where: { referensi: { some: { refId: a.id } } } }),
         a.tipe === "PESANAN"
           ? tx.pengirimanPenjualan.count({ where: { pesananId: a.id } })
           : Promise.resolve(1),
@@ -106,9 +115,10 @@ export async function hapusFakturPembelianSumber(
 ): Promise<HasilHapusSumber> {
   const faktur = await tx.fakturPembelian.findUnique({
     where: { id: fakturId },
-    select: { id: true, noFaktur: true, tagihanId: true, referensiIds: true },
+    select: { id: true, noFaktur: true, tagihanId: true, referensi: referensiSelect },
   });
   if (!faktur) throw new Error("Faktur tidak ditemukan");
+  const refIds = idsOf(faktur);
 
   const lampiran = await tx.fakturPembelianLampiran.findMany({
     where: { fakturId },
@@ -126,15 +136,15 @@ export async function hapusFakturPembelianSumber(
   await tx.fakturPembelian.delete({ where: { id: fakturId } });
 
   // Kembalikan dokumen asal ke Belum Ditagih bila sudah yatim.
-  if (faktur.referensiIds.length > 0) {
+  if (refIds.length > 0) {
     const asal = await tx.dokumenPembelian.findMany({
-      where: { id: { in: faktur.referensiIds } },
+      where: { id: { in: refIds } },
       select: { id: true, tipe: true },
     });
     for (const a of asal) {
       const [masihDirujuk, fakturMerujuk, sisaKirim] = await Promise.all([
-        tx.dokumenPembelian.count({ where: { referensiIds: { has: a.id } } }),
-        tx.fakturPembelian.count({ where: { referensiIds: { has: a.id } } }),
+        tx.dokumenPembelian.count({ where: { referensi: { some: { refId: a.id } } } }),
+        tx.fakturPembelian.count({ where: { referensi: { some: { refId: a.id } } } }),
         a.tipe === "PESANAN" ? tx.pengirimanPembelian.count({ where: { pesananId: a.id } }) : Promise.resolve(1),
       ]);
       if (masihDirujuk === 0 && fakturMerujuk === 0 && sisaKirim === 0) {

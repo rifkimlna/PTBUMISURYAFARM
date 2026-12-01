@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createSupplierSchema } from "@/lib/validations/pembelianValidation";
 import { ensureKontakForSupplier } from "@/lib/kontak-sync";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
@@ -27,9 +27,9 @@ export async function GET(req: NextRequest) {
       where: query.q
         ? {
             OR: [
-              { nama: { contains: query.q, mode: "insensitive" } },
-              { email: { contains: query.q, mode: "insensitive" } },
-              { telepon: { contains: query.q, mode: "insensitive" } },
+              { nama: { contains: query.q } },
+              { email: { contains: query.q } },
+              { telepon: { contains: query.q } },
             ],
           }
         : {},
@@ -44,10 +44,10 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/supplier - tambah supplier
+// POST /api/supplier - tambah supplier (wajib login)
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  void session;
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  if (auth instanceof Response) return auth;
 
   try {
     const body = await req.json();

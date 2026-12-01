@@ -36,8 +36,8 @@ export default function LoginPage() {
       else if (user.role === "ADMIN_PERTANIAN") router.push("/perkebunan");
       else if (user.role === "ADMIN_KEUANGAN") router.push("/keuangan");
       else router.push("/admin");
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Login gagal");
     } finally {
       setLoading(false);
     }

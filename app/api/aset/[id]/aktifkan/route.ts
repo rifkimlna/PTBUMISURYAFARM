@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 
 type Params = { params: Promise<{ id: string }> };
@@ -9,8 +9,6 @@ type Params = { params: Promise<{ id: string }> };
 // POST /api/aset/[id]/aktifkan - TERTUNDA -> AKTIF (tanpa jurnal baru;
 // jurnal akuisisi sudah tercatat saat tambah aset).
 export async function POST(req: NextRequest, { params }: Params) {
-  const session = await getSessionFromRequest(req);
-  void session;
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
   if (auth instanceof Response) return auth;
 

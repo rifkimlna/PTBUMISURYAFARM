@@ -36,6 +36,25 @@ type Props = {
   panenTerakhir: { kg: string; tanggal: string } | null;
 };
 
+type PohonMasterPayload = {
+  namaPohon?: string | null;
+  varietas?: string;
+  lokasiBlok?: string;
+  tanggalTanam?: string;
+  koordinat?: string | null;
+  status?: string;
+  hasilPanen?: number | null;
+  tinggiM?: number | null;
+  lingkarBatangCm?: number | null;
+  phTanah?: number | null;
+};
+
+type LapanganSnapshotPayload = {
+  pemupukan?: string | null;
+  pengobatan?: string | null;
+  status?: string;
+};
+
 export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
   const router = useRouter();
   const [form, setForm] = useState(pohon);
@@ -173,7 +192,7 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
       const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
       // 1. Master (varietas/blok/tanggal/koordinat/nama/status + koreksi hasilPanen + dimensi)
       if (hasMasterChange || hasPanenChange || hasDimensiChange) {
-        const payload: any = {};
+        const payload: PohonMasterPayload = {};
         if (form.namaPohon !== pohon.namaPohon) payload.namaPohon = form.namaPohon || null;
         if (form.varietas !== pohon.varietas) payload.varietas = form.varietas;
         if (form.lokasiBlok !== pohon.lokasiBlok) payload.lokasiBlok = form.lokasiBlok;
@@ -195,7 +214,7 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
       }
       // 2. Snapshot lapangan (pemupukan/pengobatan) — tanpa hasilPanen agar tidak catat panen baru
       if (hasSnapshotChange) {
-        const payload: any = {};
+        const payload: LapanganSnapshotPayload = {};
         if (form.pemupukan !== pohon.pemupukan) payload.pemupukan = form.pemupukan || null;
         if (form.pengobatan !== pohon.pengobatan) payload.pengobatan = form.pengobatan || null;
         // status sudah handle di master, tapi jika hanya snapshot change tanpa master status, tetap kirim jika beda
@@ -212,8 +231,8 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
       }
       setMsg("Berhasil — semua perubahan tersimpan");
       setTimeout(() => router.push("/perkebunan/pohon"), 900);
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Gagal menyimpan perubahan");
     } finally {
       setLoading(false);
     }
@@ -246,8 +265,8 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
       setPreview(null);
       if (fileRef.current) fileRef.current.value = "";
       setTimeout(() => window.location.reload(), 700);
-    } catch (e: any) {
-      setRMsg(e.message);
+    } catch (e) {
+      setRMsg(e instanceof Error ? e.message : "Gagal simpan riwayat");
     } finally {
       setRLoading(false);
     }
@@ -323,15 +342,15 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-2">
                   <Label>Tinggi (m)</Label>
-                  <Input type="number" step="0.01" min="0" max="30" inputMode="decimal" value={(form as any).tinggiM || ""} onChange={(e) => onChange("tinggiM", e.target.value)} placeholder="1.80" />
+                  <Input type="number" step="0.01" min="0" max="30" inputMode="decimal" value={form.tinggiM || ""} onChange={(e) => onChange("tinggiM", e.target.value)} placeholder="1.80" />
                 </div>
                 <div className="space-y-2">
                   <Label>Lingkar (cm)</Label>
-                  <Input type="number" step="0.1" min="0" max="500" inputMode="decimal" value={(form as any).lingkarBatangCm || ""} onChange={(e) => onChange("lingkarBatangCm", e.target.value)} placeholder="45" />
+                  <Input type="number" step="0.1" min="0" max="500" inputMode="decimal" value={form.lingkarBatangCm || ""} onChange={(e) => onChange("lingkarBatangCm", e.target.value)} placeholder="45" />
                 </div>
                 <div className="space-y-2">
                   <Label>pH tanah</Label>
-                  <Input type="number" step="0.1" min="0" max="14" inputMode="decimal" value={(form as any).phTanah || ""} onChange={(e) => onChange("phTanah", e.target.value)} placeholder="6.5" />
+                  <Input type="number" step="0.1" min="0" max="14" inputMode="decimal" value={form.phTanah || ""} onChange={(e) => onChange("phTanah", e.target.value)} placeholder="6.5" />
                 </div>
               </div>
               <p className="mt-2 text-xs text-slate-500">Kecil (&lt;1.50m) / Sedang (1.50-4.00m) / Besar (&gt;4.00m) otomatis.</p>

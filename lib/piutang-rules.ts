@@ -7,5 +7,5 @@ export type DokumenPenjualanStatusSah = typeof DOKUMEN_PENJUALAN_STATUS_SAH[numb
  */
 export function isDokumenPenjualanSah(dok: { tipe?: string; status?: string | null } | null | undefined): boolean {
   if (!dok) return false;
-  return dok.tipe === "PENAGIHAN" && (dok.status ? DOKUMEN_PENJUALAN_STATUS_SAH.includes(dok.status as any) : false);
+  return dok.tipe === "PENAGIHAN" && (dok.status ? DOKUMEN_PENJUALAN_STATUS_SAH.includes(dok.status as DokumenPenjualanStatusSah) : false);
 }

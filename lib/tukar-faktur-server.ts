@@ -133,13 +133,13 @@ export async function getTukarFakturSnapshot(
       jatuhTempo: true,
       total: true,
       status: true,
-      referensiIds: true,
+      referensi: { select: { refId: true } },
       pelanggan: { select: { nama: true } },
     },
   });
 
   // Faktur yang dirujuk (Tagihan PIUTANG) untuk kolom nilai.
-  const semuaRefIds = [...new Set(docs.flatMap((d) => d.referensiIds))];
+  const semuaRefIds = [...new Set(docs.flatMap((d) => d.referensi.map((r) => r.refId)))];
   const rujukan =
     semuaRefIds.length > 0
       ? await prisma.tagihan.findMany({
@@ -156,8 +156,8 @@ export async function getTukarFakturSnapshot(
   };
 
   const semua = docs.map((d) => {
-    const refs = d.referensiIds
-      .map((id) => rujukanById.get(id))
+    const refs = d.referensi
+      .map((r) => rujukanById.get(r.refId))
       .filter((r): r is NonNullable<typeof r> => Boolean(r));
     const totalRujukan = refs.reduce((s, r) => s + num(r.jumlah), 0);
     const sisaRujukan = refs.reduce((s, r) => s + num(r.sisa), 0);

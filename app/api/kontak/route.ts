@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createKontakSchema, TipeKontakEnum } from "@/lib/validations/kontakValidation";
 import { ensurePelangganForKontak, ensureSupplierForKontak, generateKodeKaryawan } from "@/lib/kontak-sync";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
@@ -27,15 +27,15 @@ export async function GET(req: NextRequest) {
 
     const where: {
       tipe?: "PELANGGAN" | "SUPPLIER" | "KARYAWAN";
-      OR?: Array<Record<string, { contains: string; mode: "insensitive" }>>;
+      OR?: Array<Record<string, { contains: string }>>;
     } = {};
     if (query.tipe) where.tipe = query.tipe;
     if (query.q) {
       where.OR = [
-        { nama: { contains: query.q, mode: "insensitive" } },
-        { perusahaan: { contains: query.q, mode: "insensitive" } },
-        { email: { contains: query.q, mode: "insensitive" } },
-        { noHp: { contains: query.q, mode: "insensitive" } },
+        { nama: { contains: query.q } },
+        { perusahaan: { contains: query.q } },
+        { email: { contains: query.q } },
+        { noHp: { contains: query.q } },
       ];
     }
 
@@ -52,10 +52,10 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/kontak - tambah kontak master (tanpa login demo)
+// POST /api/kontak - tambah kontak master (wajib login)
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  void session;
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN", "ADMIN_PERTANIAN"]);
+  if (auth instanceof Response) return auth;
 
   try {
     const body = await req.json();

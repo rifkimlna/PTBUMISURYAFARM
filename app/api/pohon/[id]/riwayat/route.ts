@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createRiwayatKesehatanSchema } from "@/lib/validations/pohonValidation";
 import { uploadFotoLapangan, parseFotoFromFormData } from "@/lib/storage";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       // 4. HANDLE UPLOAD FOTO -> CLOUD -> URL
       const file = await parseFotoFromFormData(formData, "foto");
       if (file) {
-        // Upload ke Cloud Storage (Supabase / UploadThing / Simulated)
+        // Upload ke storage lokal aplikasi
         const result = await uploadFotoLapangan(file, { folder: "riwayat-kesehatan" });
         fotoUrl = result.url;
         console.log(`[Upload] Foto berhasil di-upload via ${result.provider}: ${result.url}`);
@@ -93,7 +93,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     });
 
     // 6. SIMPAN KE DB - fotoUrl adalah URL publik cloud
-    const petugasId = (auth as any).userId as string;
+    const petugasId = auth.userId;
     const riwayat = await prisma.riwayatKesehatan.create({
       data: {
         pohonId,

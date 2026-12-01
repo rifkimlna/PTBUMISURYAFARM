@@ -63,7 +63,14 @@ export function StatusDonut() {
   const thickness = 28;
   const radius = (size - thickness) / 2;
   const circumference = 2 * Math.PI * radius;
-  let offset = 0;
+  const segments = items
+    .filter((item) => total !== 0 && item.value !== 0)
+    .reduce<{ item: Item; dash: number; offset: number }[]>((acc, item) => {
+      const dash = (item.value / total) * circumference;
+      const offset = acc.length > 0 ? acc[acc.length - 1].offset + acc[acc.length - 1].dash : 0;
+      acc.push({ item, dash, offset });
+      return acc;
+    }, []);
 
   return (
     <Card className="border-slate-200">
@@ -76,26 +83,20 @@ export function StatusDonut() {
           <div className="relative shrink-0" style={{ width: size, height: size }}>
             <svg width={size} height={size} className="block -rotate-90">
               <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#f1f5f9" strokeWidth={thickness} />
-              {items.map((item) => {
-                if (total === 0 || item.value === 0) return null;
-                const dash = (item.value / total) * circumference;
-                const el = (
-                  <circle
-                    key={item.key}
-                    cx={size / 2}
-                    cy={size / 2}
-                    r={radius}
-                    fill="none"
-                    stroke={STATUS_COLOR[item.key] || "#94a3b8"}
-                    strokeWidth={thickness}
-                    strokeDasharray={`${dash} ${circumference - dash}`}
-                    strokeDashoffset={-offset}
-                    strokeLinecap="round"
-                  />
-                );
-                offset += dash;
-                return el;
-              })}
+              {segments.map(({ item, dash, offset }) => (
+                <circle
+                  key={item.key}
+                  cx={size / 2}
+                  cy={size / 2}
+                  r={radius}
+                  fill="none"
+                  stroke={STATUS_COLOR[item.key] || "#94a3b8"}
+                  strokeWidth={thickness}
+                  strokeDasharray={`${dash} ${circumference - dash}`}
+                  strokeDashoffset={-offset}
+                  strokeLinecap="round"
+                />
+              ))}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <div className="text-2xl font-semibold tracking-tight text-slate-900">{total}</div>

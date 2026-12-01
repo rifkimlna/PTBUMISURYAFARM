@@ -80,9 +80,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
         resolvedKodeAkun =
           (await getKodeAkunByNamaFromDB(
             resolvedKategori ?? exists.kategori,
-            resolvedTipe as any
+            resolvedTipe as "PEMASUKAN" | "PENGELUARAN"
           )) ??
-          kodeAkunByNama(resolvedTipe as any, resolvedKategori ?? exists.kategori);
+          kodeAkunByNama(resolvedTipe, resolvedKategori ?? exists.kategori);
       }
       
       const result = await tx.transaksiKas.update({

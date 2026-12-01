@@ -23,16 +23,45 @@ export default async function BiayaPage() {
   awal30Hari.setDate(awal30Hari.getDate() - 30);
   awal30Hari.setHours(0, 0, 0, 0);
 
+  type SumRow = { _sum: { jumlah: unknown }; _count: { id: number } };
+  type BiayaRow = {
+    id: string;
+    noBiaya: string | null;
+    tanggal: Date;
+    kategori: string;
+    kodeAkun: string | null;
+    penerima: string | null;
+    status: string;
+    sisa: unknown;
+    jumlah: unknown;
+    tags: string | null;
+    memo: string | null;
+    tagihanId: string | null;
+    transaksiKas: { sumberDana: string } | null;
+  };
+  type KasRow = {
+    id: string;
+    noTransaksi: string | null;
+    tanggal: Date;
+    kategori: string;
+    kodeAkun: string | null;
+    pihak: string | null;
+    jumlah: unknown;
+    sumberDana: string;
+    keterangan: string | null;
+    tagihanId: string | null;
+  };
+
   let dbError = false;
   let biayaKasIds: { transaksiKasId: string | null }[] = [];
   let linkedKasIds = new Set<string>();
-  let bulanIni: any = { _sum: { jumlah: null }, _count: { id: 0 } };
-  let tigaPuluhHari: any = { _sum: { jumlah: null }, _count: { id: 0 } };
-  let belumBayar: any = { _sum: { sisa: null }, _count: { id: 0 } };
-  let kasBulanIni: any = { _sum: { jumlah: null }, _count: { id: 0 } };
-  let kasTigaPuluhHari: any = { _sum: { jumlah: null }, _count: { id: 0 } };
-  let biayaRows: any[] = [];
-  let kasRows: any[] = [];
+  let bulanIni: SumRow = { _sum: { jumlah: null }, _count: { id: 0 } };
+  let tigaPuluhHari: SumRow = { _sum: { jumlah: null }, _count: { id: 0 } };
+  let belumBayar: { _sum: { sisa: unknown }; _count: { id: number } } = { _sum: { sisa: null }, _count: { id: 0 } };
+  let kasBulanIni: SumRow = { _sum: { jumlah: null }, _count: { id: 0 } };
+  let kasTigaPuluhHari: SumRow = { _sum: { jumlah: null }, _count: { id: 0 } };
+  let biayaRows: BiayaRow[] = [];
+  let kasRows: KasRow[] = [];
 
   try {
     biayaKasIds = await prisma.biaya.findMany({
@@ -205,9 +234,9 @@ export default async function BiayaPage() {
           ...biayaRows.map((b) => ({
             id: b.id,
             tanggal: b.tanggal.toISOString(),
-            nomor: b.noBiaya,
+            nomor: b.noBiaya ?? "-",
             kategori: b.kodeAkun ? `${b.kodeAkun} - ${b.kategori}` : b.kategori,
-            penerima: b.penerima,
+            penerima: b.penerima ?? "-",
             status: b.status as "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS",
             sisa: Number(b.sisa),
             total: Number(b.jumlah),
