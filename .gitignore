@@ -47,6 +47,13 @@ next-env.d.ts
 # backup files
 *.bak
 
+# runtime server logs
+server.log
+server.err.log
+
+# local deploy artifacts
+deploy-ptbst.zip
+
 # uploaded files
 /public/uploads/
 /storage/
