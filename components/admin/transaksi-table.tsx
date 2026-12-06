@@ -467,9 +467,42 @@ export function TransaksiTable({
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
+          {/* Mobile cards */}
+          <div className="grid gap-3 p-3 md:hidden">
+            {rows.length === 0 && !loading ? (
+              <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">
+                {isFiltered ? "Tidak ada transaksi pada periode ini" : "Belum ada transaksi"}
+              </div>
+            ) : (
+              rows.map((row) => (
+                <div key={row.id} className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 shadow-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 truncate">{row.kodeAkun ? `${row.kodeAkun} - ` : ""}{row.kategori}</div>
+                      <div className="text-xs text-slate-500">{formatDate(row.tanggal)} • {row.noTransaksi || "—"}</div>
+                    </div>
+                    <Badge variant={row.tipe === "PEMASUKAN" ? "sehat" : row.tipe === "PENGELUARAN" ? "destructive" : "info"} className="text-[11px] shrink-0">{row.tipe}</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Jumlah</div><div className="font-semibold">Rp {formatRupiah(row.jumlah)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Sumber Dana</div><div className="font-medium truncate">{row.tipe === "TRANSFER" && row.sumberDanaTujuan ? `${labelSumberDana(row.sumberDana)} → ${labelSumberDana(row.sumberDanaTujuan)}` : labelSumberDana(row.sumberDana)}</div></div>
+                  </div>
+                  <div className="text-xs text-slate-500 truncate">{row.admin.nama}</div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="ghost" size="sm" className="flex-1 rounded-full h-9 cursor-pointer" onClick={() => openEdit(row)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
+                    {canDelete && (
+                      <Button variant="destructive" size="sm" className="flex-1 rounded-full h-9 cursor-pointer" onClick={() => deleteTransaksi(row)}><Trash2 className="h-3.5 w-3.5" /> Hapus</Button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          {/* Desktop table */}
+          <div className="hidden md:block overflow-x-auto">
+            <div className="min-w-[860px]">
+              <Table>
+                <TableHeader>
                 <TableRow>
                   <TableHead>Tanggal</TableHead>
                   <TableHead>No Transaksi</TableHead>
@@ -530,6 +563,7 @@ export function TransaksiTable({
                 )}
               </TableBody>
             </Table>
+            </div>
           </div>
         </CardContent>
         <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">

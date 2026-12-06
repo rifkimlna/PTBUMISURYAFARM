@@ -75,7 +75,7 @@ export default function TambahPohonPage() {
         setGpsLoading(false);
       },
       (err) => {
-        setGpsMsg(`Gagal GPS: ${err.message} — pakai manual`);
+        setGpsMsg(err.code === 1 ? "Izin lokasi ditolak — isi koordinat manual" : err.code === 2 ? "Sinyal GPS tidak tersedia" : "GPS timeout — isi koordinat manual");
         setSource("MANUAL");
         setGpsLoading(false);
       },
@@ -230,7 +230,7 @@ export default function TambahPohonPage() {
                 <div className="rounded-xl border-2 border-dashed border-emerald-200 bg-white p-3">
                   <Input type="file" accept="image/*" onChange={onFile} required className="bg-white" />
                   <p className="mt-1 text-xs text-slate-500">Pilih dari kamera / galeri • Maks 5MB • JPG/PNG/WEBP • Wajib HTTPS untuk kamera</p>
-                  {preview && <img src={preview} alt="preview" className="mt-3 h-56 w-full object-cover rounded-lg border" />}
+                  {preview && <img src={preview} alt="preview" className="mt-3 h-56 w-full object-contain rounded-lg border bg-slate-50" />}
                 </div>
               </div>
 

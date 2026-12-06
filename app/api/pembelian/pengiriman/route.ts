@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
@@ -28,7 +28,7 @@ const schema = z.object({
 
 // GET /api/pembelian/pengiriman - daftar penerimaan barang (tanpa transaksi keuangan)
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(req.url);
@@ -77,7 +77,7 @@ export async function GET(req: NextRequest) {
 // Data supplier & produk diambil dari Pesanan asal (bukan input ulang).
 // TIDAK membuat transaksi keuangan/utang, TIDAK menyentuh Kas/Utang/COA.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
   try {

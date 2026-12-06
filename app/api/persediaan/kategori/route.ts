@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
@@ -8,7 +8,7 @@ import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-resp
 // GET /api/persediaan/kategori - daftar kategori + jumlah produk + akun COA.
 // Kategori mengikuti pembukuan (3 nilai baku); Atur = ganti nama massal.
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const agg = await prisma.persediaanBarang.groupBy({
@@ -35,7 +35,7 @@ const renameSchema = z.object({
 // Hati-hati: kategori baku (3 nilai) terhubung mapping COA persediaan;
 // menggantinya membuat produk memakai akun Beban 5402 saat difaktur.
 export async function PUT(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

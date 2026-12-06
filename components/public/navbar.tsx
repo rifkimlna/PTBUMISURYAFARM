@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Leaf, Menu, X, ChevronDown, Building2, Users, FileCheck, MapPinned, Sprout, ScanLine, Package, Award, Phone } from "lucide-react";
+import { Leaf, Menu, X, ChevronDown, Building2, Users, FileCheck, Sprout, ScanLine, Package, Award, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type Sub = { label: string; href: string; desc: string; icon: LucideIcon };
@@ -11,19 +11,10 @@ const menus: { label: string; href?: string; subs?: Sub[] }[] = [
   {
     label: "Perusahaan",
     subs: [
-      { label: "Tentang Kami", href: "/#tentang", desc: "Profil & sejarah", icon: Building2 },
-      { label: "Visi & Misi", href: "/#tentang", desc: "Tujuan berkelanjutan", icon: Award },
-      { label: "Manajemen", href: "/#tentang", desc: "Struktur organisasi", icon: Users },
-      { label: "Legalitas", href: "/#tentang", desc: "GAP • Organik", icon: FileCheck },
-    ],
-  },
-  {
-    label: "Operasional",
-    subs: [
-      { label: "Scan QR Pohon", href: "/scan", desc: "Tamu — tanpa login", icon: ScanLine },
-      { label: "Manajemen Pohon", href: "/#qr", desc: "ID PHN-BLK-XXX", icon: Sprout },
-      { label: "QR Traceability", href: "/#qr", desc: "Scan tanpa aplikasi", icon: ScanLine },
-      { label: "Lahan & Blok", href: "/#qr", desc: "120 Ha • Blok A–D", icon: MapPinned },
+      { label: "Tentang Kami", href: "/tentang", desc: "Profil & sejarah", icon: Building2 },
+      { label: "Visi & Misi", href: "/visi", desc: "Tujuan berkelanjutan", icon: Award },
+      { label: "Manajemen", href: "/manajemen", desc: "Struktur organisasi", icon: Users },
+      { label: "Legalitas", href: "/legalitas", desc: "GAP • Organik", icon: FileCheck },
     ],
   },
   {
@@ -34,7 +25,7 @@ const menus: { label: string; href?: string; subs?: Sub[] }[] = [
       { label: "Jambu Kristal", href: "/#produk", desc: "Kristal • Madu Deli", icon: Leaf },
     ],
   },
-  { label: "Kontak", href: "/#kontak" },
+  { label: "Kontak", href: "/kontak" },
   { label: "Karir", href: "/karir" },
 ];
 

@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
@@ -53,9 +53,9 @@ const createTagihanSchema = z.object({
   dokumen: z.enum(["PENAGIHAN", "PROFORMA", "TUKAR_FAKTUR"]).optional().nullable(),
 });
 
-// GET /api/tagihan - daftar + ringkasan (SUPER_ADMIN, ADMIN_KEUANGAN)
+// GET /api/tagihan - daftar + ringkasan (SUPER_ADMIN, ADMIN)
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/tagihan - catat tagihan baru (wajib login)
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
 

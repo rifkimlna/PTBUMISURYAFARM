@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { getRingkasanStokSnapshot, labelRingkasanStok } from "@/lib/ringkasan-stok-server";
@@ -25,7 +25,7 @@ function parseTanggal(s: string | null): Date {
 
 // GET /api/keuangan/laporan/ringkasan-stok?tanggal=YYYY-MM-DD&format=json|pdf|xlsx
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

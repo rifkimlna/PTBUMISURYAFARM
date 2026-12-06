@@ -11,7 +11,7 @@ datasource db {
 enum Role {
   SUPER_ADMIN
   ADMIN_PERTANIAN
-  ADMIN_KEUANGAN
+  ADMIN
   PETUGAS_LAPANGAN
 }
 

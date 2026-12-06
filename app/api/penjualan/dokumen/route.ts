@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { createDokumenSchema } from "@/lib/validations/penjualanValidation";
@@ -13,7 +13,7 @@ import { ZodError } from "zod";
 // - TUKAR_FAKTUR: hanya merujuk faktur yang sudah ada (tanpa piutang/Kas baru).
 // - PENAWARAN/PESANAN/PROFORMA: hanya dokumen, tanpa piutang dan tanpa Kas & Bank.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
 
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
 
       // Hanya PENAGIHAN yang menghasilkan piutang. Tanpa transaksi Kas & Bank
       // (pelanggan belum membayar; Kas tercatat saat pembayaran via Hutang & Piutang).
-      // COA otomatis: jenis penjualan → akun pendapatan (4101/4102/4104),
+      // COA otomatis: jenis penjualan â†’ akun pendapatan (4101/4102/4104),
       // tersimpan di Tagihan.jenis (debit 1102 - Piutang, kredit akun pendapatan).
       let tagihanId: string | null = null;
       if (parsed.tipe === "PENAGIHAN") {

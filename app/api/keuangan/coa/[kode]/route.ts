@@ -40,7 +40,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ kode: string }> }
 ) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

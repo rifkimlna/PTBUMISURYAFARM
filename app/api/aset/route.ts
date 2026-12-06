@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { createAsetSchema } from "@/lib/validations/keuanganValidation";
@@ -6,9 +6,9 @@ import { SUMBER_DANA_BY_KODE_AKUN, generateKodeAset } from "@/lib/aset";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
 
-// Aset - wajib login (SUPER_ADMIN / ADMIN_KEUANGAN)
+// Aset - wajib login (SUPER_ADMIN / ADMIN)
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const data = await prisma.aset.findMany({ orderBy: { createdAt: "desc" } });
   const totalNilai = data.reduce((sum, a) => sum + Number(a.nilaiAset) * a.jumlah, 0);
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

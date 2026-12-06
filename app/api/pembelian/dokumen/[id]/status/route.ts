@@ -13,7 +13,7 @@ const schema = z.object({
 
 // PATCH /api/pembelian/dokumen/[id]/status - tutup/buka kembali dokumen
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 

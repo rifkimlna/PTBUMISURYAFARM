@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { getDaftarProdukSnapshot } from "@/lib/daftar-produk-server";
@@ -14,7 +14,7 @@ import {
 // Daftar produk dari master Produk (terintegrasi Penjualan & Pembelian);
 // stok dihitung dari stok awal + mutasi (masuk - keluar), tanpa pembagian gudang.
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

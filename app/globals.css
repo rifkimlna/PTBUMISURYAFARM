@@ -2,27 +2,27 @@
 @import "tw-animate-css";
 
 :root {
-  --background: #fcfcfd;
-  --foreground: #0f172a;
+  --background: #fdfcf8;
+  --foreground: #1e293b;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #1e293b;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #1e293b;
   --primary: #166534;
   --primary-foreground: #ffffff;
-  --secondary: #f8fafc;
-  --secondary-foreground: #0f172a;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #1e293b;
   --muted: #f8fafc;
-  --muted-foreground: #94a3b8;
+  --muted-foreground: #64748b;
   --accent: #f0fdf4;
   --accent-foreground: #14532d;
   --accent-strong: #14532d;
-  --destructive: #ef4444;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #f1f5f9;
-  --input: #f1f5f9;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
   --ring: #166534;
-  --radius: 1rem;
+  --radius: 0.5rem;
 }
 
 @theme inline {
@@ -118,13 +118,13 @@ body {
   scrollbar-width: thin;
 }
 .table-wrapper::-webkit-scrollbar { height: 6px; }
-.table-wrapper::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 999px; }
+.table-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
 /* Ngrok overlay / injected banner fix - ensure our header not covered */
 header { isolation: isolate; }
 
 /* Ensure buttons/links always clickable - fix iOS/ngrok tap highlight */
 button, a {
-  -webkit-tap-highlight-color: rgba(21, 128, 61, 0.15);
+  -webkit-tap-highlight-color: rgba(22, 101, 52, 0.1);
   touch-action: manipulation;
 }

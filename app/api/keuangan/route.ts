@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { createTransaksiKasSchema, queryKeuanganSchema, updateTransaksiKasSchema } from "@/lib/validations/keuanganValidation";
@@ -9,9 +9,9 @@ import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-resp
 import { ZodError } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 
-// GET /api/keuangan - SUPER_ADMIN, ADMIN_KEUANGAN only
+// GET /api/keuangan - SUPER_ADMIN, ADMIN only
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -99,9 +99,9 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/keuangan - wajib login (SUPER_ADMIN / ADMIN_KEUANGAN)
+// POST /api/keuangan - wajib login (SUPER_ADMIN / ADMIN)
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
 

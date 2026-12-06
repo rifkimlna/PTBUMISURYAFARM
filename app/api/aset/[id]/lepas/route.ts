@@ -23,7 +23,7 @@ type Params = { params: Promise<{ id: string }> };
 // Tidak ada transaksi ganda.
 
 export async function POST(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const adminIdFinal = auth.userId;
@@ -181,7 +181,7 @@ export async function POST(req: NextRequest, { params }: Params) {
 // - Jika hanya ada Tagihan PIUTANG (belum dibayar): hapus Tagihan (belum affect saldo).
 // Setelah itu kembalikan aset ke AKTIF dan hapus data pelepasan.
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const adminIdFinal = auth.userId;

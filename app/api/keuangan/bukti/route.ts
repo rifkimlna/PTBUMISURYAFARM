@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
@@ -6,7 +6,7 @@ import { saveBuktiFiles } from "@/lib/storage";
 
 // GET /api/keuangan/bukti?transaksiId=xxx - daftar bukti sebuah transaksi
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
 //   Jika tidak, hanya disimpan dan metadata dikembalikan untuk disimpan bersama transaksi baru.
 // Handling per-file: file yang bermasalah ditolak, file lain tetap diproses.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 
 // GET /api/keuangan/bukti/[id]/download - unduh file bukti dengan nama file asli
 export async function GET(_req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(_req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(_req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;

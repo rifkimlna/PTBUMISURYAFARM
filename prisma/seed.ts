@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import { prisma } from "../lib/prisma";
 import bcrypt from "bcryptjs";
 
@@ -61,10 +61,10 @@ const coaData = [
 ];
 
 async function main() {
-  console.log("🌱 Seeding PT BST...");
+  console.log("ðŸŒ± Seeding PT BST...");
 
   // Seed AkunCOA first
-  console.log("  📋 Seeding AkunCOA...");
+  console.log("  ðŸ“‹ Seeding AkunCOA...");
   for (const akun of coaData) {
     await prisma.akunCOA.upsert({
       where: { kode: akun.kode },
@@ -79,7 +79,7 @@ async function main() {
   const users = [
     { nama: "Super Admin", email: "super@ptbst.id", password: hash, role: "SUPER_ADMIN" as const },
     { nama: "Budi Pertanian", email: "budi@ptbst.id", password: hash, role: "ADMIN_PERTANIAN" as const },
-    { nama: "Siti Keuangan", email: "siti@ptbst.id", password: hash, role: "ADMIN_KEUANGAN" as const },
+    { nama: "Siti Keuangan", email: "siti@ptbst.id", password: hash, role: "ADMIN" as const },
     { nama: "Petugas Lapangan", email: "petugas@ptbst.id", password: hashPetugas, role: "PETUGAS_LAPANGAN" as const },
   ];
 
@@ -404,8 +404,8 @@ const daftarAset = [
   // Seed Bibit untuk katalog home (dikelola admin perkebunan: foto + stok).
   // fotoUrl null -> katalog pakai foto cadangan per varietas sampai admin upload.
   const daftarBibit = [
-    { id: "BRG-001", namaBarang: "Bibit Durian Montong", stokAwal: 120, satuan: "polybag", hargaSatuan: 35000, hargaJual: 35000, keterangan: "Okulasi, tinggi ±40cm, siap tanam" },
-    { id: "BRG-002", namaBarang: "Bibit Durian Bawor", stokAwal: 45, satuan: "polybag", hargaSatuan: 40000, hargaJual: 40000, keterangan: "Okulasi, tinggi ±40cm, siap tanam" },
+    { id: "BRG-001", namaBarang: "Bibit Durian Montong", stokAwal: 120, satuan: "polybag", hargaSatuan: 35000, hargaJual: 35000, keterangan: "Okulasi, tinggi Â±40cm, siap tanam" },
+    { id: "BRG-002", namaBarang: "Bibit Durian Bawor", stokAwal: 45, satuan: "polybag", hargaSatuan: 40000, hargaJual: 40000, keterangan: "Okulasi, tinggi Â±40cm, siap tanam" },
     { id: "BRG-003", namaBarang: "Bibit Alpukat Mentega", stokAwal: 8, satuan: "polybag", hargaSatuan: 25000, hargaJual: 25000, keterangan: "Sambung pucuk, sehat, siap tanam" },
     { id: "BRG-004", namaBarang: "Bibit Jambu Kristal", stokAwal: 64, satuan: "polybag", hargaSatuan: 20000, hargaJual: 20000, keterangan: "Cangkok unggul, cepat berbuah" },
   ];
@@ -473,7 +473,7 @@ const daftarAset = [
     }
   }
 
-  console.log("✅ Seed selesai. Login dengan password: Admin123!");
+  console.log("âœ… Seed selesai. Login dengan password: Admin123!");
 }
 
 main()

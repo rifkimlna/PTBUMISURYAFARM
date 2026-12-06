@@ -20,7 +20,7 @@ const editDokumenSchema = baseDokumenSchema
 
 // GET /api/penjualan/dokumen/[id] - detail untuk form edit + halaman detail
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -97,7 +97,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 // belum ada pembayaran; bila sudah ada pembayaran, total dikunci (400 bila dipaksa).
 // Tidak pernah membuat transaksi Kas & Bank.
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -325,7 +325,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
 // DELETE /api/penjualan/dokumen/[id] - hapus dokumen + piutang ikutannya (bila belum dibayar).
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 

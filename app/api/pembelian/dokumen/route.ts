@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { createDokumenBeliSchema } from "@/lib/validations/pembelianValidation";
@@ -15,7 +15,7 @@ import { ZodError } from "zod";
 // TUKAR_FAKTUR: hanya merujuk faktur (Tagihan HUTANG) yang belum lunas,
 // tanpa utang/Kas baru, status awal TERBUKA.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
 
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
       const noDokumen = await generateNoDokumenBeli(parsed.tipe, tanggal);
 
       // Tandai dokumen asal selesai mengikuti rantai.
-      // (Tukar Faktur merujuk Tagihan, bukan dokumen — tidak ada yang ditandai.)
+      // (Tukar Faktur merujuk Tagihan, bukan dokumen â€” tidak ada yang ditandai.)
       if (parsed.tipe !== "TUKAR_FAKTUR" && parsed.referensiIds.length > 0) {
         await tx.dokumenPembelian.updateMany({
           where: { id: { in: parsed.referensiIds }, status: { not: "SELESAI" } },

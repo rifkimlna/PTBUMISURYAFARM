@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> };
 
 // GET /api/kontak/[id] - detail kontak master
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // PUT /api/kontak/[id] - ubah kontak master (wajib login)
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN", "ADMIN_PERTANIAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN", "ADMIN_PERTANIAN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;

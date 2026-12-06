@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { getSaldoPerSumber } from "@/lib/keuangan-server";
@@ -6,7 +6,7 @@ import { successResponse, errorResponse } from "@/lib/api-response";
 import { z } from "zod";
 import { getLabaRugi } from "@/lib/laba-rugi-common";
 
-// Dashboard Keuangan PT BST — READ ONLY, merangkum data yang sudah ada.
+// Dashboard Keuangan PT BST â€” READ ONLY, merangkum data yang sudah ada.
 // Tiap section punya filter periodenya sendiri (query param), tidak saling memengaruhi.
 // Tidak membuat transaksi baru. Angka konsisten dengan Kas & Bank, Penjualan,
 // Hutang & Piutang, dan COA karena memakai sumber yang sama.
@@ -397,7 +397,7 @@ async function kasSection(buckets: Bucket[], start: Date) {
 
 // GET /api/keuangan/dashboard?section=arus-kas&periode=bulan-ini[&dari=&sampai=]
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

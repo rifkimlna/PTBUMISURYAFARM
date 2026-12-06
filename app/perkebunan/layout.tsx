@@ -5,95 +5,29 @@ import { Menu, Bell, LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
-const ALLOWED = ["SUPER_ADMIN", "ADMIN_PERTANIAN"];
-
 export default function PerkebunanLayout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const [user, setUser] = useState<{ nama: string; role: string } | null>(null);
-  const [checked, setChecked] = useState(false);
   const [dbDown, setDbDown] = useState(false);
 
+  // Fetch user for display only - auth is enforced by middleware
   useEffect(() => {
-    async function check() {
+    async function fetchUser() {
       try {
-        const raw = localStorage.getItem("user");
-        let role: string | null = null;
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            setUser(parsed);
-            role = parsed.role;
-          } catch {
-            localStorage.removeItem("user");
-          }
-          // Revalidasi di background: jangan redirect saat DB down (503 /
-          // success+dbDown), hanya saat token benar-benar invalid (401/404).
-          if (role && ALLOWED.includes(role)) {
-            setChecked(true);
-            try {
-              const r = await fetch("/api/auth/me");
-              const j = await r.json().catch(() => null);
-              if (j?.success) {
-                setUser(j.data.user);
-                localStorage.setItem("user", JSON.stringify(j.data.user));
-                if (j.data?.dbDown) setDbDown(true);
-                role = j.data.user.role;
-                if (role && !ALLOWED.includes(role)) {
-                  if (role === "ADMIN_KEUANGAN") router.push("/keuangan");
-                  else if (role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
-                  else router.push("/login");
-                  return;
-                }
-              } else if (r.status === 401 || r.status === 404) {
-                router.push("/login");
-                return;
-              } else if (r.status === 503) {
-                setDbDown(true);
-              }
-            } catch {
-              // offline / fetch gagal: tetap izinkan render dari localStorage
-            }
-            return;
-          }
-          if (role && !ALLOWED.includes(role)) {
-            if (role === "ADMIN_KEUANGAN") router.push("/keuangan");
-            else if (role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
-            else router.push("/login");
-            return;
-          }
-        }
-        // Tidak ada sesi lokal valid -> wajib cek server
         const r = await fetch("/api/auth/me");
         const j = await r.json().catch(() => null);
         if (j?.success) {
           setUser(j.data.user);
           localStorage.setItem("user", JSON.stringify(j.data.user));
           if (j.data?.dbDown) setDbDown(true);
-          role = j.data.user.role;
-        } else {
-          if (r.status === 503) {
-            setDbDown(true);
-            setChecked(true);
-            return;
-          }
-          router.push("/login");
-          return;
         }
-        if (role && !ALLOWED.includes(role)) {
-          // redirect sesuai role
-          if (role === "ADMIN_KEUANGAN") router.push("/keuangan");
-          else if (role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
-          else router.push("/login");
-          return;
-        }
-        setChecked(true);
       } catch {
-        router.push("/login");
+        // Silently fail - middleware handles auth
       }
     }
-    check();
-  }, [router]);
+    fetchUser();
+  }, []);
 
   useEffect(() => {
     if (open) document.body.style.overflow = "hidden";
@@ -107,10 +41,6 @@ export default function PerkebunanLayout({ children }: { children: React.ReactNo
     localStorage.removeItem("user");
     router.push("/login");
   };
-
-  if (!checked) {
-    return <div className="min-h-screen bg-[#FCFCFD] flex items-center justify-center text-sm text-slate-500">Memuat perkebunan...</div>;
-  }
 
   return (
     <div className="min-h-screen bg-[#FCFCFD] overflow-x-hidden">

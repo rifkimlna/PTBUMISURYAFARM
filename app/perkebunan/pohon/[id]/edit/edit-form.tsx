@@ -117,7 +117,6 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
     setFotoMsg(null);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
-      // Pakai koordinat TERBARU dari form (bukan props awal) biar stamp tidak basi
       const parsedKoord = parseKoordinatInput(form.koordinat || "");
       const lat = parsedKoord?.lat ?? pohon.latitude;
       const lng = parsedKoord?.lng ?? pohon.longitude;
@@ -172,7 +171,6 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
   const hasSnapshotChange =
     form.pemupukan !== pohon.pemupukan ||
     form.pengobatan !== pohon.pengobatan;
-  // hasilPanen ikut payload master -> API hanya KOREKSI panen terakhir, tidak tambah baris
   const hasPanenChange = form.hasilPanen !== pohon.hasilPanen;
   const hasDimensiChange =
     (form.tinggiM || "") !== (pohon.tinggiM || "") ||
@@ -190,7 +188,6 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
     setErr(null);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
-      // 1. Master (varietas/blok/tanggal/koordinat/nama/status + koreksi hasilPanen + dimensi)
       if (hasMasterChange || hasPanenChange || hasDimensiChange) {
         const payload: PohonMasterPayload = {};
         if (form.namaPohon !== pohon.namaPohon) payload.namaPohon = form.namaPohon || null;
@@ -199,7 +196,6 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
         if (form.tanggalTanam !== pohon.tanggalTanam) payload.tanggalTanam = form.tanggalTanam;
         if (form.koordinat !== pohon.koordinat) payload.koordinat = form.koordinat || null;
         if (form.status !== pohon.status) payload.status = form.status;
-        // Koreksi panen: API master hanya ubah baris panen TERAKHIR, tidak tambah baru
         if (hasPanenChange) payload.hasilPanen = form.hasilPanen === "" ? null : Number(form.hasilPanen);
         if ((form.tinggiM || "") !== (pohon.tinggiM || "")) payload.tinggiM = form.tinggiM === "" ? null : Number(form.tinggiM);
         if ((form.lingkarBatangCm || "") !== (pohon.lingkarBatangCm || "")) payload.lingkarBatangCm = form.lingkarBatangCm === "" ? null : Number(form.lingkarBatangCm);
@@ -212,12 +208,10 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
         const j = await res.json();
         if (!res.ok) throw new Error(j.message || j.error || "Gagal update master");
       }
-      // 2. Snapshot lapangan (pemupukan/pengobatan) — tanpa hasilPanen agar tidak catat panen baru
       if (hasSnapshotChange) {
         const payload: LapanganSnapshotPayload = {};
         if (form.pemupukan !== pohon.pemupukan) payload.pemupukan = form.pemupukan || null;
         if (form.pengobatan !== pohon.pengobatan) payload.pengobatan = form.pengobatan || null;
-        // status sudah handle di master, tapi jika hanya snapshot change tanpa master status, tetap kirim jika beda
         if (!hasMasterChange && !hasPanenChange && form.status !== pohon.status) payload.status = form.status;
         if (Object.keys(payload).length > 0) {
           const res2 = await fetch(`/api/pohon/${pohon.id}/lapangan`, {
@@ -272,11 +266,18 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
     }
   }
 
+  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+    <div className="space-y-3">
+      <div className="text-[11px] font-semibold tracking-widest text-slate-500 uppercase">{title}</div>
+      {children}
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       {/* DATA POHON */}
       <Card className="border-slate-200">
-        <CardHeader>
+        <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2">
             <Pencil className="h-4 w-4 text-slate-700" /> Data Pohon — {pohon.id}
           </CardTitle>
@@ -284,110 +285,101 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
         </CardHeader>
         <CardContent>
           <form onSubmit={submitAll} className="space-y-6">
-            <div className="space-y-2">
-              <Label>ID Pohon (read-only)</Label>
-              <Input value={pohon.id} disabled className="font-mono bg-slate-50" />
-            </div>
-
-            <div>
-              <div className="text-xs font-semibold tracking-widest text-slate-500 mb-2">IDENTITAS</div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>Nama Pohon</Label>
-                  <Input value={form.namaPohon} onChange={(e) => onChange("namaPohon", e.target.value)} placeholder="Pohon Durian 001" />
+            <Section title="Identitas">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">ID Pohon (read-only)</Label>
+                  <Input value={pohon.id} disabled className="font-mono bg-slate-50 h-9" />
                 </div>
-                <div className="space-y-2">
-                  <Label>Varietas *</Label>
-                  <Input value={form.varietas} onChange={(e) => onChange("varietas", e.target.value)} required />
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Nama Pohon</Label>
+                  <Input value={form.namaPohon} onChange={(e) => onChange("namaPohon", e.target.value)} placeholder="Pohon Durian 001" className="h-9" />
                 </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 mt-4">
-                <div className="space-y-2">
-                  <Label>Blok *</Label>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Varietas *</Label>
+                  <Input value={form.varietas} onChange={(e) => onChange("varietas", e.target.value)} required className="h-9" />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Blok *</Label>
                   {blokList.length > 0 ? (
-                    <Select value={form.lokasiBlok} onChange={(e) => onChange("lokasiBlok", e.target.value)} required>
+                    <Select value={form.lokasiBlok} onChange={(e) => onChange("lokasiBlok", e.target.value)} required className="h-9">
                       {blokList.map((b) => (
                         <option key={b} value={b}>{b}</option>
                       ))}
                       {!blokList.includes(form.lokasiBlok) && <option value={form.lokasiBlok}>{form.lokasiBlok}</option>}
                     </Select>
                   ) : (
-                    <Input value={form.lokasiBlok} onChange={(e) => onChange("lokasiBlok", e.target.value)} required />
+                    <Input value={form.lokasiBlok} onChange={(e) => onChange("lokasiBlok", e.target.value)} required className="h-9" />
                   )}
                 </div>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 mt-4">
-                <div className="space-y-2">
-                  <Label>Tanggal Tanam *</Label>
-                  <Input type="date" value={form.tanggalTanam} onChange={(e) => onChange("tanggalTanam", e.target.value)} required />
+              <div className="grid gap-3 sm:grid-cols-2 mt-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Tanggal Tanam *</Label>
+                  <Input type="date" value={form.tanggalTanam} onChange={(e) => onChange("tanggalTanam", e.target.value)} required className="h-9" />
                 </div>
-                <div className="space-y-2">
-                  <Label>Koordinat</Label>
-                  <Input value={form.koordinat} onChange={(e) => onChange("koordinat", e.target.value)} placeholder="-2.983, 104.752" />
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Koordinat</Label>
+                  <Input value={form.koordinat} onChange={(e) => onChange("koordinat", e.target.value)} placeholder="-2.983, 104.752" className="h-9" />
                 </div>
               </div>
-              <div className="space-y-2 mt-4">
-                <Label>Status</Label>
-                <Select value={form.status} onChange={(e) => onChange("status", e.target.value)}>
+              <div className="space-y-1.5 mt-3">
+                <Label className="text-xs">Status</Label>
+                <Select value={form.status} onChange={(e) => onChange("status", e.target.value)} className="h-9">
                   <option value="SEHAT">SEHAT</option>
                   <option value="PERLU_PERHATIAN">PERLU PERHATIAN</option>
                   <option value="SAKIT">SAKIT</option>
                   <option value="MATI">MATI</option>
                 </Select>
               </div>
-            </div>
+            </Section>
 
-            <div className="border-t border-slate-100 pt-6">
-              <div className="text-xs font-semibold tracking-widest text-slate-500 mb-3">DIMENSI & TANAH</div>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="space-y-2">
-                  <Label>Tinggi (m)</Label>
-                  <Input type="number" step="0.01" min="0" max="30" inputMode="decimal" value={form.tinggiM || ""} onChange={(e) => onChange("tinggiM", e.target.value)} placeholder="1.80" />
+            <Section title="Dimensi & Tanah">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Tinggi (m)</Label>
+                  <Input type="number" step="0.01" min="0" max="30" inputMode="decimal" value={form.tinggiM || ""} onChange={(e) => onChange("tinggiM", e.target.value)} placeholder="1.80" className="h-9" />
                 </div>
-                <div className="space-y-2">
-                  <Label>Lingkar (cm)</Label>
-                  <Input type="number" step="0.1" min="0" max="500" inputMode="decimal" value={form.lingkarBatangCm || ""} onChange={(e) => onChange("lingkarBatangCm", e.target.value)} placeholder="45" />
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Lingkar (cm)</Label>
+                  <Input type="number" step="0.1" min="0" max="500" inputMode="decimal" value={form.lingkarBatangCm || ""} onChange={(e) => onChange("lingkarBatangCm", e.target.value)} placeholder="45" className="h-9" />
                 </div>
-                <div className="space-y-2">
-                  <Label>pH tanah</Label>
-                  <Input type="number" step="0.1" min="0" max="14" inputMode="decimal" value={form.phTanah || ""} onChange={(e) => onChange("phTanah", e.target.value)} placeholder="6.5" />
+                <div className="space-y-1.5">
+                  <Label className="text-xs">pH tanah</Label>
+                  <Input type="number" step="0.1" min="0" max="14" inputMode="decimal" value={form.phTanah || ""} onChange={(e) => onChange("phTanah", e.target.value)} placeholder="6.5" className="h-9" />
                 </div>
               </div>
-              <p className="mt-2 text-xs text-slate-500">Kecil (&lt;1.50m) / Sedang (1.50-4.00m) / Besar (&gt;4.00m) otomatis.</p>
-            </div>
+              <p className="text-[11px] text-slate-500">Kecil (&lt;1.50m) / Sedang (1.50-4.00m) / Besar (&gt;4.00m) otomatis.</p>
+            </Section>
 
-            <div className="border-t border-slate-100 pt-6">
-              <div className="flex items-center gap-2 mb-3">
-                <Sprout className="h-4 w-4 text-emerald-700" />
-                <div className="text-xs font-semibold tracking-widest text-slate-500">HASIL & PERAWATAN</div>
-              </div>
-              <div className="space-y-2">
-                <Label>Hasil Panen (KG) — koreksi</Label>
-                <Input type="number" step="0.1" min="0" inputMode="decimal" value={form.hasilPanen} onChange={(e) => onChange("hasilPanen", e.target.value)} placeholder="125.5" className="bg-white" />
-                <p className="text-xs text-slate-400">
+            <Section title="Hasil & Perawatan">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Hasil Panen (KG) — koreksi</Label>
+                <Input type="number" step="0.1" min="0" inputMode="decimal" value={form.hasilPanen} onChange={(e) => onChange("hasilPanen", e.target.value)} placeholder="125.5" className="h-9" />
+                <p className="text-[11px] text-slate-400">
                   {panenTerakhir
                     ? <>Panen terakhir: <span className="font-semibold text-slate-600">{Number(panenTerakhir.kg).toLocaleString("id-ID")} KG • {new Date(panenTerakhir.tanggal).toLocaleDateString("id-ID")}</span> — edit di sini hanya memperbaiki data itu, tidak menambah baru. Kosongkan jika belum panen.</>
                     : "Belum ada panen tercatat — isi untuk mencatat pertama kali. Kosongkan jika belum panen."}
                 </p>
               </div>
-              <div className="space-y-2 mt-4">
-                <Label>Pemupukan</Label>
+              <div className="space-y-1.5 mt-3">
+                <Label className="text-xs">Pemupukan</Label>
                 <Textarea value={form.pemupukan} onChange={(e) => onChange("pemupukan", e.target.value)} placeholder="NPK 2kg - 2026-01-15" rows={2} />
               </div>
-              <div className="space-y-2">
-                <Label>Pengobatan</Label>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Pengobatan</Label>
                 <Textarea value={form.pengobatan} onChange={(e) => onChange("pengobatan", e.target.value)} placeholder="Fungisida 2ml/L - Sehat" rows={2} />
               </div>
-            </div>
+            </Section>
 
             <div className="flex gap-2 pt-2">
               <Link href="/perkebunan/pohon" className="flex-1">
-                <Button type="button" variant="outline" className="w-full rounded-full">
+                <Button type="button" variant="outline" className="w-full rounded-full h-10">
                   <ArrowLeft className="h-4 w-4" /> Kembali
                 </Button>
               </Link>
-              <Button type="submit" disabled={loading} className="flex-1 bg-slate-900 hover:bg-slate-800 rounded-full">
-                {loading ? "Menyimpan..." : <><Save className="h-4 w-4" /> Simpan Semua</>}
+              <Button type="submit" disabled={loading} className="flex-1 bg-green-700 hover:bg-green-800 rounded-full h-10">
+                {loading ? "Menyimpan..." : <><Save className="h-4 w-4" /> Simpan</>}
               </Button>
             </div>
             {msg && (
@@ -402,26 +394,26 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
 
       {/* FOTO */}
       <Card className="border-slate-200">
-        <CardHeader>
+        <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2"><Camera className="h-4 w-4" /> Foto</CardTitle>
           <CardDescription>Foto terbaru pohon + titik lokasi.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submitFoto} className="space-y-4">
             {isRealFotoUrl(fotoUrl) ? (
-              <img src={fotoUrl} alt="foto pohon" className="h-56 w-full object-cover rounded-xl border" />
+              <img src={fotoUrl} alt="foto pohon" className="h-48 w-full object-contain rounded-xl border bg-slate-50" />
             ) : (
-              <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-400">
+              <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-400">
                 Belum ada foto
               </div>
             )}
-            <div className="space-y-2">
-              <Label>Ganti foto</Label>
-              <Input ref={fotoRef} type="file" accept="image/*" onChange={onFoto} className="bg-white" />
-              <p className="text-xs text-slate-500">Pilih kamera / galeri. Koordinat stamp ikut form koordinat terbaru.</p>
-              {fotoPreview && <img src={fotoPreview} alt="preview" className="mt-2 h-48 w-full object-cover rounded-lg border" />}
+            <div className="space-y-1.5">
+              <Label className="text-xs">Ganti foto</Label>
+              <Input ref={fotoRef} type="file" accept="image/*" onChange={onFoto} className="bg-white h-9" />
+              <p className="text-[11px] text-slate-500">Pilih kamera / galeri. Koordinat stamp ikut form koordinat terbaru.</p>
+              {fotoPreview && <img src={fotoPreview} alt="preview" className="mt-2 h-32 w-full object-contain rounded-lg border bg-slate-50" />}
             </div>
-            <Button type="submit" disabled={fotoLoading} className="w-full bg-green-700 hover:bg-green-800 h-11 rounded-full">
+            <Button type="submit" disabled={fotoLoading} className="w-full bg-green-700 hover:bg-green-800 h-10 rounded-full">
               {fotoLoading ? "Mengupload..." : "Simpan Foto"}
             </Button>
             {fotoMsg && <div className="rounded-lg bg-slate-100 border p-3 text-sm text-slate-700">{fotoMsg}</div>}
@@ -431,30 +423,32 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
 
       {/* RIWAYAT ADMIN */}
       <Card className="border-slate-200">
-        <CardHeader>
+        <CardHeader className="pb-3">
           <CardTitle className="text-sm flex items-center gap-2"><Camera className="h-4 w-4" /> Tambah Riwayat</CardTitle>
           <CardDescription>Catat kondisi & tindakan.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submitRiwayat} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Tanggal Cek (opsional)</Label>
-              <Input type="date" value={tanggalCek} onChange={(e) => setTanggalCek(e.target.value)} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Tanggal Cek (opsional)</Label>
+                <Input type="date" value={tanggalCek} onChange={(e) => setTanggalCek(e.target.value)} className="h-9" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Foto (opsional)</Label>
+                <Input ref={fileRef} type="file" accept="image/*" onChange={onFile} className="bg-white h-9" />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label>Gejala *</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Gejala *</Label>
               <Textarea value={gejala} onChange={(e) => setGejala(e.target.value)} placeholder="Daun menguning..." rows={2} />
             </div>
-            <div className="space-y-2">
-              <Label>Tindakan *</Label>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Tindakan *</Label>
               <Textarea value={tindakan} onChange={(e) => setTindakan(e.target.value)} placeholder="Semprot fungisida..." rows={2} />
             </div>
-            <div className="space-y-2">
-              <Label>Foto (opsional)</Label>
-              <Input ref={fileRef} type="file" accept="image/*" onChange={onFile} className="bg-white" />
-              {preview && <img src={preview} alt="preview" className="mt-2 h-48 w-full object-cover rounded-lg border" />}
-            </div>
-            <Button type="submit" disabled={rLoading} className="w-full bg-slate-900 hover:bg-slate-800 h-11">
+            {preview && <img src={preview} alt="preview" className="h-32 w-full object-contain rounded-lg border bg-slate-50" />}
+            <Button type="submit" disabled={rLoading} className="w-full bg-slate-900 hover:bg-slate-800 h-10 rounded-full">
               {rLoading ? "Mengupload..." : <><Upload className="h-4 w-4" /> Simpan Riwayat</>}
             </Button>
             {rMsg && <div className="rounded-lg bg-slate-100 border p-3 text-sm text-slate-700">{rMsg}</div>}
@@ -463,8 +457,8 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
       </Card>
 
       {/* HISTORY */}
-      <Card className="border-slate-100">
-        <CardHeader>
+      <Card className="border-slate-200">
+        <CardHeader className="pb-3">
           <CardTitle className="text-sm">Riwayat — {pohon.id}</CardTitle>
           <CardDescription>{riwayat.length} entri</CardDescription>
         </CardHeader>
@@ -473,20 +467,20 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
             <div className="rounded-xl border border-dashed p-6 text-center text-sm text-slate-400">Belum ada riwayat</div>
           ) : (
             riwayat.map((r) => (
-              <div key={r.id} className="rounded-xl border border-slate-100 p-4">
+              <div key={r.id} className="rounded-xl border border-slate-100 p-4 space-y-1.5">
                 <div className="flex items-center justify-between text-xs text-slate-400">
                   <span>{new Date(r.tanggalCek).toLocaleDateString("id-ID")} • {r.petugasNama}</span>
                   {r.fotoUrl && <a href={r.fotoUrl} target="_blank" className="font-medium text-slate-900 hover:underline">Foto →</a>}
                 </div>
-                <div className="mt-2 text-sm font-medium text-slate-900">{r.gejala}</div>
+                <div className="text-sm font-medium text-slate-900">{r.gejala}</div>
                 <div className="text-xs text-slate-500">→ {r.tindakan}</div>
-                {r.fotoUrl && <img src={r.fotoUrl} alt="foto" className="mt-3 h-36 w-full object-cover rounded-xl" />}
+                {r.fotoUrl && <img src={r.fotoUrl} alt="foto" className="mt-2 h-32 w-full object-contain rounded-xl bg-slate-50" />}
               </div>
             ))
           )}
-          <div className="flex gap-2">
-            <Link href="/perkebunan/pohon" className="flex-1"><Button variant="outline" className="w-full rounded-full">Kembali ke Data Pohon</Button></Link>
-            <Link href="/perkebunan/riwayat" className="flex-1"><Button variant="outline" className="w-full rounded-full">Log Global</Button></Link>
+          <div className="flex gap-2 pt-2">
+            <Link href="/perkebunan/pohon" className="flex-1"><Button variant="outline" className="w-full rounded-full h-10">Kembali ke Data Pohon</Button></Link>
+            <Link href="/perkebunan/riwayat" className="flex-1"><Button variant="outline" className="w-full rounded-full h-10">Log Global</Button></Link>
           </div>
         </CardContent>
       </Card>

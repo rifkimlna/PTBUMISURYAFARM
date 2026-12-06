@@ -25,7 +25,7 @@ const editFakturSchema = baseFakturSchema
 
 // GET /api/pembelian/faktur/[id] - detail + utang + pembayaran + COA per baris
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -99,7 +99,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // PUT /api/pembelian/faktur/[id] - ubah faktur (tanpa transaksi Kas baru)
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -248,7 +248,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
 // DELETE /api/pembelian/faktur/[id] - hapus faktur + utang ikutannya (bila belum dibayar)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 

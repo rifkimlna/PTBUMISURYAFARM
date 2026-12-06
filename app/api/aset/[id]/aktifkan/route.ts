@@ -9,7 +9,7 @@ type Params = { params: Promise<{ id: string }> };
 // POST /api/aset/[id]/aktifkan - TERTUNDA -> AKTIF (tanpa jurnal baru;
 // jurnal akuisisi sudah tercatat saat tambah aset).
 export async function POST(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;

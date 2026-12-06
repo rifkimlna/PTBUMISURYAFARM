@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 
 // GET /api/pembelian/pengiriman/[id] - detail penerimaan + item nyata
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // DELETE /api/pembelian/pengiriman/[id] - hapus penerimaan (tanpa efek keuangan)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 

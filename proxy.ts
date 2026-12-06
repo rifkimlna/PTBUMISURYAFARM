@@ -1,92 +1,105 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { verifyToken, type Role } from "./lib/auth";
+import { extractTokenFromRequest, verifyToken } from "./lib/auth";
 
-// Endpoint yang memang publik. Selain daftar ini, SEMUA /api wajib token.
-// Format: prefix path + method yang diizinkan.
-const PUBLIC_ROUTES: Array<{ path: string; methods: string[] }> = [
-  { path: "/api/auth/login", methods: ["POST"] },
-  { path: "/api/auth/register", methods: ["POST"] },
-  { path: "/api/auth/logout", methods: ["POST", "GET"] },
-  { path: "/api/health", methods: ["GET", "HEAD"] },
-  { path: "/api/publik", methods: ["GET", "HEAD"] },
-  { path: "/api/karir/lowongan", methods: ["GET", "HEAD"] },
-  { path: "/api/karir/lamar", methods: ["POST"] },
+/**
+ * Middleware for server-side authentication and authorization.
+ * Protects all routes under /perkebunan, /keuangan, /petugas, /admin
+ * by validating JWT token from cookie or Authorization header.
+ */
+
+// Routes that don't require authentication
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/register",
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/logout",
+  "/api/auth/me",
 ];
 
-function isPublicRoute(pathname: string, method: string): boolean {
-  return PUBLIC_ROUTES.some(
-    (route) =>
-      (pathname === route.path || pathname.startsWith(route.path + "/")) &&
-      route.methods.includes(method)
-  );
-}
+// Role-based route access mapping
+const ROLE_ROUTES: Record<string, string[]> = {
+  "/perkebunan": ["SUPER_ADMIN", "ADMIN_PERTANIAN", "PETUGAS_LAPANGAN"],
+  "/keuangan": ["SUPER_ADMIN", "ADMIN"],
+  "/petugas": ["SUPER_ADMIN", "ADMIN_PERTANIAN", "PETUGAS_LAPANGAN"],
+  "/admin": ["SUPER_ADMIN"],
+};
 
-const PAGE_ROLES: Array<{ prefix: string; roles: Role[] }> = [
-  { prefix: "/keuangan", roles: ["SUPER_ADMIN", "ADMIN_KEUANGAN"] },
-  { prefix: "/perkebunan", roles: ["SUPER_ADMIN", "ADMIN_PERTANIAN"] },
-  { prefix: "/petugas", roles: ["SUPER_ADMIN", "ADMIN_PERTANIAN", "PETUGAS_LAPANGAN"] },
-  { prefix: "/admin", roles: ["SUPER_ADMIN"] },
-];
-
-function getToken(req: NextRequest): string | null {
-  const authHeader = req.headers.get("authorization");
-  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  const cookieToken = req.cookies.get("token")?.value || req.cookies.get("auth-token")?.value;
-  return bearer || cookieToken || null;
-}
-
-function homeForRole(role: Role): string {
-  if (role === "SUPER_ADMIN") return "/admin";
-  if (role === "ADMIN_KEUANGAN") return "/keuangan";
-  if (role === "ADMIN_PERTANIAN") return "/perkebunan";
-  return "/petugas/scan";
-}
-
-export async function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  const method = req.method;
-
-  if (!pathname.startsWith("/api")) {
-    const pageRule = PAGE_ROLES.find(
-      (rule) => pathname === rule.prefix || pathname.startsWith(rule.prefix + "/")
-    );
-    if (!pageRule) return NextResponse.next();
-
-    const pageToken = getToken(req);
-    const pageSession = pageToken ? await verifyToken(pageToken) : null;
-    if (!pageSession) {
-      return NextResponse.redirect(new URL("/login", req.url));
+// Helper to check if path matches a protected prefix
+function getProtectedPrefix(pathname: string): string | null {
+  for (const prefix of Object.keys(ROLE_ROUTES)) {
+    if (pathname === prefix || pathname.startsWith(prefix + "/")) {
+      return prefix;
     }
-    if (!pageRule.roles.includes(pageSession.role)) {
-      return NextResponse.redirect(new URL(homeForRole(pageSession.role), req.url));
-    }
+  }
+  return null;
+}
+
+// Helper to check if path is public
+function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Skip static files and Next.js internals
+  if (
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/static") ||
+    pathname.startsWith("/favicon") ||
+    pathname.includes(".")
+  ) {
     return NextResponse.next();
   }
 
-  if (method === "OPTIONS") return NextResponse.next();
-  if (isPublicRoute(pathname, method)) return NextResponse.next();
+  // Allow public paths
+  if (isPublicPath(pathname)) {
+    return NextResponse.next();
+  }
 
-  const token = getToken(req);
+  // Check if path is protected
+  const protectedPrefix = getProtectedPrefix(pathname);
+  if (!protectedPrefix) {
+    // Not a protected route, allow (e.g., other public pages)
+    return NextResponse.next();
+  }
+
+  const allowedRoles = ROLE_ROUTES[protectedPrefix];
+
+  // Extract and verify token
+  const token = extractTokenFromRequest(request);
   if (!token) {
-    return NextResponse.json(
-      { success: false, message: "Unauthorized - silakan login terlebih dahulu" },
-      { status: 401 }
-    );
+    // No token - redirect to login with redirect parameter
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
   const payload = await verifyToken(token);
   if (!payload) {
-    return NextResponse.json(
-      { success: false, message: "Unauthorized - token tidak valid atau expired" },
-      { status: 401 }
-    );
+    // Invalid/expired token - redirect to login
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
-  const requestHeaders = new Headers(req.headers);
+  // Check role authorization
+  if (!allowedRoles.includes(payload.role)) {
+    // Unauthorized role - redirect to unauthorized page or home
+    const unauthorizedUrl = new URL("/unauthorized", request.url);
+    unauthorizedUrl.searchParams.set("required", allowedRoles.join(","));
+    return NextResponse.redirect(unauthorizedUrl);
+  }
+
+  // Add user info to headers for downstream use (Server Components can read via headers)
+  const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-user-id", payload.userId);
-  requestHeaders.set("x-user-role", payload.role);
   requestHeaders.set("x-user-email", payload.email);
+  requestHeaders.set("x-user-nama", payload.nama);
+  requestHeaders.set("x-user-role", payload.role);
 
   return NextResponse.next({
     request: { headers: requestHeaders },
@@ -95,10 +108,13 @@ export async function proxy(req: NextRequest) {
 
 export const config = {
   matcher: [
-    "/api/:path*",
-    "/keuangan/:path*",
-    "/perkebunan/:path*",
-    "/petugas/:path*",
-    "/admin/:path*",
+    /*
+     * Match all request paths except:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * - public files (public folder)
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.png$|.*\\.jpg$|.*\\.svg$|.*\\.ico$|public).*)",
   ],
 };

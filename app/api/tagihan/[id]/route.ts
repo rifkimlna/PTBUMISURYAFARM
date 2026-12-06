@@ -46,7 +46,7 @@ const bayarTagihanSchema = z.object({
 
 // GET /api/tagihan/[id] - detail + riwayat pembayaran
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;
@@ -131,7 +131,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // PUT /api/tagihan/[id] - catat pembayaran (parsial/lunas) + otomatis jadi transaksi kas
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
 
@@ -201,9 +201,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
 // Aturan: diblokir bila sudah ada pembayaran. Bila tertaut dokumen sumber
 // (Dokumen Penjualan / Faktur Pembelian / Biaya), dokumen sumbernya ikut
 // terhapus dalam satu transaksi sehingga tidak ada yatim
-// (SUPER_ADMIN, ADMIN_KEUANGAN)
+// (SUPER_ADMIN, ADMIN)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;

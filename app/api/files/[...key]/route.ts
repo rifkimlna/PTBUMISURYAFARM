@@ -6,7 +6,7 @@ import { downloadPrivateFile } from "@/lib/storage";
 type Params = { params: Promise<{ key: string[] }> };
 
 const FOLDER_ROLES: Record<string, Role[]> = {
-  "bukti-transaksi": ["SUPER_ADMIN", "ADMIN_KEUANGAN"],
+  "bukti-transaksi": ["SUPER_ADMIN", "ADMIN"],
   cv: ["SUPER_ADMIN", "ADMIN_PERTANIAN"],
 };
 

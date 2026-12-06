@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { createFakturSchema } from "@/lib/validations/pembelianValidation";
@@ -40,7 +40,7 @@ async function generateNoFaktur(tanggal: Date): Promise<string> {
 
 // GET /api/pembelian/faktur?q=&status= - daftar faktur + status bayar nyata
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(req.url);
@@ -93,7 +93,7 @@ export async function GET(req: NextRequest) {
 // Akuntansi: DEBIT per baris via kodeAkun (persediaan/beban, dari COA database),
 // KREDIT 2101 Utang Usaha via Tagihan HUTANG. Tanpa Kas & Bank, tanpa stok ganda.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const adminId = auth.userId;
 

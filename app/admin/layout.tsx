@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect } from "react";
 import { Menu, Shield, LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export default function AdminHubLayout({ children }: { children: React.ReactNode
           localStorage.setItem("user", JSON.stringify(nextUser));
           if (nextUser.role !== "SUPER_ADMIN") {
             if (nextUser.role === "ADMIN_PERTANIAN") router.push("/perkebunan");
-            else if (nextUser.role === "ADMIN_KEUANGAN") router.push("/keuangan");
+            else if (nextUser.role === "ADMIN") router.push("/keuangan");
             else if (nextUser.role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
             else router.push("/login");
           }

@@ -16,7 +16,7 @@ const editDokumenBeliSchema = baseDokumenBeliSchema
 
 // GET /api/pembelian/dokumen/[id] - detail untuk popup + form edit + halaman detail
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -102,7 +102,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // PUT /api/pembelian/dokumen/[id] - ubah dokumen (tanpa efek keuangan)
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -218,7 +218,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
 // DELETE /api/pembelian/dokumen/[id] - hapus dokumen (tanpa efek keuangan)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
