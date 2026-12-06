@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
 // Fix ngrok "tidak bisa klik" -> HMR cross-origin blocked kalau via ngrok
   // Next 16: allowedDevOrigins harus include host ngrok, wildcard * di depan didukung
   allowedDevOrigins: [
