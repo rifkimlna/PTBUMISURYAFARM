@@ -2,6 +2,7 @@
 // This file is ONLY for Server Components and API routes
 
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 import type { AkunCOA, KelompokCOA, TipeAkunCOA } from "./coa-types";
 
 export { KELOMPOK_URUTAN, TIPE_BY_KELOMPOK, GOLOGAN_BY_KELOMPOK, SUMBER_DANA_KODE_MAP } from "./coa-types";
@@ -38,14 +39,14 @@ export async function getCOAFromDB(filters?: {
   search?: string;
 }): Promise<AkunCOA[]> {
   try {
-    const where: any = {};
+    const where: Prisma.AkunCOAWhereInput = {};
     if (filters?.kelompok) where.kelompok = filters.kelompok;
     if (filters?.isActive !== undefined) where.isActive = filters.isActive;
     if (filters?.search) {
       where.OR = [
-        { kode: { contains: filters.search, mode: "insensitive" } },
-        { nama: { contains: filters.search, mode: "insensitive" } },
-        { golongan: { contains: filters.search, mode: "insensitive" } },
+        { kode: { contains: filters.search } },
+        { nama: { contains: filters.search } },
+        { golongan: { contains: filters.search } },
       ];
     }
 
@@ -116,8 +117,8 @@ export async function getKodeAkunByNamaFromDB(
           : undefined;
     const data = await prisma.akunCOA.findFirst({
       where: {
-        nama: { equals: trimmed, mode: "insensitive" },
-        ...(kelompokIn ? { kelompok: { in: kelompokIn as any } } : {}),
+        nama: { equals: trimmed },
+        ...(kelompokIn ? { kelompok: { in: kelompokIn as KelompokCOA[] } } : {}),
         isActive: true,
       },
       select: { kode: true },

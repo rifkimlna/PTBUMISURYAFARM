@@ -9,6 +9,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { getJurnalSnapshot } from "@/lib/jurnal-server";
+import type { JurnalVoucher } from "@/lib/jurnal-server";
 import type {
   BukuBesarAkun,
   BukuBesarBaris,
@@ -160,7 +161,7 @@ function getMetaAkun(kode: string, meta: Map<string, { kode: string; nama: strin
 function mapBukuBesarPeriodeToJurnal(p?: BukuBesarPeriode): "hari-ini" | "minggu-ini" | "bulan-ini" | "tahun-ini" | "kemarin" | "minggu-lalu" | "bulan-lalu" | "tahun-lalu" | "custom" {
   if (!p || p === "custom") return "custom";
   if (p === "triwulan-ini" || p === "kuartal-lalu" || p === "per-bulan-tahun-ini") return "custom";
-  return p as any;
+  return p;
 }
 
 // ---------- Core ----------
@@ -181,7 +182,7 @@ export async function getBukuBesar(
 
   // Saldo awal
   const beforeEnd = new Date(start.getTime() - 1);
-  let beforeVoucher: any[] = [];
+  let beforeVoucher: JurnalVoucher[] = [];
   if (beforeEnd >= AWAL_EPOCH) {
     const beforeSnap = await getJurnalSnapshot(AWAL_EPOCH, beforeEnd, "custom", "before");
     beforeVoucher = beforeSnap.voucher;
@@ -194,7 +195,7 @@ export async function getBukuBesar(
   const saldoAwalMap = new Map<string, number>();
   const namaMap = new Map<string, string>();
 
-  const agg = (vouchers: any[]) => {
+  const agg = (vouchers: JurnalVoucher[]) => {
     for (const v of vouchers) {
       for (const l of v.legs) {
         const kode = l.kode;

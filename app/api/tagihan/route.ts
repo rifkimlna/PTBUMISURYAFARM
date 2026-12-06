@@ -1,7 +1,7 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
 
@@ -53,9 +53,9 @@ const createTagihanSchema = z.object({
   dokumen: z.enum(["PENAGIHAN", "PROFORMA", "TUKAR_FAKTUR"]).optional().nullable(),
 });
 
-// GET /api/tagihan - daftar + ringkasan (SUPER_ADMIN, ADMIN_KEUANGAN)
+// GET /api/tagihan - daftar + ringkasan (SUPER_ADMIN, ADMIN)
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -72,10 +72,10 @@ export async function GET(req: NextRequest) {
     const limit = query.limit ?? 20;
     const skip = (page - 1) * limit;
 
-    const where: { tipe?: "HUTANG" | "PIUTANG"; status?: "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS"; pihak?: { contains: string; mode: "insensitive" } } = {};
+    const where: { tipe?: "HUTANG" | "PIUTANG"; status?: "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS"; pihak?: { contains: string } } = {};
     if (query.tipe) where.tipe = query.tipe;
     if (query.status) where.status = query.status;
-    if (query.search) where.pihak = { contains: query.search, mode: "insensitive" };
+    if (query.search) where.pihak = { contains: query.search };
 
     const tujuhHariLagi = new Date();
     tujuhHariLagi.setDate(tujuhHariLagi.getDate() + 7);
@@ -120,15 +120,11 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/tagihan - catat tagihan baru
+// POST /api/tagihan - catat tagihan baru (wajib login)
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as { userId?: string } | null)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
 
   try {
     const body = await req.json();

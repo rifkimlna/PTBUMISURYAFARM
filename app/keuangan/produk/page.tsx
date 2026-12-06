@@ -5,17 +5,36 @@ import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/auth";
 import { hitungStokSaatIni, tentukanStatusStokDenganBatas } from "@/lib/persediaan";
 import { ProdukContent } from "@/components/admin/produk-content";
+import type { PersediaanBarang } from "@/generated/prisma/client";
 
 // Halaman Produk PT BST (modul utama DATA MASTER, pengganti Persediaan Barang).
 // Sumber data: PersediaanBarang + RiwayatStok (model lama dipertahankan agar
 // Pembelian/Penjualan/Pengiriman tidak terganggu). Tanpa dummy: kosong berarti
 // empty state.
 export default async function ProdukPage() {
+  type AggRow = { barangId: string; jenis: string; _sum: { jumlah: unknown } };
+  type PenyesuaianRow = {
+    id: string;
+    tanggal: Date;
+    barangId: string;
+    barang: { id: string; namaBarang: string; satuan: string };
+    jenis: string;
+    jumlah: unknown;
+    keterangan: string | null;
+    nilaiPerSatuan: unknown;
+  };
+  type FakturItem = {
+    produkId: string | null;
+    kuantitas: unknown;
+    harga: unknown;
+    faktur: { tanggal: Date } | null;
+  };
+
   let dbError = false;
-  let barang: any[] = [];
-  let agg: any[] = [];
-  let penyesuaian: any[] = [];
-  let cookieStore: any = null;
+  let barang: PersediaanBarang[] = [];
+  let agg: AggRow[] = [];
+  let penyesuaian: PenyesuaianRow[] = [];
+  let cookieStore: Awaited<ReturnType<typeof cookies>> | null = null;
 
   try {
     cookieStore = await cookies();
@@ -45,14 +64,14 @@ export default async function ProdukPage() {
   for (const a of agg) {
     const entry = map.get(a.barangId) ?? { MASUK: 0, KELUAR: 0 };
     const jenis = a.jenis as "MASUK" | "KELUAR";
-    entry[jenis] += a._sum.jumlah ?? 0;
+    entry[jenis] += Number(a._sum.jumlah ?? 0);
     map.set(a.barangId, entry);
   }
 
   // Harga beli terakhir & rata-rata (tertimbang) dari faktur pembelian nyata
   // yang merujuk produk ini. Tanpa faktur: pakai harga tersimpan / strip.
   const ids = barang.map((b) => b.id);
-  let fakturItems: any[] = [];
+  let fakturItems: FakturItem[] = [];
   try {
     fakturItems =
       ids.length > 0
@@ -152,8 +171,8 @@ export default async function ProdukPage() {
           barangId: r.barangId,
           barangNama: r.barang.namaBarang,
           satuan: r.barang.satuan,
-          jenis: r.jenis,
-          jumlah: r.jumlah,
+          jenis: r.jenis as "MASUK" | "KELUAR",
+          jumlah: Number(r.jumlah),
           keterangan: r.keterangan,
           nilaiPerSatuan: r.nilaiPerSatuan != null ? Number(r.nilaiPerSatuan) : null,
         }))}

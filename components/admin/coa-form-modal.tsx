@@ -84,11 +84,23 @@ export function CoaFormModal({ open, onClose, onSubmit, editingAkun, loading }: 
 
   const golonganOptions = GOLOGAN_BY_KELOMPOK[formData.kelompok] || [];
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !loading) onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, loading, onClose]);
+
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={editingAkun ? "Edit Akun COA" : "Tambah Akun COA"}
         className="w-full max-w-md rounded-2xl bg-white shadow-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -103,6 +115,7 @@ export function CoaFormModal({ open, onClose, onSubmit, editingAkun, loading }: 
             className="h-8 w-8"
             onClick={onClose}
             disabled={loading}
+            aria-label="Tutup"
           >
             <X className="h-4 w-4" />
           </Button>

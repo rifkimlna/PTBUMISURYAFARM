@@ -145,8 +145,11 @@ export async function getProformaSnapshot(
   const anak =
     ids.length > 0
       ? await prisma.dokumenPenjualan.findMany({
-          where: { tipe: "PENAGIHAN", referensiIds: { hasSome: ids } },
-          select: { referensiIds: true, tagihan: { select: { sisa: true, status: true } } },
+          where: { tipe: "PENAGIHAN", referensi: { some: { refId: { in: ids } } } },
+          select: {
+            referensi: { select: { refId: true } },
+            tagihan: { select: { sisa: true, status: true } },
+          },
         })
       : [];
 
@@ -154,7 +157,7 @@ export async function getProformaSnapshot(
   for (const a of anak) {
     const sisaAnak = a.tagihan ? num(a.tagihan.sisa) : 0;
     const lunas = !a.tagihan || a.tagihan.status === "LUNAS";
-    for (const ref of a.referensiIds) {
+    for (const ref of a.referensi.map((r) => r.refId)) {
       if (!ids.includes(ref)) continue;
       const cur = anakPerProforma.get(ref) ?? { sisa: 0, lunasSemua: true, ada: true };
       cur.sisa += sisaAnak;

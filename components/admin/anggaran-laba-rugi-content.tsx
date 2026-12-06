@@ -236,37 +236,6 @@ function AnggaranLabaRugiIsi() {
     [pathname, router]
   );
 
-  // Deep-link: ?baru=1 langsung ke form buat anggaran (dari Manajemen Anggaran).
-  // ?anggaran=...&kelola=edit langsung ke mode ubah nilai anggaran.
-  // ?anggaran=... langsung ke monitor; tanpa itu buka modal bila ada anggaran.
-  useEffect(() => {
-    if (budgets === null) return;
-    if (paramBaru) {
-      setNama("");
-      setMulai("");
-      setHingga("");
-      setSetupError("");
-      setModalOpen(false);
-      setMode("setup");
-      return;
-    }
-    if (paramAnggaran && budgets.some((b) => b.id === paramAnggaran)) {
-      if (paramKelola === "edit") {
-        if (editingId !== paramAnggaran && !loadingDetail) void bukaBudget(paramAnggaran);
-      } else if (anggaranId !== paramAnggaran) {
-        bukaMonitor(paramAnggaran);
-      }
-      return;
-    }
-    if (mode === "memilih") {
-      if (budgets.length > 0) {
-        setModalPilih((v) => v || budgets[0].id);
-        setModalOpen(true);
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [budgets, paramAnggaran, paramBaru, paramKelola]);
-
   const queryMonitor = useCallback(() => {
     if (!anggaranId || !applied) return "";
     const p = new URLSearchParams({
@@ -405,6 +374,37 @@ function AnggaranLabaRugiIsi() {
       setLoadingDetail(false);
     }
   };
+
+  // Deep-link: ?baru=1 langsung ke form buat anggaran (dari Manajemen Anggaran).
+  // ?anggaran=...&kelola=edit langsung ke mode ubah nilai anggaran.
+  // ?anggaran=... langsung ke monitor; tanpa itu buka modal bila ada anggaran.
+  useEffect(() => {
+    if (budgets === null) return;
+    if (paramBaru) {
+      setNama("");
+      setMulai("");
+      setHingga("");
+      setSetupError("");
+      setModalOpen(false);
+      setMode("setup");
+      return;
+    }
+    if (paramAnggaran && budgets.some((b) => b.id === paramAnggaran)) {
+      if (paramKelola === "edit") {
+        if (editingId !== paramAnggaran && !loadingDetail) void bukaBudget(paramAnggaran);
+      } else if (anggaranId !== paramAnggaran) {
+        bukaMonitor(paramAnggaran);
+      }
+      return;
+    }
+    if (mode === "memilih") {
+      if (budgets.length > 0) {
+        setModalPilih((v) => v || budgets[0].id);
+        setModalOpen(true);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [budgets, paramAnggaran, paramBaru, paramKelola]);
 
   const simpan = async () => {
     if (months.length === 0) return;

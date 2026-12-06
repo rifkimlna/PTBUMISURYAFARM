@@ -27,8 +27,8 @@ export async function GET(req: NextRequest) {
   if (blok) where.pohon = { lokasiBlok: blok };
   if (q) {
     where.OR = [
-      { pohonId: { contains: q, mode: "insensitive" } },
-      { catatan: { contains: q, mode: "insensitive" } },
+      { pohonId: { contains: q } },
+      { catatan: { contains: q } },
     ];
   }
 

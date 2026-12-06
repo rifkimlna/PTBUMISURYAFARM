@@ -22,18 +22,35 @@ export function tentukanStatusStokDenganBatas(
   return "Tersedia";
 }
 
-// Kode produk berikutnya (BRG-001, BRG-002, ...). Memindai kode yang sudah
-// dipakai agar tidak tabrakan.
-export async function generateKodeProduk(prisma: {
-  persediaanBarang: { findMany: (args: { select: { id: true } }) => Promise<Array<{ id: string }>> };
-}): Promise<string> {
-  const rows = await prisma.persediaanBarang.findMany({ select: { id: true } });
+export function formatKodeProduk(nomor: number): string {
+  return `BRG-${String(nomor).padStart(3, "0")}`;
+}
+
+// Nomor BRG terbesar yang sudah dipakai. Query hanya kode BRG (bukan seluruh
+// produk) agar pembuatan kode tidak memindai tabel penuh.
+export async function getMaxKodeProdukNumber(prisma: {
+  persediaanBarang: {
+    findMany: (args: {
+      where?: { id?: { startsWith?: string; mode?: "insensitive" } };
+      select: { id: true };
+    }) => Promise<Array<{ id: string }>>;
+  };
+}): Promise<number> {
+  const rows = await prisma.persediaanBarang.findMany({
+    where: { id: { startsWith: "BRG-" } },
+    select: { id: true },
+  });
   let max = 0;
   for (const r of rows) {
     const m = /^BRG-(\d{3,})$/.exec((r.id ?? "").trim().toUpperCase());
     if (m) max = Math.max(max, parseInt(m[1], 10));
   }
-  return `BRG-${String(max + 1).padStart(3, "0")}`;
+  return max;
+}
+
+// Kode produk berikutnya (BRG-001, BRG-002, ...).
+export async function generateKodeProduk(prisma: Parameters<typeof getMaxKodeProdukNumber>[0]): Promise<string> {
+  return formatKodeProduk((await getMaxKodeProdukNumber(prisma)) + 1);
 }
 
 // Kode gudang berikutnya (GDG-001, GDG-002, ...).

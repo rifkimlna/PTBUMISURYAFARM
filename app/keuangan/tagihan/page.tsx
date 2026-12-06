@@ -4,6 +4,21 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { TagihanTable, type TipeTagihan } from "@/components/admin/tagihan-table";
 
+type TagihanDbRow = {
+  id: string;
+  tipe: TipeTagihan;
+  pihak: string;
+  keterangan: string | null;
+  jumlah: unknown;
+  sisa: unknown;
+  tanggal: Date;
+  jatuhTempo: Date | null;
+  status: "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS";
+  admin: { nama: string };
+};
+
+type SisaPerTipe = { tipe: TipeTagihan; _sum: { sisa: unknown } };
+
 export default async function TagihanPage({
   searchParams,
 }: {
@@ -17,8 +32,8 @@ export default async function TagihanPage({
   tujuhHariLagi.setDate(tujuhHariLagi.getDate() + 7);
 
   let dbError = false;
-  let rows: any[] = [];
-  let sisaPerTipe: any[] = [];
+  let rows: TagihanDbRow[] = [];
+  let sisaPerTipe: SisaPerTipe[] = [];
   let jatuhTempoDekat = 0;
 
   try {

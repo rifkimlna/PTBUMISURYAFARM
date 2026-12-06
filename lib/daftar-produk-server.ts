@@ -27,9 +27,9 @@ export async function getDaftarProdukSnapshot(cari: string): Promise<DaftarProdu
   const where: Prisma.PersediaanBarangWhereInput | undefined = q
     ? {
         OR: [
-          { namaBarang: { contains: q, mode: "insensitive" } },
-          { id: { contains: q, mode: "insensitive" } },
-          { barcode: { contains: q, mode: "insensitive" } },
+          { namaBarang: { contains: q } },
+          { id: { contains: q } },
+          { barcode: { contains: q } },
         ],
       }
     : undefined;

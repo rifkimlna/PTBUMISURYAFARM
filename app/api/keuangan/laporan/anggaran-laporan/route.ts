@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { getAnggaranDetailSnapshot } from "@/lib/anggaran-laporan-server";
@@ -10,10 +10,10 @@ import {
 } from "@/lib/anggaran-laporan-export";
 
 // GET /api/keuangan/laporan/anggaran-laporan?id=...[&format=json|pdf|xlsx]
-// Detail satu anggaran (periode tersimpan) — satu sumber data untuk
+// Detail satu anggaran (periode tersimpan) â€” satu sumber data untuk
 // halaman web, PDF, dan XLSX (jaminan angka konsisten).
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

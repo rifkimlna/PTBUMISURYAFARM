@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { saveBuktiFiles } from "@/lib/storage";
@@ -6,7 +6,7 @@ import { saveBuktiFiles } from "@/lib/storage";
 // POST /api/penjualan/lampiran - upload file lampiran dokumen penjualan (FormData: files[]).
 // File hanya disimpan; metadata dikembalikan untuk disertakan saat menyimpan dokumen.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

@@ -9,8 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatRupiah } from "@/lib/utils";
-import { TIPE_KONTAK_LABEL, STATUS_KERJA_LABEL } from "@/components/admin/kontak-form";
-import { EditKontakButton, kontakDetailToForm } from "@/components/admin/kontak-edit-dialog";
+import { TIPE_KONTAK_LABEL, STATUS_KERJA_LABEL, kontakDetailToForm } from "@/lib/kontak-form";
+import { EditKontakButton } from "@/components/admin/kontak-edit-dialog";
 
 function formatDate(value: Date | string | null) {
   if (!value) return "—";
@@ -39,7 +39,7 @@ export default async function DetailKontakPage({
   if (!kontak) notFound();
 
   const saldo = saldoForKontak(saldoMap, kontak.tipe, kontak.nama);
-  const namaMatch = { equals: kontak.nama.trim(), mode: "insensitive" as const };
+  const namaMatch = { equals: kontak.nama.trim() };
 
   // Pasangan Penjualan/Pembelian (hasil sinkron dua arah).
   const [pelanggan, supplier, arsipKaryawan] = await Promise.all([

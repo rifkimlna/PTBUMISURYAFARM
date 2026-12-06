@@ -13,6 +13,16 @@ const STATUS_LIST = ["RENCANA", "SELESAI", "BATAL"];
 
 type Params = { status?: string; blok?: string; page?: string };
 
+type JadwalDbRow = {
+  id: string;
+  jenis: string;
+  blok: string;
+  pohonId: string | null;
+  tanggalRencana: Date;
+  status: string;
+  catatan: string | null;
+};
+
 function qs(p: Omit<Params, "page"> & { page?: string | number }) {
   const s = new URLSearchParams();
   if (p.status) s.set("status", p.status);
@@ -37,7 +47,7 @@ export default async function JadwalPage({ searchParams }: { searchParams: Promi
   if (blok) where.blok = blok;
 
   let total = 0;
-  let rows: any[] = [];
+  let rows: JadwalDbRow[] = [];
   let blokRows: { id: string; nama: string }[] = [];
   let dbError = false;
   try {

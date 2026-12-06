@@ -1,6 +1,6 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionFromRequest, requireAuthAndRole } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { z } from "zod";
 
@@ -30,7 +30,7 @@ const schema = z.object({
 
 // GET /api/penjualan/pengiriman - daftar pengiriman nyata (tanpa transaksi keuangan)
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(req.url);
@@ -43,9 +43,9 @@ export async function GET(req: NextRequest) {
       ...(q
         ? {
             OR: [
-              { noPengiriman: { contains: q, mode: "insensitive" } },
-              { pelanggan: { nama: { contains: q, mode: "insensitive" } } },
-              { pesanan: { noDokumen: { contains: q, mode: "insensitive" } } },
+              { noPengiriman: { contains: q } },
+              { pelanggan: { nama: { contains: q } } },
+              { pesanan: { noDokumen: { contains: q } } },
             ],
           }
         : {}),
@@ -80,13 +80,9 @@ export async function GET(req: NextRequest) {
 // Data pelanggan & produk diambil dari Pesanan asal (bukan input ulang).
 // TIDAK membuat transaksi keuangan/pemasukan, TIDAK menyentuh Kas/Piutang/COA.
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as { userId?: string } | null)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
   try {
     const body = await req.json();
     const data = schema.parse(body);

@@ -568,7 +568,7 @@ export function ProfitabilitasProdukContent() {
       <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
         <Download className="h-3.5 w-3.5 shrink-0" />
         Tabel, PDF, dan XLSX memakai sumber data Profitabilitas Produk yang sama sehingga angkanya identik.
-        HPP memakai mutasi stok KELUAR PENJUALAN dan biaya perolehan rata-rata tertimbang; HPP belum diketahui ditampilkan "-", bukan Rp 0.
+        HPP memakai mutasi stok KELUAR PENJUALAN dan biaya perolehan rata-rata tertimbang; HPP belum diketahui ditampilkan &quot;-&quot;, bukan Rp 0.
       </p>
     </div>
   );

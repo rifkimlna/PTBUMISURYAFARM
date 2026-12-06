@@ -5,20 +5,11 @@ const kolom = [
   {
     judul: "Perusahaan",
     links: [
-      { label: "Tentang Kami", href: "/#tentang" },
-      { label: "Visi & Misi", href: "/#tentang" },
-      { label: "Manajemen", href: "/#tentang" },
-      { label: "Legalitas", href: "/#tentang" },
+      { label: "Tentang Kami", href: "/tentang" },
+      { label: "Visi & Misi", href: "/visi" },
+      { label: "Manajemen", href: "/manajemen" },
+      { label: "Legalitas", href: "/legalitas" },
       { label: "Karir", href: "/karir" },
-    ],
-  },
-  {
-    judul: "Operasional",
-    links: [
-      { label: "Scan QR Pohon", href: "/scan" },
-      { label: "Manajemen Pohon", href: "/#qr" },
-      { label: "QR Traceability", href: "/#qr" },
-      { label: "Lahan & Blok", href: "/#qr" },
     ],
   },
   {
@@ -83,8 +74,8 @@ export function PublicFooter() {
         <div className="mt-10 pt-6 border-t border-white/15 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-xs text-white/60">
           <span>© 2026 PT Bumi Surya Farm. Seluruh hak cipta.</span>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/scan" className="flex items-center gap-1.5 hover:text-white transition-colors">
-              <ScanLine className="h-3.5 w-3.5" /> Scan QR
+            <Link href="/kontak" className="hover:text-white transition-colors">
+              Kontak
             </Link>
             <Link href="/login" className="hover:text-white transition-colors">
               Login

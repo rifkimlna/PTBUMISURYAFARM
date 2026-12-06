@@ -9,9 +9,8 @@ import { ZodError } from "zod";
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(req: NextRequest, { params }: Params) {
-  const { getSessionFromRequest } = await import("@/lib/auth");
-  const session = await getSessionFromRequest(req);
-  if (!session) return errorResponse("Unauthorized", 401);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
 
   const { id } = await params;
   const data = await prisma.aset.findUnique({ where: { id } });
@@ -20,7 +19,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 }
 
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
   try {
@@ -95,7 +94,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
   const exists = await prisma.aset.findUnique({ where: { id } });
@@ -103,11 +102,18 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   // Hapus balik jurnal yang dibuat form Tambah Aset (milik kejadian ini saja)
   // agar tidak yatim; jurnal dari modul lain tidak pernah tertaut ke aset.
   await prisma.$transaction(async (tx) => {
-    if (exists.tagihanId) {
-      await tx.tagihan.deleteMany({ where: { id: exists.tagihanId } });
+    const tagihanIds = [exists.tagihanId, exists.tagihanPiutangId].filter(
+      (v): v is string => Boolean(v)
+    );
+    if (tagihanIds.length > 0) {
+      await tx.transaksiKas.deleteMany({ where: { tagihanId: { in: tagihanIds } } });
+      await tx.tagihan.deleteMany({ where: { id: { in: tagihanIds } } });
     }
-    if (exists.transaksiKasId) {
-      await tx.transaksiKas.deleteMany({ where: { id: exists.transaksiKasId } });
+    const transaksiIds = [exists.transaksiKasId, exists.transaksiKasJualId].filter(
+      (v): v is string => Boolean(v)
+    );
+    if (transaksiIds.length > 0) {
+      await tx.transaksiKas.deleteMany({ where: { id: { in: transaksiIds } } });
     }
     await tx.aset.delete({ where: { id } });
   });

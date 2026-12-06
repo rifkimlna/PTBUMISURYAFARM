@@ -36,7 +36,7 @@ async function sinkronTagihan(tx: Prisma.TransactionClient, tagihanId: string) {
 }
 
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
   const data = await prisma.transaksiKas.findUnique({
@@ -53,7 +53,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 // PUT hanya mengubah field transaksi. Bukti lama tetap tersimpan; field "bukti"
 // (opsional) hanya menambah bukti baru dan tidak pernah menghapus yang sudah ada.
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
   try {
@@ -80,9 +80,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
         resolvedKodeAkun =
           (await getKodeAkunByNamaFromDB(
             resolvedKategori ?? exists.kategori,
-            resolvedTipe as any
+            resolvedTipe as "PEMASUKAN" | "PENGELUARAN"
           )) ??
-          kodeAkunByNama(resolvedTipe as any, resolvedKategori ?? exists.kategori);
+          kodeAkunByNama(resolvedTipe, resolvedKategori ?? exists.kategori);
       }
       
       const result = await tx.transaksiKas.update({

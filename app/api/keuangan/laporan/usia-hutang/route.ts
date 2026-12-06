@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import {
@@ -21,7 +21,7 @@ import {
 // Laporan posisi per tanggal acuan: satu sumber data untuk web, PDF, dan XLSX.
 // Hanya faktur pembelian yang belum lunas (sisa > 0) yang dihitung.
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

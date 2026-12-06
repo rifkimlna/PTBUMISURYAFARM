@@ -17,6 +17,13 @@ const BULAN_LONG = [
 
 type Params = { bulan?: string; blok?: string; q?: string };
 
+type PanenLaporanRow = {
+  jumlahKg: unknown;
+  tanggalPanen: Date;
+  pohonId: string;
+  pohon: { lokasiBlok: string };
+};
+
 function qsPanen(p: Params) {
   const s = new URLSearchParams();
   s.set("bulan", p.bulan || "semua");
@@ -54,8 +61,8 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   if (blok) where.pohon = { lokasiBlok: blok };
   if (q) {
     where.OR = [
-      { pohonId: { contains: q, mode: "insensitive" } },
-      { catatan: { contains: q, mode: "insensitive" } },
+      { pohonId: { contains: q } },
+      { catatan: { contains: q } },
     ];
   }
 
@@ -78,7 +85,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
   let total = 0;
   let agg: { _sum: { jumlahKg: unknown } } = { _sum: { jumlahKg: 0 } };
   let blokOptions: { lokasiBlok: string }[] = [];
-  let panenRows: any[] = [];
+  let panenRows: PanenLaporanRow[] = [];
   let sakitRows: { lokasiBlok: string; _count: { _all: number } }[] = [];
   let dbError = false;
   try {

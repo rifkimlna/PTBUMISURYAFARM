@@ -16,6 +16,24 @@ const AKUN_MAP: Record<string, { sumber: "KAS" | "BANK" | "TABUNGAN"; kode: stri
   tabungan: { sumber: "TABUNGAN", kode: "1104", nama: "Tabungan" },
 };
 
+type TransaksiDbRow = {
+  id: string;
+  tanggal: Date;
+  noTransaksi: string | null;
+  tipe: string;
+  sumberDana: string;
+  sumberDanaTujuan: string | null;
+  kodeAkun: string | null;
+  kategori: string;
+  pihak: string | null;
+  deskripsi: string | null;
+  keterangan: string | null;
+  jumlah: unknown;
+  _count: { bukti: number };
+};
+
+type AggTipe = { tipe: string; _sum: { jumlah: unknown }; _count: { id: number } };
+
 function formatDate(value: Date) {
   return new Date(value).toLocaleDateString("id-ID", {
     day: "numeric",
@@ -34,9 +52,9 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
   };
 
   let dbError = false;
-  let transaksi: any[] = [];
-  let aggSumber: any[] = [];
-  let aggTujuan: any[] = [];
+  let transaksi: TransaksiDbRow[] = [];
+  let aggSumber: AggTipe[] = [];
+  let aggTujuan: AggTipe[] = [];
 
   try {
     const results = await Promise.all([
@@ -66,9 +84,9 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
     dbError = true;
   }
 
-  const sum = (rows: any[], tipe: string) =>
+  const sum = (rows: AggTipe[], tipe: string) =>
     Number(rows.find((r) => r.tipe === tipe)?._sum.jumlah ?? 0);
-  const count = (rows: any[], tipe: string) =>
+  const count = (rows: AggTipe[], tipe: string) =>
     rows.find((r) => r.tipe === tipe)?._count.id ?? 0;
 
   const uangMasuk = sum(aggSumber, "PEMASUKAN");

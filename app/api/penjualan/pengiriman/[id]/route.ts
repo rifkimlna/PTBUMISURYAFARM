@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 
 // GET /api/penjualan/pengiriman/[id] - detail pengiriman + item nyata
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // DELETE /api/penjualan/pengiriman/[id] - hapus pengiriman (tanpa efek keuangan)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -60,7 +60,9 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   // dan belum ada penagihan yang merujuknya.
   const [sisaKirim, penagihanTerkait] = await Promise.all([
     prisma.pengirimanPenjualan.count({ where: { pesananId: data.pesananId } }),
-    prisma.dokumenPenjualan.count({ where: { tipe: "PENAGIHAN", referensiIds: { has: data.pesananId } } }),
+    prisma.dokumenPenjualan.count({
+      where: { tipe: "PENAGIHAN", referensi: { some: { refId: data.pesananId } } },
+    }),
   ]);
   if (sisaKirim === 0 && penagihanTerkait === 0) {
     await prisma.dokumenPenjualan.updateMany({

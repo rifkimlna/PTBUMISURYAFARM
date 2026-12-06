@@ -55,13 +55,15 @@ export async function GET(req: NextRequest) {
 
     // Blok bar - sum Panen.jumlahKg per lokasiBlok (sumber tunggal: tabel Panen)
     if (type === "blok") {
-      const rows = await prisma.$queryRaw<{ blok: string; kg: number; pohon: number; n: number }[]>`
-        SELECT p."lokasiBlok" AS blok,
-               COALESCE(SUM(pn."jumlahKg"), 0)::float AS kg,
-               COUNT(DISTINCT pn."pohonId")::int AS pohon,
-               COUNT(pn.id)::int AS n
-        FROM panen pn JOIN pohon p ON p.id = pn."pohonId"
-        GROUP BY 1 ORDER BY kg DESC`;
+      const rows = await prisma.$queryRaw<
+        { blok: string; kg: string | number; pohon: bigint | number; n: bigint | number }[]
+      >`
+        SELECT p.\`lokasiBlok\` AS blok,
+               COALESCE(SUM(pn.\`jumlahKg\`), 0) AS kg,
+               COUNT(DISTINCT pn.\`pohonId\`) AS pohon,
+               COUNT(pn.id) AS n
+        FROM panen pn JOIN pohon p ON p.id = pn.\`pohonId\`
+        GROUP BY p.\`lokasiBlok\` ORDER BY kg DESC`;
       const items = rows
         .map((r) => ({
           key: r.blok,
@@ -75,13 +77,20 @@ export async function GET(req: NextRequest) {
 
     // Varietas bar - sum Panen.jumlahKg per varietas (sumber tunggal: tabel Panen)
     if (type === "varietas") {
-      const rows = await prisma.$queryRaw<{ varietas: string | null; kg: number; pohon: number; n: number }[]>`
+      const rows = await prisma.$queryRaw<
+        {
+          varietas: string | null;
+          kg: string | number;
+          pohon: bigint | number;
+          n: bigint | number;
+        }[]
+      >`
         SELECT COALESCE(p.varietas, 'Tidak Diketahui') AS varietas,
-               COALESCE(SUM(pn."jumlahKg"), 0)::float AS kg,
-               COUNT(DISTINCT pn."pohonId")::int AS pohon,
-               COUNT(pn.id)::int AS n
-        FROM panen pn JOIN pohon p ON p.id = pn."pohonId"
-        GROUP BY 1 ORDER BY kg DESC`;
+               COALESCE(SUM(pn.\`jumlahKg\`), 0) AS kg,
+               COUNT(DISTINCT pn.\`pohonId\`) AS pohon,
+               COUNT(pn.id) AS n
+        FROM panen pn JOIN pohon p ON p.id = pn.\`pohonId\`
+        GROUP BY p.varietas ORDER BY kg DESC`;
       const items = rows
         .map((r) => ({
           key: r.varietas ?? "Tidak Diketahui",

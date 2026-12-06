@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Trees, Wheat, Sprout, Map, CalendarClock, FileText, QrCode, ClipboardList, ScanLine, LogOut, Leaf } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
 const perkebunanMenu = [
   { label: "Dashboard", href: "/perkebunan", icon: LayoutDashboard },
@@ -17,7 +18,7 @@ const perkebunanMenu = [
   { label: "Scan Koreksi", href: "/perkebunan/scan", icon: ScanLine },
 ];
 
-function NavItem({ href, icon: Icon, label }: { href: string; icon: any; label: string }) {
+function NavItem({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) {
   const pathname = usePathname();
   const active = href === "/perkebunan" || href === "/keuangan" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
   return (

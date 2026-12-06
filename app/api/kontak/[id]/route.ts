@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { updateKontakSchema } from "@/lib/validations/kontakValidation";
 import { ensurePelangganForKontak, ensureSupplierForKontak, generateKodeKaryawan } from "@/lib/kontak-sync";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> };
 
 // GET /api/kontak/[id] - detail kontak master
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { id } = await params;
@@ -25,10 +25,10 @@ export async function GET(req: NextRequest, { params }: Params) {
   }
 }
 
-// PUT /api/kontak/[id] - ubah kontak master (tanpa login demo)
+// PUT /api/kontak/[id] - ubah kontak master (wajib login)
 export async function PUT(req: NextRequest, { params }: Params) {
-  const session = await getSessionFromRequest(req);
-  void session;
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN", "ADMIN_PERTANIAN"]);
+  if (auth instanceof Response) return auth;
 
   const { id } = await params;
 

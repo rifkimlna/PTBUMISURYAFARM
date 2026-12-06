@@ -1,10 +1,11 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createDokumenSchema } from "@/lib/validations/penjualanValidation";
 import { generateNoDokumen, hitungJumlahBaris, kodeAkunPendapatanUntukJenis } from "@/lib/penjualan-server";
 import { hubungkanProdukItem } from "@/lib/produk-master";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
+import { referensiCreate } from "@/lib/referensi";
 import { ZodError } from "zod";
 
 // POST /api/penjualan/dokumen - simpan dokumen penjualan (tanpa login demo).
@@ -12,13 +13,9 @@ import { ZodError } from "zod";
 // - TUKAR_FAKTUR: hanya merujuk faktur yang sudah ada (tanpa piutang/Kas baru).
 // - PENAWARAN/PESANAN/PROFORMA: hanya dokumen, tanpa piutang dan tanpa Kas & Bank.
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as { userId?: string } | null)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
 
   try {
     const body = await req.json();
@@ -76,7 +73,7 @@ export async function POST(req: NextRequest) {
 
       // Hanya PENAGIHAN yang menghasilkan piutang. Tanpa transaksi Kas & Bank
       // (pelanggan belum membayar; Kas tercatat saat pembayaran via Hutang & Piutang).
-      // COA otomatis: jenis penjualan → akun pendapatan (4101/4102/4104),
+      // COA otomatis: jenis penjualan â†’ akun pendapatan (4101/4102/4104),
       // tersimpan di Tagihan.jenis (debit 1102 - Piutang, kredit akun pendapatan).
       let tagihanId: string | null = null;
       if (parsed.tipe === "PENAGIHAN") {
@@ -146,7 +143,7 @@ export async function POST(req: NextRequest) {
           memo: parsed.memo?.trim() || null,
           subtotal,
           total: subtotal,
-          referensiIds: parsed.referensiIds,
+          referensi: referensiCreate(parsed.referensiIds),
           ...(tagihanId ? { tagihanId } : {}),
           adminId: adminId!,
           items: {
@@ -198,14 +195,13 @@ export async function POST(req: NextRequest) {
             _sum: { jumlah: true },
           });
           const stokMap = new Map<string, number>();
-          for (const pid of produkIds) {
-            let stok = stokAwalMap.get(pid) ?? 0;
-            for (const a of riwayatAgg) {
-              if (a.barangId === pid) {
-                stok += a.jenis === "MASUK" ? (a._sum.jumlah ?? 0) : -(a._sum.jumlah ?? 0);
-              }
-            }
-            stokMap.set(pid, stok);
+          for (const pid of produkIds) stokMap.set(pid, stokAwalMap.get(pid) ?? 0);
+          for (const a of riwayatAgg) {
+            const stok = stokMap.get(a.barangId) ?? 0;
+            stokMap.set(
+              a.barangId,
+              stok + (a.jenis === "MASUK" ? (a._sum.jumlah ?? 0) : -(a._sum.jumlah ?? 0))
+            );
           }
           const qtyMap = new Map<string, number>();
           for (const it of penjualanItems) {
@@ -219,18 +215,16 @@ export async function POST(req: NextRequest) {
               );
             }
           }
-          for (const it of penjualanItems) {
-            await tx.riwayatStok.create({
-              data: {
-                barangId: it.produkId!,
-                jenis: "KELUAR",
-                jumlah: it.kuantitas,
-                keterangan: `Jual via ${noDokumen}`,
-                sumber: "PENJUALAN",
-                tanggal,
-              },
-            });
-          }
+          await tx.riwayatStok.createMany({
+            data: penjualanItems.map((it) => ({
+              barangId: it.produkId!,
+              jenis: "KELUAR" as const,
+              jumlah: it.kuantitas,
+              keterangan: `Jual via ${noDokumen}`,
+              sumber: "PENJUALAN",
+              tanggal,
+            })),
+          });
         }
       }
 
@@ -240,6 +234,9 @@ export async function POST(req: NextRequest) {
     return successResponse(result, "Dokumen penjualan berhasil disimpan", 201);
   } catch (e) {
     if (e instanceof ZodError) return zodErrorResponse(e);
+    if (e instanceof Error && e.message.startsWith("Stok tidak cukup")) {
+      return errorResponse(e.message, 400);
+    }
     return errorResponse(e instanceof Error ? e.message : "Gagal simpan dokumen", 500);
   }
 }

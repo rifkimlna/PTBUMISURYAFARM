@@ -162,7 +162,7 @@ export async function getDaftarPembelianSnapshot(
 
   const where = {
     tanggal: dalam,
-    ...(supplierQ ? { supplier: { nama: { contains: supplierQ, mode: "insensitive" as const } } } : {}),
+    ...(supplierQ ? { supplier: { nama: { contains: supplierQ } } } : {}),
     ...(statusDb
       ? { tagihan: { status: statusDb as "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS" } }
       : {}),

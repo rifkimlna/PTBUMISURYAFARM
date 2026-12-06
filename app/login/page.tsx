@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Leaf, LogIn, Eye, EyeOff } from "lucide-react";
+import { Leaf, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 
 export default function LoginPage() {
@@ -31,59 +31,73 @@ export default function LoginPage() {
       const { token, user } = j.data;
       if (token) localStorage.setItem("token", token);
       if (user) localStorage.setItem("user", JSON.stringify(user));
-      // redirect by role - pisah perkebunan vs keuangan
+      // redirect by role
       if (user.role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
       else if (user.role === "ADMIN_PERTANIAN") router.push("/perkebunan");
-      else if (user.role === "ADMIN_KEUANGAN") router.push("/keuangan");
+      else if (user.role === "ADMIN") router.push("/keuangan");
       else router.push("/admin");
-    } catch (e: any) {
-      setErr(e.message);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "Login gagal");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen min-h-[100dvh] flex items-center justify-center bg-[#FCFCFD] px-4 py-6 sm:py-10">
-      <Card className="w-full max-w-md border-slate-200 shadow-sm mx-auto">
-        <CardHeader className="text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-green-700 text-white">
-            <Leaf className="h-5 w-5" />
+    <div className="min-h-screen flex items-center justify-center bg-[#FDFCF8] px-4 py-8">
+      <Card className="w-full max-w-sm border-slate-200 shadow-lg shadow-green-900/5 rounded-2xl">
+        <CardHeader className="text-center pb-2 pt-8">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-green-800 text-white shadow-md">
+            <Leaf className="h-6 w-6" />
           </div>
-          <CardTitle className="mt-3 text-xl">Login PT Bumi Surya Farm</CardTitle>
-          <CardDescription>Semua role di sini — admin & petugas lapangan</CardDescription>
+          <CardTitle className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+            PT Bumi Surya Farm
+          </CardTitle>
+          <CardDescription className="text-slate-600 mt-1">
+            Masuk ke sistem manajemen perkebunan
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={submit} className="space-y-4">
+        <CardContent className="pt-6">
+          <form onSubmit={submit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="super@ptbst.id" required autoComplete="email" />
+              <Label htmlFor="email" className="text-slate-700">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nama@ptbst.id"
+                required
+                className="h-11 border-slate-200 focus:border-green-700 focus:ring-green-700 rounded-xl"
+                autoComplete="email"
+              />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" className="text-slate-700">Password</Label>
               <div className="relative">
-                <Input id="password" type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Admin123!" required autoComplete="current-password" className="pr-10" />
-                <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <Input
+                  id="password"
+                  type={show ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  required
+                  className="h-11 border-slate-200 focus:border-green-700 focus:ring-green-700 rounded-xl pr-10"
+                  autoComplete="current-password"
+                />
+                <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                   {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
             {err && <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">{err}</div>}
-<Button type="submit" disabled={loading} className="w-full bg-green-700 hover:bg-green-800 h-11 cursor-pointer touch-manipulation" style={{ pointerEvents: "auto", touchAction: "manipulation" }}>
-              {loading ? "Memproses..." : <><LogIn className="h-4 w-4" /> Login</>}
+            <Button type="submit" disabled={loading} className="w-full bg-green-800 hover:bg-green-900 h-11 rounded-xl text-white font-medium">
+              {loading ? "Memproses..." : "Masuk ke Dashboard"}
             </Button>
-            <div className="flex justify-between text-xs text-slate-500">
-              <Link href="/" className="hover:underline">← Beranda</Link>
-              <span>Demo tanpa login juga bisa tambah data</span>
-            </div>
-            <div className="rounded-lg bg-slate-50 border p-3 text-xs text-slate-600">
-              <div className="font-medium">Akun Demo:</div>
-              <div>super@ptbst.id — SUPER_ADMIN — Admin123!</div>
-              <div>budi@ptbst.id — ADMIN_PERTANIAN — Admin123!</div>
-              <div>siti@ptbst.id — ADMIN_KEUANGAN — Admin123!</div>
-              <div className="font-medium mt-2 text-green-700">Petugas Lapangan:</div>
-              <div>petugas@ptbst.id — PETUGAS_LAPANGAN — Lapangan123!</div>
-              <div className="text-[11px] text-slate-500 mt-1">Login di sini semua — petugas otomatis ke /petugas/scan</div>
+            <div className="flex justify-center pt-2">
+              <Link href="/" className="text-xs text-slate-500 hover:text-green-800 hover:underline">
+                â† Kembali ke Beranda
+              </Link>
             </div>
           </form>
         </CardContent>

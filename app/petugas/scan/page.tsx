@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Camera, Keyboard, ScanLine, AlertCircle, CheckCircle2 } from "lucide-react";
+import type { Html5Qrcode } from "html5-qrcode";
 
 export default function PetugasScanPage() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function PetugasScanPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [hasCamera, setHasCamera] = useState(true);
-  const scannerRef = useRef<any>(null);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
   const divRef = useRef<HTMLDivElement>(null);
 
   // Start scanner - fixed black block & not working
@@ -56,9 +57,9 @@ export default function PetugasScanPage() {
         },
         () => {}
       );
-    } catch (e: any) {
+    } catch (e) {
       console.error("[Scan]", e);
-      const msg = e?.message || "";
+      const msg = e instanceof Error ? e.message : "";
       if (msg.includes("NotAllowedError") || msg.includes("Permission")) {
         setError("Izin kamera ditolak. Aktifkan di pengaturan browser & pastikan HTTPS.");
       } else if (msg.includes("NotFoundError")) {
@@ -130,7 +131,7 @@ export default function PetugasScanPage() {
         router.push(`/petugas/blok/${encodeURIComponent(blok)}`);
         return;
       }
-    } catch (e: any) {
+    } catch {
       // fallback: buka form 1 pohon, halaman lapangan yang tampilkan error
     }
     router.push(`/petugas/pohon/${encodeURIComponent(id)}/lapangan`);

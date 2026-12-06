@@ -1,6 +1,6 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { isNonLabaRugiTag } from "@/lib/anggaran-tag";
 import { getTagAkunNonLabaRugi } from "@/lib/anggaran-tag-server";
@@ -70,7 +70,7 @@ async function validasiItems(
 
 // GET /api/keuangan/anggaran-laba-rugi - daftar anggaran tersimpan
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -95,9 +95,8 @@ export async function GET(req: NextRequest) {
 
 // POST /api/keuangan/anggaran-laba-rugi - simpan anggaran baru
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
-  const session = await getSessionFromRequest(req);
 
   try {
     const body = await req.json();
@@ -112,7 +111,7 @@ export async function POST(req: NextRequest) {
         tahunMulai: parsed.tahunMulai,
         bulanMulai: parsed.bulanMulai,
         durasi: parsed.durasi,
-        createdById: session?.userId ?? null,
+        createdById: auth.userId,
         items: {
           create: nonzero.map((i) => ({
             kodeAkun: i.kodeAkun,

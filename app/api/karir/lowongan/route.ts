@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
     }
     if (!isAdmin && searchParams.get("q")) {
       where.OR = [
-        { judul: { contains: searchParams.get("q")!, mode: "insensitive" } },
-        { divisi: { contains: searchParams.get("q")!, mode: "insensitive" } },
+        { judul: { contains: searchParams.get("q")! } },
+        { divisi: { contains: searchParams.get("q")! } },
       ];
     }
 

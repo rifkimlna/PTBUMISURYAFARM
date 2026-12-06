@@ -11,6 +11,29 @@ import { PanenChart } from "@/components/admin/panen-chart";
 import { DbErrorBanner } from "@/components/admin/db-error-banner";
 import Link from "next/link";
 
+type PohonDashboardRow = {
+  id: string;
+  namaPohon: string | null;
+  varietas: string;
+  lokasiBlok: string;
+  tanggalTanam: Date;
+  koordinat: string | null;
+  hasilPanen: unknown;
+  pemupukan: string | null;
+  pengobatan: string | null;
+  tinggiM: unknown;
+  lingkarBatangCm: unknown;
+  phTanah: unknown;
+  diukurPada: Date | null;
+  status: string;
+  fotoGeotagUrl: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  geotagSource: string | null;
+  geotagTimestamp: Date | null;
+  _count: { riwayat: number };
+};
+
 export default async function PertanianDashboard() {
   const tujuhHari = new Date();
   tujuhHari.setDate(tujuhHari.getDate() + 7);
@@ -21,7 +44,7 @@ export default async function PertanianDashboard() {
   let perhatian = 0;
   let sakit = 0;
   let tanpaGeotag = 0;
-  let pohon: any[] = [];
+  let pohon: PohonDashboardRow[] = [];
   let panenTotal: { _sum: { jumlahKg: unknown }; _count: { _all: number } } = { _sum: { jumlahKg: 0 }, _count: { _all: 0 } };
   let pohonPanen: { pohonId: string }[] = [];
   let jadwalMendesak = 0;
@@ -150,27 +173,27 @@ export default async function PertanianDashboard() {
           <div className="text-xs text-slate-400 shrink-0">{pohon.length} entri</div>
         </div>
         <PohonTable
-          data={pohon.map((p: any) => ({
+          data={pohon.map((p) => ({
             id: p.id,
             namaPohon: p.namaPohon,
             varietas: p.varietas,
             lokasiBlok: p.lokasiBlok,
             tanggalTanam: p.tanggalTanam.toISOString(),
             koordinat: p.koordinat,
-            hasilPanen: p.hasilPanen?.toString?.() ?? p.hasilPanen,
+            hasilPanen: p.hasilPanen == null ? null : String(p.hasilPanen),
             pemupukan: p.pemupukan,
             pengobatan: p.pengobatan,
             tinggiM: p.tinggiM == null ? null : Number(p.tinggiM),
-            lingkarBatangCm: p.lingkarBatangCm?.toString?.() ?? null,
-            phTanah: p.phTanah?.toString?.() ?? null,
-            diukurPada: p.diukurPada?.toISOString?.() ?? null,
-            status: p.status as string,
+            lingkarBatangCm: p.lingkarBatangCm == null ? null : String(p.lingkarBatangCm),
+            phTanah: p.phTanah == null ? null : String(p.phTanah),
+            diukurPada: p.diukurPada?.toISOString() ?? null,
+            status: p.status,
             fotoGeotagUrl: p.fotoGeotagUrl,
             latitude: p.latitude,
             longitude: p.longitude,
             geotagSource: p.geotagSource,
-            geotagTimestamp: p.geotagTimestamp?.toISOString?.() ?? null,
-            _count: (p as any)._count,
+            geotagTimestamp: p.geotagTimestamp?.toISOString() ?? null,
+            _count: p._count,
           }))}
         />
       </Card>

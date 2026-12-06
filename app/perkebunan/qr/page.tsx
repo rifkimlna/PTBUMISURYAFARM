@@ -17,7 +17,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
 
   let total = 0;
   let blokRows: { lokasiBlok: string }[] = [];
-  let pohon: any[] = [];
+  let pohon: { id: string; varietas: string; lokasiBlok: string }[] = [];
   let dbError = false;
   try {
     [total, blokRows] = await Promise.all([
@@ -27,7 +27,6 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
     pohon = await prisma.pohon.findMany({
       where: blok ? { lokasiBlok: blok } : {},
       orderBy: { id: "asc" },
-      take: blok ? undefined : 50,
     });
   } catch (e) {
     console.error("[perkebunan/qr] database tidak terjangkau:", e instanceof Error ? e.message : e);
@@ -61,7 +60,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
       </form>
 
       <p className="text-xs text-slate-500">
-        {blok ? `${total} pohon di ${blok}` : `Menampilkan ${pohon.length} dari ${total} pohon — pilih blok untuk tampil semua`}
+        {blok ? `${total} pohon di ${blok}` : `${total} pohon`}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -75,7 +74,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
                 <div className="text-[11px] text-slate-400 break-all">{url}</div>
               </CardHeader>
               <CardContent className="flex flex-col items-center gap-3">
-                <img src={qr} alt={p.id} className="h-40 w-40 border rounded-lg p-2 bg-white" loading="lazy" />
+                <img src={qr} alt={p.id} className="h-40 w-40 border rounded-lg p-2 bg-white" />
                 <div className="text-xs text-slate-500">{p.varietas} • {p.lokasiBlok}</div>
                 <PrintButton label="Cetak" />
               </CardContent>

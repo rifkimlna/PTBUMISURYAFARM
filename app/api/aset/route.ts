@@ -1,23 +1,23 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createAsetSchema } from "@/lib/validations/keuanganValidation";
 import { SUMBER_DANA_BY_KODE_AKUN, generateKodeAset } from "@/lib/aset";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
 
-// Aset - public untuk demo tanpa login
+// Aset - wajib login (SUPER_ADMIN / ADMIN)
 export async function GET(req: NextRequest) {
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
   const data = await prisma.aset.findMany({ orderBy: { createdAt: "desc" } });
   const totalNilai = data.reduce((sum, a) => sum + Number(a.nilaiAset) * a.jumlah, 0);
   return successResponse({ data, totalNilai });
 }
 
 export async function POST(req: NextRequest) {
-  // tanpa login demo
-  const { getSessionFromRequest } = await import("@/lib/auth");
-  const sessionAwal = await getSessionFromRequest(req);
-  void sessionAwal;
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
 
   try {
     const body = await req.json();
@@ -67,12 +67,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    let adminId: string | null = (sessionAwal as { userId?: string } | null)?.userId || null;
-    if (!adminId) {
-      const fallback = await prisma.user.findFirst({ select: { id: true } });
-      adminId = fallback?.id || null;
-    }
-    if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+    const adminId = auth.userId;
 
     const tanggalAkuisisi: Date = parsed.tanggalAkuisisi as Date;
     const biaya = parsed.biayaAkuisisi as number;

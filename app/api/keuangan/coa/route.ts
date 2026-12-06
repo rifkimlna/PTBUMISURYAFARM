@@ -1,6 +1,7 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { z } from "zod";
 
@@ -38,7 +39,7 @@ const querySchema = z.object({
 });
 
 // Auto-generate kode based on kelompok + golongan sequence
-async function generateKode(prisma: any, kelompok: string, _golongan: string): Promise<string> {
+async function generateKode(prisma: PrismaClient, kelompok: string, _golongan: string): Promise<string> {
   const kelompokPrefix: Record<string, string> = {
     Aset: "1",
     Kewajiban: "2",
@@ -74,7 +75,7 @@ async function generateKode(prisma: any, kelompok: string, _golongan: string): P
 
 // GET /api/keuangan/coa - list all COA
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -85,14 +86,14 @@ export async function GET(req: NextRequest) {
       search: searchParams.get("search") || undefined,
     });
 
-    const where: any = {};
+    const where: Prisma.AkunCOAWhereInput = {};
     if (query.kelompok) where.kelompok = query.kelompok;
     if (query.isActive !== undefined) where.isActive = query.isActive;
     if (query.search) {
       where.OR = [
-        { kode: { contains: query.search, mode: "insensitive" } },
-        { nama: { contains: query.search, mode: "insensitive" } },
-        { golongan: { contains: query.search, mode: "insensitive" } },
+        { kode: { contains: query.search } },
+        { nama: { contains: query.search } },
+        { golongan: { contains: query.search } },
       ];
     }
 
@@ -111,11 +112,6 @@ export async function GET(req: NextRequest) {
 
 // POST /api/keuangan/coa - create new akun
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  if (!session?.userId) {
-    return errorResponse("Unauthorized", 401);
-  }
-
   const auth = await requireAuthAndRole(req, ["SUPER_ADMIN"]);
   if (auth instanceof Response) return auth;
 
@@ -144,7 +140,7 @@ export async function POST(req: NextRequest) {
         tipe: tipeMap[parsed.kelompok],
         deskripsi: parsed.deskripsi ?? null,
         isActive: parsed.isActive,
-        createdById: session.userId,
+        createdById: auth.userId,
       },
       include: { createdBy: { select: { id: true, nama: true } } },
     });

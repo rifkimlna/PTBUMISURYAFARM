@@ -683,9 +683,54 @@ function KasSection() {
   );
 }
 
+// ================= KARIR SUMMARY =================
+type KarirSummary = { lowongan: number; lowonganAktif: number; pelamarTotal: number; pelamarBaru: number; magang: number };
+function KarirSummarySection() {
+  const [data, setData] = useState<KarirSummary | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetch("/api/keuangan/karir/lowongan", { credentials: "include" }).then((r) => r.json()),
+      fetch("/api/keuangan/karir/pelamar", { credentials: "include" }).then((r) => r.json()),
+    ])
+      .then(([low, pel]) => {
+        if (cancelled) return;
+        const ls = low?.success ? (low.data as { isActive: boolean }[]) : [];
+        const ps = pel?.success ? (pel.data as { status: string; tipe: string }[]) : [];
+        setData({
+          lowongan: ls.length,
+          lowonganAktif: ls.filter((l) => l.isActive).length,
+          pelamarTotal: ps.length,
+          pelamarBaru: ps.filter((p) => p.status === "BARU").length,
+          magang: ps.filter((p) => p.tipe === "MAGANG").length,
+        });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  if (!data) return null;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {[
+        { label: "Total Lowongan", value: data.lowongan, color: "text-slate-900" },
+        { label: "Lowongan Aktif", value: data.lowonganAktif, color: "text-green-700" },
+        { label: "Total Pelamar", value: data.pelamarTotal, color: "text-slate-900" },
+        { label: "Pelamar Baru", value: data.pelamarBaru, color: "text-amber-600" },
+        { label: "Pelamar Magang", value: data.magang, color: "text-blue-700" },
+      ].map((c) => (
+        <div key={c.label} className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="text-xs text-slate-500">{c.label}</div>
+          <div className={`mt-1 text-xl font-semibold tabular-nums ${c.color}`}>{c.value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function DashboardKeuangan() {
   return (
     <div className="space-y-4 sm:space-y-6">
+      <KarirSummarySection />
       <ArusKasSection />
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <TerhutangSection section="penjualan-terhutang" title="Penjualan Terhutang" desc="Status piutang penjualan (belum, telat, lunas) pada periode." />

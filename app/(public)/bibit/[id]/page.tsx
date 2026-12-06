@@ -40,70 +40,72 @@ export default async function BibitDetailPage({ params }: Params) {
     .findMany({ where: { kategori: "Bibit/Benih", id: { not: b.id } }, take: 3, orderBy: { createdAt: "desc" } })
     .catch(() => []);
 
+  const habis = item.status === "Habis";
+
   return (
-    <div className="bg-[#FCFCFD]">
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <Link href="/#produk" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900">
-          <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke katalog
+    <div className="min-h-screen bg-slate-50">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 py-6 sm:py-8">
+        <Link href="/bibit" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-900">
+          <ArrowLeft className="h-4 w-4" /> Kembali ke katalog
         </Link>
 
-        <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-10">
-          <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
-            <img src={fotoBibit(item)} alt={item.nama} className="aspect-[4/3] w-full object-cover" />
-          </div>
-          <div className="min-w-0">
-            <div className="font-mono text-xs text-slate-400">{item.id}</div>
-            <h1 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">{item.nama}</h1>
-            <div className="mt-3 text-2xl font-semibold text-green-800">
-              Rp {formatRupiah(item.harga)} <span className="text-sm font-normal text-slate-400">/{item.satuan}</span>
+        <div className="mt-4 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
+          <div className="grid gap-0 md:grid-cols-2">
+            <div className="bg-slate-50">
+              <img src={fotoBibit(item)} alt={item.nama} className="aspect-square w-full object-contain" />
             </div>
-            <div className="mt-2 flex items-center gap-2 text-sm">
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.status === "Tersedia" ? "bg-green-100 text-green-800" : item.status === "Stok Menipis" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-500"}`}>
-                {item.status}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                <Sprout className="h-3.5 w-3.5" /> Stok: {item.stok} {item.satuan}
-              </span>
+            <div className="flex flex-col p-5 sm:p-6">
+              <div className="font-mono text-xs text-slate-400">{item.id}</div>
+              <h1 className="mt-1 text-lg sm:text-xl font-bold tracking-tight text-slate-900">{item.nama}</h1>
+              <div className="mt-3 text-2xl font-bold text-green-700">
+                Rp {formatRupiah(item.harga)} <span className="text-sm font-normal text-slate-500">/{item.satuan}</span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${habis ? "bg-slate-100 text-slate-500" : item.status === "Stok Menipis" ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>
+                  {item.status}
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                  <Sprout className="h-3.5 w-3.5" /> Stok: {item.stok} {item.satuan}
+                </span>
+              </div>
+              {item.keterangan && <p className="mt-4 text-sm leading-6 text-slate-600">{item.keterangan}</p>}
+
+              <div className="mt-auto pt-5 flex flex-col gap-2">
+                {habis ? (
+                  <Button disabled className="rounded-full h-11 w-full">Stok Habis</Button>
+                ) : (
+                  <a href={waPesanBibit(item.nama, item.id)} target="_blank" rel="noopener noreferrer" className="w-full">
+                    <Button className="rounded-full h-11 w-full bg-green-700 hover:bg-green-800 cursor-pointer">
+                      <MessageCircle className="h-4 w-4" /> Pesan via WhatsApp
+                    </Button>
+                  </a>
+                )}
+                <Link href="/bibit" className="w-full">
+                  <Button variant="outline" className="rounded-full h-11 w-full cursor-pointer">Lihat Bibit Lain</Button>
+                </Link>
+              </div>
             </div>
-            {item.keterangan && <p className="mt-4 text-sm leading-6 text-slate-600">{item.keterangan}</p>}
-            <div className="mt-6 flex flex-col sm:flex-row gap-2">
-              {item.status === "Habis" ? (
-                <Button disabled className="rounded-full h-11 px-6">Stok Habis</Button>
-              ) : (
-                <a href={waPesanBibit(item.nama, item.id)} target="_blank" rel="noopener noreferrer">
-                  <Button className="rounded-full h-11 px-6 bg-green-700 hover:bg-green-800 cursor-pointer">
-                    <MessageCircle className="h-4 w-4" /> Pesan via WhatsApp
-                  </Button>
-                </a>
-              )}
-              <Link href="/#kontak">
-                <Button variant="outline" className="rounded-full h-11 px-6 cursor-pointer">Tanya Partai Besar</Button>
-              </Link>
-            </div>
-            <p className="mt-4 text-[11px] leading-5 text-slate-400">
-              Bibit dari pembibitan PT Bumi Surya Farm • Harga dapat berubah • Konfirmasi stok via WhatsApp sebelum memesan.
-            </p>
           </div>
         </div>
 
         {lain.length > 0 && (
-          <div className="mt-10 sm:mt-14">
-            <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900">Bibit lainnya</h2>
-            <div className="mt-4 grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6">
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">Bibit lainnya</h2>
+            <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
               {lain.map((x) => (
-                <Link key={x.id} href={`/bibit/${x.id}`} className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
-                  <div className="aspect-[16/9] bg-slate-50 overflow-hidden">
+                <Link key={x.id} href={`/bibit/${x.id}`} className="group overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-100 transition-shadow hover:shadow-md">
+                  <div className="aspect-square bg-slate-50 overflow-hidden">
                     <img
                       src={x.fotoUrl || fotoBibit({ nama: x.namaBarang, fotoUrl: null })}
                       alt={x.namaBarang}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain group-hover:scale-105 transition-transform duration-300"
                       loading="lazy"
                     />
                   </div>
-                  <div className="p-3 sm:p-4">
+                  <div className="p-3">
                     <div className="truncate text-sm font-medium text-slate-900">{x.namaBarang}</div>
-                    <div className="mt-1 text-sm font-semibold text-green-800">
-                      Rp {formatRupiah(x.hargaJual == null ? Number(x.hargaSatuan) : Number(x.hargaJual))} <span className="text-xs font-normal text-slate-400">/{x.satuan}</span>
+                    <div className="mt-1 text-sm font-semibold text-green-700">
+                      Rp {formatRupiah(x.hargaJual == null ? Number(x.hargaSatuan) : Number(x.hargaJual))}
                     </div>
                   </div>
                 </Link>

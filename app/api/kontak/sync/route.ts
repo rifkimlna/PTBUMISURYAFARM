@@ -1,6 +1,6 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { backfillKontak, backfillKaryawan } from "@/lib/kontak-sync";
 import { successResponse, errorResponse } from "@/lib/api-response";
 
@@ -8,8 +8,8 @@ import { successResponse, errorResponse } from "@/lib/api-response";
 // dan Karyawan (arsip Data Karyawan) yang sudah ada menjadi Kontak.
 // Idempoten, aman diulang.
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  void session;
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN", "ADMIN_PERTANIAN"]);
+  if (auth instanceof Response) return auth;
 
   try {
     const [hasil, hasilKaryawan] = await Promise.all([

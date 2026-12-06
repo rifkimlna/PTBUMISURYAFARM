@@ -1,0 +1,113 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Prepare standalone artifact
+        run: |
+          cp -r public .next/standalone/
+          cp -r .next/static .next/standalone/.next/
+          mkdir -p .next/standalone/prisma
+          cp prisma/schema.prisma .next/standalone/prisma/schema.prisma
+          cp -r prisma/migrations-mysql .next/standalone/prisma/migrations-mysql
+          cp prisma.config.ts .next/standalone/prisma.config.ts
+          rm -f .next/standalone/.env .next/standalone/.env.*
+          rm -rf .next/standalone/storage
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${SSH_PORT:-22}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
+
+      - name: Sync files to ArenHost
+        run: |
+          rsync -az \
+            -e "ssh -p ${SSH_PORT:-22} -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
+            --exclude '.env' \
+            --exclude '.env.*' \
+            --exclude 'storage/' \
+            --exclude 'server.log' \
+            --exclude 'server.err.log' \
+            --exclude 'node_modules/.cache/' \
+            .next/standalone/ \
+            "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      - name: Run database migrations and restart app
+        env:
+          RESTART_CMD: ${{ secrets.RESTART_CMD }}
+        run: |
+          ssh -p "${SSH_PORT:-22}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "DEPLOY_PATH='$DEPLOY_PATH' RESTART_CMD='$RESTART_CMD' bash -s" <<'REMOTE'
+          set -e
+          cd "$DEPLOY_PATH"
+          set -a
+          if [ -f .env ]; then . ./.env; fi
+          set +a
+          npx --yes prisma@7.10.0 migrate deploy
+          mkdir -p tmp
+          if [ -n "$RESTART_CMD" ]; then
+            eval "$RESTART_CMD" || true
+          elif command -v nodejs_app_restart >/dev/null 2>&1; then
+            nodejs_app_restart "$(basename "$DEPLOY_PATH")" || true
+          elif command -v pm2 >/dev/null 2>&1; then
+            pm2 restart all || true
+          else
+            touch tmp/restart.txt
+          fi
+          REMOTE
+
+      - name: Health check
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: |
+          set -e
+          if [ -z "$HEALTHCHECK_URL" ]; then
+            echo "HEALTHCHECK_URL not set"
+            exit 1
+          fi
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if curl -fsS "$HEALTHCHECK_URL"; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "health check failed"
+          exit 1

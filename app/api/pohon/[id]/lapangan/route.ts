@@ -4,6 +4,7 @@ import { requireAuthAndRole } from "@/lib/auth";
 import { updatePohonLapanganSchema } from "@/lib/validations/pohonValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -49,13 +50,13 @@ const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_PERTANIAN", "P
     const exists = await prisma.pohon.findUnique({ where: { id } });
     if (!exists) return errorResponse("Pohon tidak ditemukan", 404);
 
-    const data: any = {};
-    if (parsed.hasilPanen !== undefined) data.hasilPanen = parsed.hasilPanen as any;
-    if (parsed.pemupukan !== undefined) data.pemupukan = (parsed.pemupukan as string) === "" ? null : parsed.pemupukan;
-    if (parsed.pengobatan !== undefined) data.pengobatan = (parsed.pengobatan as string) === "" ? null : parsed.pengobatan;
-    if (parsed.tinggiM !== undefined) data.tinggiM = parsed.tinggiM as any;
-    if (parsed.lingkarBatangCm !== undefined) data.lingkarBatangCm = parsed.lingkarBatangCm as any;
-    if (parsed.phTanah !== undefined) data.phTanah = parsed.phTanah as any;
+    const data: Prisma.PohonUpdateInput = {};
+    if (parsed.hasilPanen !== undefined) data.hasilPanen = parsed.hasilPanen;
+    if (parsed.pemupukan !== undefined) data.pemupukan = parsed.pemupukan === "" ? null : parsed.pemupukan;
+    if (parsed.pengobatan !== undefined) data.pengobatan = parsed.pengobatan === "" ? null : parsed.pengobatan;
+    if (parsed.tinggiM !== undefined) data.tinggiM = parsed.tinggiM;
+    if (parsed.lingkarBatangCm !== undefined) data.lingkarBatangCm = parsed.lingkarBatangCm;
+    if (parsed.phTanah !== undefined) data.phTanah = parsed.phTanah;
     if (parsed.tinggiM !== undefined || parsed.lingkarBatangCm !== undefined || parsed.phTanah !== undefined) {
       data.diukurPada = new Date();
     }
@@ -65,12 +66,12 @@ const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_PERTANIAN", "P
 
     // Catat Panen tiap submit bernilai > 0 (input = kejadian panen kali ini + tanggal otomatis)
     try {
-      if (parsed.hasilPanen !== undefined && parsed.hasilPanen !== null && (parsed.hasilPanen as any) !== "" && Number(parsed.hasilPanen) > 0) {
+      if (parsed.hasilPanen != null && Number(parsed.hasilPanen) > 0) {
         const nilai = Number(parsed.hasilPanen);
         await prisma.panen.create({
           data: {
             pohonId: id,
-            jumlahKg: nilai as any,
+            jumlahKg: nilai,
             petugasId: session?.userId ?? null,
             catatan: `Input petugas lapangan: ${nilai} KG`,
           },

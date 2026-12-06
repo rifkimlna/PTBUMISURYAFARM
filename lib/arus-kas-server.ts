@@ -166,7 +166,7 @@ function susunKelompok(
 }
 
 function mapToJurnalPeriode(p: ArusKasPeriode): "hari-ini" | "minggu-ini" | "bulan-ini" | "tahun-ini" | "kemarin" | "minggu-lalu" | "bulan-lalu" | "tahun-lalu" | "custom" {
-  return p === "per-bulan-tahun-ini" ? "custom" : (p as any);
+  return p === "per-bulan-tahun-ini" ? "custom" : p;
 }
 
 export async function getArusKasSnapshot(
@@ -189,7 +189,7 @@ export async function getArusKasSnapshot(
   const [periodSnap, openingSnap, neracaSnap] = await Promise.all([
     getJurnalSnapshot(start, end, mapToJurnalPeriode(periode), label),
     getJurnalSnapshot(new Date("2000-01-01"), openingEnd, "custom", "opening"),
-    getNeracaSnapshot(end, periode as any, label, start),
+    getNeracaSnapshot(end, periode as unknown as Parameters<typeof getNeracaSnapshot>[1], label, start),
   ]);
 
   const saldoAwalMap = new Map<string, number>();

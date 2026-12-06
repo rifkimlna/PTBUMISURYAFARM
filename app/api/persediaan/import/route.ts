@@ -1,9 +1,9 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { kategoriPersediaanList } from "@/lib/validations/persediaanValidation";
-import { generateKodeProduk } from "@/lib/persediaan";
+import { formatKodeProduk, getMaxKodeProdukNumber } from "@/lib/persediaan";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 
 const barisSchema = z.object({
@@ -29,56 +29,93 @@ const bodySchema = z.object({
 // POST /api/persediaan/import - tambah banyak produk sekaligus (dari CSV).
 // Baris duplikat (kode sudah dipakai) dilewati dan dilaporkan, bukan gagal total.
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
     const body = await req.json();
     const parsed = bodySchema.parse(body);
 
-    let dibuat = 0;
     const dilewati: Array<{ baris: number; alasan: string }> = [];
+    const kodeEksplisit = parsed.rows
+      .map((r) => r.kode)
+      .filter((kode): kode is string => !!kode);
+
+    const existing =
+      kodeEksplisit.length > 0
+        ? await prisma.persediaanBarang.findMany({
+            where: { id: { in: [...new Set(kodeEksplisit)] } },
+            select: { id: true },
+          })
+        : [];
+    const dipakai = new Set(existing.map((item) => item.id));
+    const kodePerBaris = new Map<number, string>();
+    const barisDilewati = new Set<number>();
+
+    // Pass 1: kunci kode eksplisit lebih dulu agar kode otomatis tidak menabraknya.
+    for (let i = 0; i < parsed.rows.length; i++) {
+      const kode = parsed.rows[i].kode;
+      if (!kode) continue;
+      if (dipakai.has(kode)) {
+        dilewati.push({ baris: i + 1, alasan: `Kode ${kode} sudah dipakai` });
+        barisDilewati.add(i);
+        continue;
+      }
+      dipakai.add(kode);
+      kodePerBaris.set(i, kode);
+    }
+
+    // Pass 2: isi kode otomatis berurutan, lalu buat semua produk sekali query.
+    let nomorBerikutnya = (await getMaxKodeProdukNumber(prisma)) + 1;
+    const data: Array<{
+      id: string;
+      namaBarang: string;
+      kategori: string;
+      stokAwal: number;
+      satuan: string;
+      hargaSatuan: number;
+      tipeProduk: string;
+      hargaBeli: number | null;
+      hargaJual: number | null;
+      batasMinimum: number;
+    }> = [];
 
     for (let i = 0; i < parsed.rows.length; i++) {
+      if (barisDilewati.has(i)) continue;
       const r = parsed.rows[i];
-      const noBaris = i + 1;
-      try {
-        const kode = r.kode ?? (await generateKodeProduk(prisma));
-        const exists = await prisma.persediaanBarang.findUnique({
-          where: { id: kode },
-          select: { id: true },
-        });
-        if (exists) {
-          dilewati.push({ baris: noBaris, alasan: `Kode ${kode} sudah dipakai` });
-          continue;
-        }
-        const kategori =
-          r.kategori && r.kategori.length > 0 ? r.kategori : kategoriPersediaanList[0];
-        const hargaJual = r.hargaJual ?? null;
-        const hargaBeli = r.hargaBeli ?? null;
-        await prisma.persediaanBarang.create({
-          data: {
-            id: kode,
-            namaBarang: r.nama,
-            kategori,
-            stokAwal: r.stokAwal ?? 0,
-            satuan: r.satuan && r.satuan.length > 0 ? r.satuan : "pcs",
-            hargaSatuan: hargaJual ?? hargaBeli ?? 0,
-            tipeProduk: "BARANG",
-            hargaBeli,
-            hargaJual,
-            batasMinimum: 0,
-          },
-        });
-        dibuat += 1;
-      } catch (e) {
-        dilewati.push({ baris: noBaris, alasan: e instanceof Error ? e.message : "Gagal" });
+      let kode = kodePerBaris.get(i);
+      if (!kode) {
+        do {
+          kode = formatKodeProduk(nomorBerikutnya++);
+        } while (dipakai.has(kode));
+        dipakai.add(kode);
       }
+
+      const kategori =
+        r.kategori && r.kategori.length > 0 ? r.kategori : kategoriPersediaanList[0];
+      const hargaJual = r.hargaJual ?? null;
+      const hargaBeli = r.hargaBeli ?? null;
+      data.push({
+        id: kode,
+        namaBarang: r.nama,
+        kategori,
+        stokAwal: r.stokAwal ?? 0,
+        satuan: r.satuan && r.satuan.length > 0 ? r.satuan : "pcs",
+        hargaSatuan: hargaJual ?? hargaBeli ?? 0,
+        tipeProduk: "BARANG",
+        hargaBeli,
+        hargaJual,
+        batasMinimum: 0,
+      });
+    }
+
+    if (data.length > 0) {
+      await prisma.persediaanBarang.createMany({ data });
     }
 
     return successResponse(
-      { dibuat, dilewati },
-      `Import selesai: ${dibuat} produk dibuat${dilewati.length > 0 ? `, ${dilewati.length} baris dilewati` : ""}`,
+      { dibuat: data.length, dilewati },
+      `Import selesai: ${data.length} produk dibuat${dilewati.length > 0 ? `, ${dilewati.length} baris dilewati` : ""}`,
       201
     );
   } catch (e) {

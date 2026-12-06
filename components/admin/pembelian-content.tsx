@@ -89,6 +89,78 @@ export type PengirimanBeliRow = {
   status: string;
 };
 
+type DetailItem = {
+  id: string;
+  deskripsi: string;
+  kuantitas: number;
+  unit: string;
+  harga: number;
+  jumlah: number;
+};
+
+type DetailPembayaran = {
+  id: string;
+  tanggal: string;
+  sumberDana: string;
+  jumlah: number;
+  keterangan: string | null;
+  kategori: string | null;
+  kodeAkun: string | null;
+};
+
+type DetailTagihan = {
+  id: string;
+  status: string;
+  sisa: number;
+  jumlah: number;
+  noInvoice: string | null;
+  pembayaran: DetailPembayaran[];
+};
+
+type FakturDetailData = {
+  id: string;
+  noFaktur: string;
+  tanggal: string;
+  jatuhTempo: string | null;
+  total: number;
+  items: DetailItem[];
+  tagihan: DetailTagihan | null;
+};
+
+type RujukanHutang = {
+  id: string;
+  jatuhTempo: string | null;
+  status: string;
+  jumlah: number;
+  sisa: number;
+  fakturPembelian: { noFaktur: string } | null;
+};
+
+type DokumenRingkas = { id: string; noDokumen: string };
+
+type DokumenBeliDetailData = {
+  status: string;
+  tanggal: string;
+  jatuhTempo: string | null;
+  total: number;
+  items: DetailItem[];
+  rujukanHutang: RujukanHutang[];
+  sumber: DokumenRingkas[];
+  turunan: DokumenRingkas[];
+  pengiriman: { id: string; noPengiriman: string }[];
+  faktur: { id: string; noFaktur: string }[];
+};
+
+type PengirimanBeliDetailData = {
+  tanggalPengiriman: string | null;
+  createdAt: string;
+  pesanan: { noDokumen: string } | null;
+  noTransaksi: string | null;
+  noRefSupplier: string | null;
+  gudang: string | null;
+  items: { id: string; deskripsi: string; kuantitas: number; unit: string }[];
+};
+
 const SLUG_DOK_BELI: Record<string, string> = {
   PERMINTAAN: "permintaan",
   PENAWARAN: "penawaran",
@@ -554,14 +626,14 @@ export function PembelianContent({
   const [deleteDokumenBeli, setDeleteDokumenBeli] = useState<DokumenBeliRow|null>(null);
   const [deleteKirimBeli, setDeleteKirimBeli] = useState<PengirimanBeliRow|null>(null);
   const [dokDetailRow, setDokDetailRow] = useState<DokumenBeliRow | null>(null);
-  const [dokDetailData, setDokDetailData] = useState<any>(null);
+  const [dokDetailData, setDokDetailData] = useState<DokumenBeliDetailData | null>(null);
   const [dokDetailLoading, setDokDetailLoading] = useState(false);
   const [dokError, setDokError] = useState("");
   const [kirimDetailRow, setKirimDetailRow] = useState<PengirimanBeliRow | null>(null);
-  const [kirimDetailData, setKirimDetailData] = useState<any>(null);
+  const [kirimDetailData, setKirimDetailData] = useState<PengirimanBeliDetailData | null>(null);
   const [kirimDetailLoading, setKirimDetailLoading] = useState(false);
   const [detailRow, setDetailRow] = useState<FakturRow | null>(null);
-  const [detailData, setDetailData] = useState<any>(null);
+  const [detailData, setDetailData] = useState<FakturDetailData | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [paymentTargetId, setPaymentTargetId] = useState<string | null>(null);
   const [paymentTargetLabel, setPaymentTargetLabel] = useState("");
@@ -990,7 +1062,7 @@ export function PembelianContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {detailData.items.map((it: any) => (
+                        {detailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
                             <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
@@ -1020,7 +1092,7 @@ export function PembelianContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {detailData.tagihan.pembayaran.map((p: any) => (
+                        {detailData.tagihan.pembayaran.map((p) => (
                           <tr key={p.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{formatDate(p.tanggal)}</td>
                             <td className="px-3 py-2">{p.sumberDana}</td>
@@ -1076,7 +1148,7 @@ export function PembelianContent({
               </label>
               <label className="grid gap-1.5">
                 <span className="text-xs font-medium text-slate-600">Akun Kas/Bank/Tabungan *</span>
-                <Select value={paymentForm.sumberDana} onChange={(e) => setPaymentForm(f => ({ ...f, sumberDana: e.target.value as any }))}>
+                <Select value={paymentForm.sumberDana} onChange={(e) => setPaymentForm(f => ({ ...f, sumberDana: e.target.value as "KAS" | "BANK" | "TABUNGAN" }))}>
                   <option value="KAS">Kas</option>
                   <option value="BANK">Bank</option>
                   <option value="TABUNGAN">Tabungan</option>
@@ -1317,7 +1389,7 @@ export function PembelianContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {dokDetailData.items.map((it: any) => (
+                        {dokDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
                             <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
@@ -1348,7 +1420,7 @@ export function PembelianContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {dokDetailData.rujukanHutang.map((r: any) => (
+                        {dokDetailData.rujukanHutang.map((r) => (
                           <tr key={r.id} className="border-t border-slate-100">
                             <td className="px-3 py-2 font-mono text-[11px]">{r.fakturPembelian?.noFaktur ?? `…${String(r.id).slice(-6).toUpperCase()}`}</td>
                             <td className="px-3 py-2">{formatDate(r.jatuhTempo)}</td>
@@ -1365,16 +1437,16 @@ export function PembelianContent({
               {(dokDetailData.sumber?.length > 0 || dokDetailData.turunan?.length > 0 || dokDetailData.pengiriman?.length > 0 || dokDetailData.faktur?.length > 0) && (
                 <div className="grid gap-2 text-xs">
                   {dokDetailData.sumber?.length > 0 && (
-                    <p className="text-slate-500">Asal: {dokDetailData.sumber.map((s: any) => s.noDokumen).join(", ")}</p>
+                    <p className="text-slate-500">Asal: {dokDetailData.sumber.map((s) => s.noDokumen).join(", ")}</p>
                   )}
                   {dokDetailData.turunan?.length > 0 && (
-                    <p className="text-slate-500">Turunan: {dokDetailData.turunan.map((t: any) => t.noDokumen).join(", ")}</p>
+                    <p className="text-slate-500">Turunan: {dokDetailData.turunan.map((t) => t.noDokumen).join(", ")}</p>
                   )}
                   {dokDetailData.pengiriman?.length > 0 && (
-                    <p className="text-slate-500">Penerimaan: {dokDetailData.pengiriman.map((p: any) => p.noPengiriman).join(", ")}</p>
+                    <p className="text-slate-500">Penerimaan: {dokDetailData.pengiriman.map((p) => p.noPengiriman).join(", ")}</p>
                   )}
                   {dokDetailData.faktur?.length > 0 && (
-                    <p className="text-slate-500">Faktur: {dokDetailData.faktur.map((f: any) => f.noFaktur).join(", ")}</p>
+                    <p className="text-slate-500">Faktur: {dokDetailData.faktur.map((f) => f.noFaktur).join(", ")}</p>
                   )}
                 </div>
               )}
@@ -1462,7 +1534,7 @@ export function PembelianContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {kirimDetailData.items.map((it: any) => (
+                        {kirimDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
                             <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>

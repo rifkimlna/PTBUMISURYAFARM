@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/api-response";
@@ -6,7 +6,7 @@ import { successResponse, errorResponse } from "@/lib/api-response";
 // GET /api/pembelian/hutang-tersedia?q= - utang BELUM LUNAS untuk dipilih di Tukar Faktur.
 // Menampilkan No. Faktur, deskripsi, tempo, status, jumlah, dan sisa dari data sebenarnya.
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       where: {
         tipe: "HUTANG",
         status: { not: "LUNAS" },
-        ...(q ? { pihak: { contains: q, mode: "insensitive" } } : {}),
+        ...(q ? { pihak: { contains: q } } : {}),
       },
       orderBy: { jatuhTempo: "asc" },
       take: 50,

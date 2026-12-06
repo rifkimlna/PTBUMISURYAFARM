@@ -47,7 +47,7 @@ function UkuranBadge({ tinggi }: { tinggi?: number | string | null }) {
 }
 
 function StatusBadge({ s }: { s: string }) {
-  const map: Record<string, any> = { SEHAT: "sehat", PERLU_PERHATIAN: "perhatian", SAKIT: "sakit", MATI: "mati" };
+  const map: Record<string, "sehat" | "perhatian" | "sakit" | "mati"> = { SEHAT: "sehat", PERLU_PERHATIAN: "perhatian", SAKIT: "sakit", MATI: "mati" };
   return <Badge variant={map[s] || "secondary"}>{s.replace("_", " ")}</Badge>;
 }
 

@@ -4,14 +4,14 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
 }
 
 // ===================== ENUMS =====================
 enum Role {
   SUPER_ADMIN
   ADMIN_PERTANIAN
-  ADMIN_KEUANGAN
+  ADMIN
   PETUGAS_LAPANGAN
 }
 
@@ -186,10 +186,10 @@ model Pohon {
   phTanah          Decimal? @db.Decimal(3, 1) // 0.0-14.0, pH meter tusuk per pohon
   diukurPada       DateTime? // kapan terakhir ukur dimensi/pH
   // Geotagging wajib - foto terbaru per pohon
-  fotoGeotagUrl   String?  // URL foto geotag terbaru
-  latitude        Float?   @db.DoublePrecision // -90..90
-  longitude       Float?   @db.DoublePrecision // -180..180
-  geotagAccuracy  Float?   @db.DoublePrecision // meter
+  fotoGeotagUrl   String?  @db.VarChar(512) // URL foto geotag terbaru
+  latitude        Float?   // -90..90
+  longitude       Float?   // -180..180
+  geotagAccuracy  Float?   // meter
   geotagTimestamp DateTime? // waktu capture geotag
   geotagSource    GeotagSource? // GPS | EXIF | MANUAL
   geotagAdminId   String?
@@ -221,7 +221,7 @@ model RiwayatKesehatan {
 
   gejala     String   @db.Text
   tindakan   String   @db.Text
-  fotoUrl    String? // URL publik cloud storage (bukan blob)
+  fotoUrl    String? @db.VarChar(512) // URL publik cloud storage (bukan blob)
   tanggalCek DateTime @default(now())
 
   petugasId String
@@ -403,8 +403,8 @@ model BuktiTransaksi {
   id          String       @id @default(cuid())
   transaksiId String
   transaksi   TransaksiKas @relation(fields: [transaksiId], references: [id], onDelete: Cascade)
-  fileName    String // nama file asli untuk tampilan/download
-  fileUrl     String // path yang bisa diakses, ex: /uploads/bukti-transaksi/xxx.pdf
+  fileName    String @db.VarChar(255) // nama file asli untuk tampilan/download
+  fileUrl     String @db.VarChar(512) // path yang bisa diakses, ex: /uploads/bukti-transaksi/xxx.pdf
   fileType    String // MIME type
   fileSize    Int // byte
   createdAt   DateTime     @default(now())
@@ -423,7 +423,7 @@ model PersediaanBarang {
   hargaSatuan     Decimal  @db.Decimal(15, 2)
   keterangan      String? @db.Text
   // Foto katalog bibit - diupload admin perkebunan, tampil di home publik
-  fotoUrl         String?
+  fotoUrl         String?  @db.VarChar(512)
   // --- Modul Produk (opsional, backward compat; form COA disembunyikan dari user) ---
   barcode         String?  @unique // kode batang / SKU tambahan
   tipeProduk      String?  // BARANG (stok terlacak) | JASA (tanpa stok); null = BARANG
@@ -442,6 +442,7 @@ model PersediaanBarang {
   riwayat RiwayatStok[]
 
   @@index([kategori])
+  @@index([namaBarang])
   @@map("persediaan_barang")
 }
 
@@ -458,6 +459,7 @@ model RiwayatStok {
   nilaiPerSatuan Decimal? @db.Decimal(15,2)
 
   @@index([barangId])
+  @@index([barangId, jenis])
   @@index([tanggal])
   @@map("riwayat_stok")
 }
@@ -500,7 +502,7 @@ model Blok {
   id        String   @id @default(cuid())
   kode      String   @unique // A, B, C, D
   nama      String   @unique // Blok A
-  luasHa    Float?   @db.DoublePrecision
+  luasHa    Float?
   createdAt DateTime @default(now())
 
   @@map("blok")
@@ -547,7 +549,7 @@ model DokumenPenjualan {
   total            Decimal               @db.Decimal(15, 2)
   status           String                @default("TERBUKA")
   // Rantai dokumen: id Tagihan/Dokumen sumber (Tukar Faktur merujuk faktur asal)
-  referensiIds String[] @default([])
+  referensi DokumenPenjualanReferensi[]
   // Piutang yang dihasilkan (hanya tipe PENAGIHAN)
   tagihanId String?  @unique
   tagihan   Tagihan? @relation(fields: [tagihanId], references: [id], onDelete: SetNull)
@@ -569,6 +571,16 @@ model DokumenPenjualan {
   @@map("dokumen_penjualan")
 }
 
+model DokumenPenjualanReferensi {
+  dokumenId String
+  dokumen   DokumenPenjualan @relation(fields: [dokumenId], references: [id], onDelete: Cascade)
+  refId     String
+
+  @@id([dokumenId, refId])
+  @@index([refId])
+  @@map("dokumen_penjualan_referensi")
+}
+
 model DokumenPenjualanItem {
   id           String           @id @default(cuid())
   dokumenId    String
@@ -582,6 +594,7 @@ model DokumenPenjualanItem {
   jumlah       Decimal          @db.Decimal(15, 2)
 
   @@index([dokumenId])
+  @@index([produkId])
   @@map("dokumen_penjualan_item")
 }
 
@@ -589,8 +602,8 @@ model DokumenLampiran {
   id        String           @id @default(cuid())
   dokumenId String
   dokumen   DokumenPenjualan @relation(fields: [dokumenId], references: [id], onDelete: Cascade)
-  fileName  String
-  fileUrl   String
+  fileName  String @db.VarChar(255)
+  fileUrl   String @db.VarChar(512)
   fileType  String
   fileSize  Int
   createdAt DateTime         @default(now())
@@ -665,8 +678,8 @@ model PengirimanLampiran {
   id            String   @id @default(cuid())
   pengirimanId  String
   pengiriman    PengirimanPenjualan @relation(fields: [pengirimanId], references: [id], onDelete: Cascade)
-  fileName      String
-  fileUrl       String
+  fileName      String @db.VarChar(255)
+  fileUrl       String @db.VarChar(512)
   fileType      String
   fileSize      Int
   createdAt     DateTime @default(now())
@@ -756,7 +769,7 @@ model FakturPembelian {
   subtotal         Decimal               @db.Decimal(15, 2)
   total            Decimal               @db.Decimal(15, 2)
   // Rantai dokumen: id DokumenPembelian asal (pesanan/pengiriman -> faktur)
-  referensiIds String[] @default([])
+  referensi FakturPembelianReferensi[]
   // Utang yang dihasilkan (satu faktur = satu utang)
   tagihanId String?  @unique
   tagihan   Tagihan? @relation(fields: [tagihanId], references: [id], onDelete: SetNull)
@@ -776,6 +789,16 @@ model FakturPembelian {
   @@map("faktur_pembelian")
 }
 
+model FakturPembelianReferensi {
+  fakturId String
+  faktur   FakturPembelian @relation(fields: [fakturId], references: [id], onDelete: Cascade)
+  refId    String
+
+  @@id([fakturId, refId])
+  @@index([refId])
+  @@map("faktur_pembelian_referensi")
+}
+
 model FakturPembelianItem {
   id           String          @id @default(cuid())
   fakturId     String
@@ -790,6 +813,7 @@ model FakturPembelianItem {
   jumlah       Decimal         @db.Decimal(15, 2)
 
   @@index([fakturId])
+  @@index([produkId])
   @@map("faktur_pembelian_item")
 }
 
@@ -797,8 +821,8 @@ model FakturPembelianLampiran {
   id        String          @id @default(cuid())
   fakturId  String
   faktur    FakturPembelian @relation(fields: [fakturId], references: [id], onDelete: Cascade)
-  fileName  String
-  fileUrl   String
+  fileName  String @db.VarChar(255)
+  fileUrl   String @db.VarChar(512)
   fileType  String
   fileSize  Int
   createdAt DateTime        @default(now())
@@ -831,7 +855,7 @@ model DokumenPembelian {
   total            Decimal               @db.Decimal(15, 2)
   status           String                @default("BELUM_DITAGIH")
   // Rantai dokumen: id DokumenPembelian sumber
-  referensiIds String[] @default([])
+  referensi DokumenPembelianReferensi[]
 
   adminId String
   admin   User   @relation("DokumenBeliCreatedBy", fields: [adminId], references: [id], onDelete: Restrict)
@@ -849,6 +873,16 @@ model DokumenPembelian {
   @@map("dokumen_pembelian")
 }
 
+model DokumenPembelianReferensi {
+  dokumenId String
+  dokumen   DokumenPembelian @relation(fields: [dokumenId], references: [id], onDelete: Cascade)
+  refId     String
+
+  @@id([dokumenId, refId])
+  @@index([refId])
+  @@map("dokumen_pembelian_referensi")
+}
+
 model DokumenPembelianItem {
   id           String            @id @default(cuid())
   dokumenId    String
@@ -863,6 +897,7 @@ model DokumenPembelianItem {
   jumlah       Decimal           @db.Decimal(15, 2)
 
   @@index([dokumenId])
+  @@index([produkId])
   @@map("dokumen_pembelian_item")
 }
 
@@ -870,8 +905,8 @@ model DokumenPembelianLampiran {
   id        String            @id @default(cuid())
   dokumenId String
   dokumen   DokumenPembelian  @relation(fields: [dokumenId], references: [id], onDelete: Cascade)
-  fileName  String
-  fileUrl   String
+  fileName  String @db.VarChar(255)
+  fileUrl   String @db.VarChar(512)
   fileType  String
   fileSize  Int
   createdAt DateTime          @default(now())
@@ -927,8 +962,8 @@ model PengirimanBeliLampiran {
   id            String   @id @default(cuid())
   pengirimanId  String
   pengiriman    PengirimanPembelian @relation(fields: [pengirimanId], references: [id], onDelete: Cascade)
-  fileName      String
-  fileUrl       String
+  fileName      String @db.VarChar(255)
+  fileUrl       String @db.VarChar(512)
   fileType      String
   fileSize      Int
   createdAt     DateTime @default(now())
@@ -1045,7 +1080,7 @@ model Pelamar {
   nama       String
   email      String
   wa         String
-  cvUrl      String
+  cvUrl      String @db.VarChar(512)
   tipe       TipeLowongan  @default(KERJA)
   status     StatusPelamar @default(BARU)
   createdAt  DateTime      @default(now())

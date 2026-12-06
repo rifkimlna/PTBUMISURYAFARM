@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAuthAndRole, getSessionFromRequest } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { updatePohonGeotagSchema } from "@/lib/validations/pohonValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { uploadFotoLapangan, parseFotoFromFormData, deleteFotoLapangan } from "@/lib/storage";
@@ -47,11 +47,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
   try {
     const contentType = req.headers.get("content-type") || "";
     let fotoFile: File | null = null;
-    let bodyData: any = {};
+    let bodyData: Record<string, unknown> = {};
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
-      fotoFile = await parseFotoFromFormData(formData as any, "foto");
+      fotoFile = await parseFotoFromFormData(formData, "foto");
       bodyData = {
         latitude: formData.get("latitude") || undefined,
         longitude: formData.get("longitude") || undefined,
@@ -75,7 +75,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (!exists) return errorResponse("Pohon tidak ditemukan", 404);
 
     // Wajib: foto + lat/lng harus ada (either file or url)
-    let fotoGeotagUrl = (exists as any).fotoGeotagUrl as string | null;
+    let fotoGeotagUrl = exists.fotoGeotagUrl;
     if (fotoFile) {
       // delete old foto if exists
       const oldUrl = fotoGeotagUrl;
@@ -86,8 +86,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
           await deleteFotoLapangan(oldUrl);
         } catch {}
       }
-    } else if ((parsed as any).fotoGeotagUrl) {
-      fotoGeotagUrl = (parsed as any).fotoGeotagUrl as string;
+    } else if (bodyData.fotoGeotagUrl) {
+      fotoGeotagUrl = String(bodyData.fotoGeotagUrl);
     }
 
     if (!fotoGeotagUrl) return errorResponse("Foto geotag wajib — upload foto", 400);
@@ -110,11 +110,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
         longitude,
         koordinat,
         geotagAccuracy: parsed.geotagAccuracy != null ? Number(parsed.geotagAccuracy) : null,
-        geotagTimestamp: parsed.geotagTimestamp ? new Date(parsed.geotagTimestamp as any) : new Date(),
-        geotagSource: (parsed.geotagSource as any) || "GPS",
-        geotagAdminId: (auth as any)?.userId || null,
+        geotagTimestamp: parsed.geotagTimestamp ? new Date(parsed.geotagTimestamp) : new Date(),
+        geotagSource: (parsed.geotagSource as "GPS" | "EXIF" | "MANUAL" | null) || "GPS",
+        geotagAdminId: auth.userId || null,
         geotagUpdatedAt: new Date(),
-      } as any,
+      },
     });
 
     return successResponse(updated, "Geotag foto berhasil diupdate (overwrite terbaru)");
@@ -131,7 +131,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   const { id } = await params;
   const exists = await prisma.pohon.findUnique({ where: { id } });
   if (!exists) return errorResponse("Pohon tidak ditemukan", 404);
-  const oldUrl = (exists as any).fotoGeotagUrl as string | null;
+  const oldUrl = exists.fotoGeotagUrl;
   if (oldUrl) {
     try {
       await deleteFotoLapangan(oldUrl);
@@ -147,7 +147,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
       geotagTimestamp: null,
       geotagSource: null,
       geotagAdminId: null,
-    } as any,
+    },
   });
   return successResponse(updated, "Geotag dihapus");
 }

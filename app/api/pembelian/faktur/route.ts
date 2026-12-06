@@ -1,9 +1,10 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionFromRequest, requireAuthAndRole } from "@/lib/auth";
+import { requireAuthAndRole } from "@/lib/auth";
 import { createFakturSchema } from "@/lib/validations/pembelianValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { isAkunDebitFakturValid, pilihAkunDefaultPembelian } from "@/lib/coa-pembelian";
+import { referensiCreate } from "@/lib/referensi";
 import { ZodError } from "zod";
 
 function hitungJumlah(kuantitas: number, harga: number, diskonPersen: number): number {
@@ -39,7 +40,7 @@ async function generateNoFaktur(tanggal: Date): Promise<string> {
 
 // GET /api/pembelian/faktur?q=&status= - daftar faktur + status bayar nyata
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   const { searchParams } = new URL(req.url);
@@ -49,8 +50,8 @@ export async function GET(req: NextRequest) {
     where: q
       ? {
           OR: [
-            { noFaktur: { contains: q, mode: "insensitive" } },
-            { supplier: { nama: { contains: q, mode: "insensitive" } } },
+            { noFaktur: { contains: q } },
+            { supplier: { nama: { contains: q } } },
           ],
         }
       : {},
@@ -92,13 +93,9 @@ export async function GET(req: NextRequest) {
 // Akuntansi: DEBIT per baris via kodeAkun (persediaan/beban, dari COA database),
 // KREDIT 2101 Utang Usaha via Tagihan HUTANG. Tanpa Kas & Bank, tanpa stok ganda.
 export async function POST(req: NextRequest) {
-  const session = await getSessionFromRequest(req);
-  let adminId: string | null = (session as { userId?: string } | null)?.userId || null;
-  if (!adminId) {
-    const fallback = await prisma.user.findFirst({ select: { id: true } });
-    adminId = fallback?.id || null;
-  }
-  if (!adminId) return errorResponse("Admin tidak ditemukan", 500);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
+  if (auth instanceof Response) return auth;
+  const adminId = auth.userId;
 
   try {
     const body = await req.json();
@@ -205,7 +202,7 @@ export async function POST(req: NextRequest) {
           memo: parsed.memo?.trim() || null,
           subtotal,
           total: subtotal,
-          referensiIds,
+          referensi: referensiCreate(referensiIds),
           tagihanId: tagihan.id,
           adminId: adminId!,
           items: {

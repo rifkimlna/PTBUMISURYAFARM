@@ -7,6 +7,7 @@ import { ExportButton } from "@/components/admin/print-button";
 import { KeuanganContent } from "@/components/admin/keuangan-content";
 import { getSaldoPerSumber } from "@/lib/keuangan-server";
 import { formatRupiah } from "@/lib/utils";
+import type { Prisma } from "@/generated/prisma/client";
 
 export default async function KeuanganPage() {
   // Periode "30 Hari Mendatang": BESOK s/d 30 hari ke depan (batas hari
@@ -23,17 +24,20 @@ export default async function KeuanganPage() {
 
   // Setoran modal 31xx dikecualikan dari pemasukan/pengeluaran (bukan
   // pendapatan/beban); saldo kas per sumber tetap mencakupnya.
-  const bukanModal: any = { NOT: [{ kodeAkun: { startsWith: "31" } }] };
+  const bukanModal: Prisma.TransaksiKasWhereInput = { NOT: [{ kodeAkun: { startsWith: "31" } }] };
+  type AggRow = { tipe: string; _sum: { jumlah: unknown }; _count: { id: number } };
 
   let dbError = false;
-  let transaksi: any[] = [];
-  let agg: any[] = [];
+  let transaksi: Prisma.TransaksiKasGetPayload<{
+    include: { admin: { select: { nama: true } }; _count: { select: { bukti: true } } };
+  }>[] = [];
+  let agg: AggRow[] = [];
   let totalTransaksi = 0;
   let perSumber: { KAS: number; BANK: number; TABUNGAN: number } = { KAS: 0, BANK: 0, TABUNGAN: 0 };
-  let trxMasaDepan: any[] = [];
-  let piutang: { _sum: { sisa: any }; _count: { id: number } } = { _sum: { sisa: 0 }, _count: { id: 0 } };
-  let hutang: { _sum: { sisa: any }; _count: { id: number } } = { _sum: { sisa: 0 }, _count: { id: 0 } };
-  let cookieStore: any = null;
+  let trxMasaDepan: AggRow[] = [];
+  let piutang: { _sum: { sisa: unknown }; _count: { id: number } } = { _sum: { sisa: 0 }, _count: { id: 0 } };
+  let hutang: { _sum: { sisa: unknown }; _count: { id: number } } = { _sum: { sisa: 0 }, _count: { id: 0 } };
+  let cookieStore: Awaited<ReturnType<typeof cookies>> | null = null;
 
   try {
     const cookieStoreResult = await cookies();

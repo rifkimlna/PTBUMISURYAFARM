@@ -26,7 +26,7 @@ export async function ensureKontakForPelanggan(
   const nama = p.nama.trim();
   if (!nama) return null;
   const existing = await tx.kontak.findFirst({
-    where: { tipe: "PELANGGAN", nama: { equals: nama, mode: "insensitive" } },
+    where: { tipe: "PELANGGAN", nama: { equals: nama } },
     select: { id: true },
   });
   if (existing) return existing;
@@ -52,7 +52,7 @@ export async function ensureKontakForSupplier(
   const nama = s.nama.trim();
   if (!nama) return null;
   const existing = await tx.kontak.findFirst({
-    where: { tipe: "SUPPLIER", nama: { equals: nama, mode: "insensitive" } },
+    where: { tipe: "SUPPLIER", nama: { equals: nama } },
     select: { id: true },
   });
   if (existing) return existing;
@@ -78,7 +78,7 @@ export async function ensurePelangganForKontak(
   const nama = k.nama.trim();
   if (!nama) return null;
   const existing = await tx.pelanggan.findFirst({
-    where: { nama: { equals: nama, mode: "insensitive" } },
+    where: { nama: { equals: nama } },
     select: { id: true },
   });
   if (existing) return existing;
@@ -101,7 +101,7 @@ export async function ensureSupplierForKontak(
   const nama = k.nama.trim();
   if (!nama) return null;
   const existing = await tx.supplier.findFirst({
-    where: { nama: { equals: nama, mode: "insensitive" } },
+    where: { nama: { equals: nama } },
     select: { id: true },
   });
   if (existing) return existing;
@@ -134,7 +134,7 @@ export async function backfillKontak(prisma: Tx) {
 
   for (const p of semuaPelanggan) {
     const ada = await prisma.kontak.findFirst({
-      where: { tipe: "PELANGGAN", nama: { equals: p.nama.trim(), mode: "insensitive" } },
+      where: { tipe: "PELANGGAN", nama: { equals: p.nama.trim() } },
       select: { id: true },
     });
     if (!ada) {
@@ -154,7 +154,7 @@ export async function backfillKontak(prisma: Tx) {
 
   for (const s of semuaSupplier) {
     const ada = await prisma.kontak.findFirst({
-      where: { tipe: "SUPPLIER", nama: { equals: s.nama.trim(), mode: "insensitive" } },
+      where: { tipe: "SUPPLIER", nama: { equals: s.nama.trim() } },
       select: { id: true },
     });
     if (!ada) {
@@ -197,7 +197,7 @@ export async function backfillKaryawan(prisma: Tx) {
     if (byKode) continue;
 
     const byNama = await prisma.kontak.findFirst({
-      where: { tipe: "KARYAWAN", nama: { equals: k.namaLengkap.trim(), mode: "insensitive" } },
+      where: { tipe: "KARYAWAN", nama: { equals: k.namaLengkap.trim() } },
     });
     if (byNama) {
       await prisma.kontak.update({

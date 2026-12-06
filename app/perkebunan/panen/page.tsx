@@ -13,6 +13,16 @@ const PAGE_SIZE = 20;
 
 type Params = { bulan?: string; blok?: string; q?: string; page?: string };
 
+type PanenDbRow = {
+  id: string;
+  tanggalPanen: Date;
+  pohonId: string;
+  jumlahKg: unknown;
+  catatan: string | null;
+  pohon: { id: string; lokasiBlok: string };
+  petugas: { nama: string } | null;
+};
+
 function qs(p: Omit<Params, "page"> & { page?: string | number }) {
   const s = new URLSearchParams();
   if (p.bulan) s.set("bulan", p.bulan);
@@ -40,13 +50,13 @@ export default async function PanenPage({ searchParams }: { searchParams: Promis
   if (blok) where.pohon = { lokasiBlok: blok };
   if (q) {
     where.OR = [
-      { pohonId: { contains: q, mode: "insensitive" } },
-      { catatan: { contains: q, mode: "insensitive" } },
+      { pohonId: { contains: q } },
+      { catatan: { contains: q } },
     ];
   }
 
   let total = 0;
-  let rows: any[] = [];
+  let rows: PanenDbRow[] = [];
   let agg: { _sum: { jumlahKg: unknown } } = { _sum: { jumlahKg: 0 } };
   let blokRows: { lokasiBlok: string }[] = [];
   let dbError = false;

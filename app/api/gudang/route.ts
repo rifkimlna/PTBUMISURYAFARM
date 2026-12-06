@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 import { z, ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAuthAndRole } from "@/lib/auth";
@@ -14,7 +14,7 @@ const querySchema = z.object({
 
 // GET /api/gudang - daftar gudang (tanpa Transfer Gudang; PT BST belum butuh)
 export async function GET(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {
@@ -31,8 +31,8 @@ export async function GET(req: NextRequest) {
         ...(query.q
           ? {
               OR: [
-                { kode: { contains: query.q, mode: "insensitive" } },
-                { nama: { contains: query.q, mode: "insensitive" } },
+                { kode: { contains: query.q } },
+                { nama: { contains: query.q } },
               ],
             }
           : {}),
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/gudang - tambah gudang
 export async function POST(req: NextRequest) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
 
   try {

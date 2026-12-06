@@ -10,6 +10,42 @@ import { PembelianContent } from "@/components/admin/pembelian-content";
 // Pengiriman (penerimaan) -> Faktur -> Utang -> Pembayaran -> Kas & Bank -> COA.
 const TAB_VALID = ["faktur", "tukar-faktur", "pengiriman", "pesanan", "penawaran", "permintaan"] as const;
 
+type FakturDbRow = {
+  id: string;
+  noFaktur: string;
+  tanggal: Date;
+  jatuhTempo: Date | null;
+  total: unknown;
+  supplier: { nama: string };
+  tagihan: { id: string; status: string; sisa: unknown } | null;
+};
+
+type DokumenDbRow = {
+  id: string;
+  tipe: "PERMINTAAN" | "PENAWARAN" | "PESANAN" | "TUKAR_FAKTUR";
+  noDokumen: string;
+  status: string;
+  departemen: string | null;
+  tanggal: Date;
+  jatuhTempo: Date | null;
+  total: unknown;
+  supplier: { nama: string } | null;
+  referensi: { refId: string }[];
+  _count: { pengiriman: number };
+};
+
+type KirimDbRow = {
+  id: string;
+  noPengiriman: string;
+  tanggalPengiriman: Date | null;
+  createdAt: Date;
+  supplier: { nama: string };
+  pesanan: { id: string; noDokumen: string };
+  _count: { items: number };
+};
+
+type ReferensiDbRow = { tipe: string; referensi: { refId: string }[] };
+
 export default async function PembelianPage({
   searchParams,
 }: {
@@ -28,10 +64,10 @@ export default async function PembelianPage({
   awal30Hari.setHours(0, 0, 0, 0);
 
   let dbError = false;
-  let rows: any[] = [];
-  let docs: any[] = [];
-  let kirim: any[] = [];
-  let semuaReferensi: any[] = [];
+  let rows: FakturDbRow[] = [];
+  let docs: DokumenDbRow[] = [];
+  let kirim: KirimDbRow[] = [];
+  let semuaReferensi: ReferensiDbRow[] = [];
 
   try {
     [rows, docs, kirim, semuaReferensi] = await Promise.all([
@@ -49,6 +85,7 @@ export default async function PembelianPage({
         take: 100,
         include: {
           supplier: { select: { nama: true } },
+          referensi: { select: { refId: true } },
           _count: { select: { pengiriman: true } },
         },
       }),
@@ -64,7 +101,7 @@ export default async function PembelianPage({
       prisma.dokumenPembelian.findMany({
         take: 500,
         orderBy: { tanggal: "desc" },
-        select: { tipe: true, referensiIds: true },
+        select: { tipe: true, referensi: { select: { refId: true } } },
       }),
     ]);
   } catch (e) {
@@ -74,7 +111,9 @@ export default async function PembelianPage({
 
   // Total Tukar Faktur = jumlah sisa utang yang dirujuk. Dokumen lama bisa
   // tersimpan dengan total 0, jadi dihitung ulang saat tampil sebagai cadangan.
-  const tukarReferensiIds = docs.filter((d) => d.tipe === "TUKAR_FAKTUR").flatMap((d) => d.referensiIds);
+  const tukarReferensiIds = docs
+    .filter((d) => d.tipe === "TUKAR_FAKTUR")
+    .flatMap((d) => d.referensi.map((r: { refId: string }) => r.refId));
   const tukarTagihan =
     tukarReferensiIds.length > 0
       ? (() => {
@@ -93,17 +132,16 @@ export default async function PembelianPage({
   // Himpunan id yang sudah dirujuk dokumen turunan / faktur.
   const dirujukDokumen = new Set<string>();
   for (const r of semuaReferensi) {
-    if (!r.referensiIds || r.referensiIds.length === 0) continue;
-    for (const refId of r.referensiIds) dirujukDokumen.add(refId);
+    for (const ref of r.referensi) dirujukDokumen.add(ref.refId);
   }
   const fakturMerujuk = await prisma.fakturPembelian.findMany({
     take: 500,
     orderBy: { tanggal: "desc" },
-    select: { referensiIds: true },
+    select: { referensi: { select: { refId: true } } },
   });
   const dirujukFaktur = new Set<string>();
   for (const f of fakturMerujuk) {
-    for (const refId of f.referensiIds ?? []) dirujukFaktur.add(refId);
+    for (const ref of f.referensi) dirujukFaktur.add(ref.refId);
   }
 
   // Ringkasan WAJIB dari sumber yang sama dengan tabel (FakturPembelian +
@@ -190,7 +228,7 @@ export default async function PembelianPage({
             status,
             total:
               d.tipe === "TUKAR_FAKTUR"
-                ? d.referensiIds.reduce((s: number, id: string) => s + (sisaRujukanMap.get(id) ?? 0), 0)
+                ? d.referensi.reduce((s: number, r: { refId: string }) => s + (sisaRujukanMap.get(r.refId) ?? 0), 0)
                 : Number(d.total),
           };
         })}

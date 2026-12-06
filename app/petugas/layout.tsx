@@ -1,64 +1,32 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LogOut, Sprout } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export default function PetugasLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const isLogin = pathname === "/petugas/login";
   const [user, setUser] = useState<{ nama: string; role: string; email: string } | null>(null);
+  const [dbDown, setDbDown] = useState(false);
 
+  // Fetch user for display only - auth is enforced by middleware
   useEffect(() => {
-    if (isLogin) return;
-    try {
-      const raw = localStorage.getItem("user");
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          setUser(parsed);
-          if (parsed.role !== "PETUGAS_LAPANGAN" && parsed.role !== "ADMIN_PERTANIAN" && parsed.role !== "SUPER_ADMIN") {
-            router.push("/login");
-          }
-        } catch {
-          localStorage.removeItem("user");
-          router.push("/login");
+    async function fetchUser() {
+      try {
+        const r = await fetch("/api/auth/me");
+        const j = await r.json().catch(() => null);
+        if (j?.success) {
+          setUser(j.data.user);
+          localStorage.setItem("user", JSON.stringify(j.data.user));
+          if (j.data?.dbDown) setDbDown(true);
         }
-        // Revalidasi background, abaikan DB-down
-        fetch("/api/auth/me")
-          .then(async (r) => {
-            const j = await r.json().catch(() => null);
-            if (j?.success) {
-              setUser(j.data.user);
-              localStorage.setItem("user", JSON.stringify(j.data.user));
-            } else if (r.status === 401 || r.status === 404) {
-              router.push("/login");
-            }
-          })
-          .catch(() => {});
-      } else {
-        fetch("/api/auth/me")
-          .then(async (r) => {
-            const j = await r.json().catch(() => null);
-            if (j?.success) {
-              setUser(j.data.user);
-              localStorage.setItem("user", JSON.stringify(j.data.user));
-              if (j.data.user.role !== "PETUGAS_LAPANGAN" && j.data.user.role !== "ADMIN_PERTANIAN" && j.data.user.role !== "SUPER_ADMIN") {
-                router.push("/login");
-              }
-            } else if (r.status === 503 || j?.data?.dbDown) {
-              // DB down: jangan redirect loop, biarkan halaman tampil
-              // (server page sudah punya DbErrorBanner)
-            } else router.push("/login");
-          })
-          .catch(() => router.push("/login"));
+      } catch {
+        // Silently fail - middleware handles auth
       }
-    } catch {
-      router.push("/login");
     }
-  }, [isLogin, router]);
+    fetchUser();
+  }, []);
 
   const logout = async () => {
     try {
@@ -68,8 +36,6 @@ export default function PetugasLayout({ children }: { children: React.ReactNode 
     localStorage.removeItem("user");
     router.push("/login");
   };
-
-  if (isLogin) return <>{children}</>;
 
   return (
     <div className="min-h-screen bg-[#FCFCFD] flex flex-col">
@@ -95,7 +61,15 @@ export default function PetugasLayout({ children }: { children: React.ReactNode 
           </Button>
         </div>
       </header>
-      <main className="flex-1 p-4 sm:p-6 max-w-[720px] mx-auto w-full">{children}</main>
+      <main className="flex-1 p-4 sm:p-6 max-w-[720px] mx-auto w-full">
+        {dbDown && (
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+            <div className="text-sm font-medium text-red-800">⚠️ Database tidak terhubung — data mungkin kosong.</div>
+            <div className="mt-1 text-xs text-red-600">Cek DATABASE_URL di Vercel lalu redeploy. Sesi login tetap dipertahankan.</div>
+          </div>
+        )}
+        {children}
+      </main>
       <footer className="border-t border-slate-100 bg-white py-4 text-center text-xs text-slate-400">Petugas Lapangan — Scan QR pohon untuk update</footer>
     </div>
   );

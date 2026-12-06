@@ -43,6 +43,7 @@ export default async function UbahDokumenPage({
       pelanggan: true,
       items: { orderBy: { id: "asc" } },
       lampiran: { orderBy: { createdAt: "asc" } },
+      referensi: { select: { refId: true } },
       tagihan: { select: { jenis: true } },
     },
   });
@@ -84,7 +85,7 @@ export default async function UbahDokumenPage({
       fileSize: l.fileSize,
     })),
     lockedTotal: pembayaranCount > 0,
-    referensiIds: doc.referensiIds,
+    referensiIds: doc.referensi.map((r) => r.refId),
     pelangganNama: doc.pelanggan.nama,
   };
 

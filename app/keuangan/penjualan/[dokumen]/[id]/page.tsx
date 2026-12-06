@@ -69,6 +69,7 @@ export default async function DetailDokumenPage({
       pelanggan: true,
       items: { orderBy: { id: "asc" } },
       lampiran: { orderBy: { createdAt: "asc" } },
+      referensi: { select: { refId: true } },
       tagihan: {
         select: {
           id: true,
@@ -90,16 +91,17 @@ export default async function DetailDokumenPage({
     },
   });
   if (!doc || doc.tipe !== tipe) notFound();
+  const referensiIds = doc.referensi.map((r) => r.refId);
 
   const [sumber, turunan] = await Promise.all([
-    doc.referensiIds.length > 0
+    referensiIds.length > 0
       ? prisma.dokumenPenjualan.findMany({
-          where: { id: { in: doc.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true },
         })
       : Promise.resolve([]),
     prisma.dokumenPenjualan.findMany({
-      where: { referensiIds: { has: doc.id } },
+      where: { referensi: { some: { refId: doc.id } } },
       select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true },
       orderBy: { tanggal: "desc" },
     }),

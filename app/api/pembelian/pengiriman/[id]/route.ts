@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 
 // GET /api/pembelian/pengiriman/[id] - detail penerimaan + item nyata
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // DELETE /api/pembelian/pengiriman/[id] - hapus penerimaan (tanpa efek keuangan)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -101,7 +101,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   // dan belum ada faktur yang merujuknya.
   const [sisaKirim, fakturTerkait] = await Promise.all([
     prisma.pengirimanPembelian.count({ where: { pesananId: data.pesananId } }),
-    prisma.fakturPembelian.count({ where: { referensiIds: { has: data.pesananId } } }),
+    prisma.fakturPembelian.count({ where: { referensi: { some: { refId: data.pesananId } } } }),
   ]);
   if (sisaKirim === 0 && fakturTerkait === 0) {
     await prisma.dokumenPembelian.updateMany({

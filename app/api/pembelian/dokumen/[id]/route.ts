@@ -5,6 +5,7 @@ import { baseDokumenBeliSchema } from "@/lib/validations/pembelianValidation";
 import { hitungJumlahBarisBeli } from "@/lib/pembelian-server";
 import { deleteBuktiFile } from "@/lib/storage";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
+import { referensiSelect, referensiSync } from "@/lib/referensi";
 import { z, ZodError } from "zod";
 
 type Params = { params: Promise<{ id: string }> };
@@ -15,7 +16,7 @@ const editDokumenBeliSchema = baseDokumenBeliSchema
 
 // GET /api/pembelian/dokumen/[id] - detail untuk popup + form edit + halaman detail
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -25,6 +26,7 @@ export async function GET(req: NextRequest, { params }: Params) {
       supplier: true,
       items: { orderBy: { id: "asc" } },
       lampiran: { orderBy: { createdAt: "asc" } },
+      referensi: referensiSelect,
       pengiriman: {
         orderBy: { createdAt: "desc" },
         select: { id: true, noPengiriman: true, tanggalPengiriman: true, createdAt: true },
@@ -32,16 +34,17 @@ export async function GET(req: NextRequest, { params }: Params) {
     },
   });
   if (!dokumen) return errorResponse("Dokumen tidak ditemukan", 404);
+  const referensiIds = dokumen.referensi.map((r) => r.refId);
 
   const [sumber, turunan] = await Promise.all([
-    dokumen.referensiIds.length > 0
+    referensiIds.length > 0
       ? prisma.dokumenPembelian.findMany({
-          where: { id: { in: dokumen.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true, status: true },
         })
       : Promise.resolve([]),
     prisma.dokumenPembelian.findMany({
-      where: { referensiIds: { has: dokumen.id } },
+      where: { referensi: { some: { refId: dokumen.id } } },
       select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true, status: true },
       orderBy: { tanggal: "desc" },
     }),
@@ -49,16 +52,16 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   // Faktur yang merujuk dokumen ini (rantai ke utang).
   const fakturTerkait = await prisma.fakturPembelian.findMany({
-    where: { referensiIds: { has: dokumen.id } },
+    where: { referensi: { some: { refId: dokumen.id } } },
     select: { id: true, noFaktur: true, tanggal: true, total: true },
     orderBy: { tanggal: "desc" },
   });
 
   // Tukar Faktur merujuk Tagihan HUTANG (bukan dokumen) — sertakan rinciannya.
   const rujukanHutang =
-    dokumen.tipe === "TUKAR_FAKTUR" && dokumen.referensiIds.length > 0
+    dokumen.tipe === "TUKAR_FAKTUR" && referensiIds.length > 0
       ? await prisma.tagihan.findMany({
-          where: { id: { in: dokumen.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: {
             id: true,
             pihak: true,
@@ -76,6 +79,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
   return successResponse({
     ...dokumen,
+    referensiIds,
     subtotal: dokumen.tipe === "TUKAR_FAKTUR" ? Math.round(totalRujukan * 100) / 100 : Number(dokumen.subtotal),
     total: dokumen.tipe === "TUKAR_FAKTUR" ? Math.round(totalRujukan * 100) / 100 : Number(dokumen.total),
     rujukanHutang: rujukanHutang.map((r) => ({
@@ -98,7 +102,7 @@ export async function GET(req: NextRequest, { params }: Params) {
 
 // PUT /api/pembelian/dokumen/[id] - ubah dokumen (tanpa efek keuangan)
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
@@ -168,7 +172,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
           memo: parsed.memo?.trim() || null,
           subtotal: newTotal,
           total: newTotal,
-          referensiIds: parsed.referensiIds,
+          referensi: referensiSync(parsed.referensiIds),
           items: {
             deleteMany: {},
             create: items.map((it) => ({
@@ -214,20 +218,21 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
 // DELETE /api/pembelian/dokumen/[id] - hapus dokumen (tanpa efek keuangan)
 export async function DELETE(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 
   const dokumen = await prisma.dokumenPembelian.findUnique({
     where: { id },
-    select: { id: true, tipe: true, referensiIds: true },
+    select: { id: true, tipe: true, referensi: referensiSelect },
   });
   if (!dokumen) return errorResponse("Dokumen tidak ditemukan", 404);
+  const referensiIds = dokumen.referensi.map((r) => r.refId);
 
   // Jangan hapus bila sudah ada turunan / faktur / pengiriman yang merujuknya.
   const [turunanCount, fakturCount, kirimCount] = await Promise.all([
-    prisma.dokumenPembelian.count({ where: { referensiIds: { has: id } } }),
-    prisma.fakturPembelian.count({ where: { referensiIds: { has: id } } }),
+    prisma.dokumenPembelian.count({ where: { referensi: { some: { refId: id } } } }),
+    prisma.fakturPembelian.count({ where: { referensi: { some: { refId: id } } } }),
     dokumen.tipe === "PESANAN" ? prisma.pengirimanPembelian.count({ where: { pesananId: id } }) : Promise.resolve(0),
   ]);
   if (turunanCount > 0 || fakturCount > 0 || kirimCount > 0) {
@@ -246,15 +251,15 @@ export async function DELETE(req: NextRequest, { params }: Params) {
   }
 
   // Kembalikan dokumen asal ke Belum Ditagih bila sudah yatim.
-  if (dokumen.referensiIds.length > 0) {
+  if (referensiIds.length > 0) {
     const asal = await prisma.dokumenPembelian.findMany({
-      where: { id: { in: dokumen.referensiIds } },
+      where: { id: { in: referensiIds } },
       select: { id: true, tipe: true },
     });
     for (const a of asal) {
       const [masihDirujuk, fakturMerujuk, sisaKirim] = await Promise.all([
-        prisma.dokumenPembelian.count({ where: { referensiIds: { has: a.id } } }),
-        prisma.fakturPembelian.count({ where: { referensiIds: { has: a.id } } }),
+        prisma.dokumenPembelian.count({ where: { referensi: { some: { refId: a.id } } } }),
+        prisma.fakturPembelian.count({ where: { referensi: { some: { refId: a.id } } } }),
         a.tipe === "PESANAN" ? prisma.pengirimanPembelian.count({ where: { pesananId: a.id } }) : Promise.resolve(1),
       ]);
       if (masihDirujuk === 0 && fakturMerujuk === 0 && sisaKirim === 0) {

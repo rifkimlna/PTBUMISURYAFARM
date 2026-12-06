@@ -1,10 +1,6 @@
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client";
+﻿import "dotenv/config";
+import { prisma } from "../lib/prisma";
 import bcrypt from "bcryptjs";
-
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
-const prisma = new PrismaClient({ adapter });
 
 const coaData = [
   // Aset
@@ -65,10 +61,10 @@ const coaData = [
 ];
 
 async function main() {
-  console.log("🌱 Seeding PT BST...");
+  console.log("ðŸŒ± Seeding PT BST...");
 
   // Seed AkunCOA first
-  console.log("  📋 Seeding AkunCOA...");
+  console.log("  ðŸ“‹ Seeding AkunCOA...");
   for (const akun of coaData) {
     await prisma.akunCOA.upsert({
       where: { kode: akun.kode },
@@ -83,7 +79,7 @@ async function main() {
   const users = [
     { nama: "Super Admin", email: "super@ptbst.id", password: hash, role: "SUPER_ADMIN" as const },
     { nama: "Budi Pertanian", email: "budi@ptbst.id", password: hash, role: "ADMIN_PERTANIAN" as const },
-    { nama: "Siti Keuangan", email: "siti@ptbst.id", password: hash, role: "ADMIN_KEUANGAN" as const },
+    { nama: "Siti Keuangan", email: "siti@ptbst.id", password: hash, role: "ADMIN" as const },
     { nama: "Petugas Lapangan", email: "petugas@ptbst.id", password: hashPetugas, role: "PETUGAS_LAPANGAN" as const },
   ];
 
@@ -107,12 +103,12 @@ async function main() {
       namaPohon: "Pohon Durian Induk A01",
       lokasiBlok: "Blok A",
       koordinat: "-2.983, 104.752",
-      hasilPanen: 125.5 as any,
+      hasilPanen: 125.5,
       pemupukan: "NPK 2kg - 2026-01-15",
       pengobatan: "Fungisida 2ml/L - Sehat",
-      tinggiM: 4.20 as any,
-      lingkarBatangCm: 85.5 as any,
-      phTanah: 6.5 as any,
+      tinggiM: 4.20,
+      lingkarBatangCm: 85.5,
+      phTanah: 6.5,
       diukurPada: new Date("2026-09-09T08:00:00Z"),
       fotoGeotagUrl: "https://picsum.photos/seed/phn-a01/600/400",
       latitude: -2.983,
@@ -130,12 +126,12 @@ async function main() {
       lokasiBlok: "Blok A",
       tanggalTanam: new Date("2024-01-15"),
       koordinat: "-2.983, 104.752",
-      hasilPanen: 125.5 as any,
+      hasilPanen: 125.5,
       pemupukan: "NPK 2kg - 2026-01-15",
       pengobatan: "Fungisida 2ml/L - Sehat",
-      tinggiM: 4.20 as any,
-      lingkarBatangCm: 85.5 as any,
-      phTanah: 6.5 as any,
+      tinggiM: 4.20,
+      lingkarBatangCm: 85.5,
+      phTanah: 6.5,
       diukurPada: new Date("2026-09-09T08:00:00Z"),
       fotoGeotagUrl: "https://picsum.photos/seed/phn-a01/600/400",
       latitude: -2.983,
@@ -155,12 +151,12 @@ async function main() {
       namaPohon: "Pohon Alpukat A02",
       lokasiBlok: "Blok A",
       koordinat: "-2.984, 104.753",
-      hasilPanen: 98.0 as any,
+      hasilPanen: 98.0,
       pemupukan: "Urea 1.5kg - 2026-02-10",
       pengobatan: "Insektisida - Perlu Perhatian",
-      tinggiM: 1.20 as any,
-      lingkarBatangCm: 28.0 as any,
-      phTanah: 5.8 as any,
+      tinggiM: 1.20,
+      lingkarBatangCm: 28.0,
+      phTanah: 5.8,
       diukurPada: new Date("2026-09-08T08:00:00Z"),
       fotoGeotagUrl: "https://picsum.photos/seed/phn-a02/600/400",
       latitude: -2.984,
@@ -178,12 +174,12 @@ async function main() {
       lokasiBlok: "Blok A",
       tanggalTanam: new Date("2023-06-10"),
       koordinat: "-2.984, 104.753",
-      hasilPanen: 98.0 as any,
+      hasilPanen: 98.0,
       pemupukan: "Urea 1.5kg - 2026-02-10",
       pengobatan: "Insektisida - Perlu Perhatian",
-      tinggiM: 1.20 as any,
-      lingkarBatangCm: 28.0 as any,
-      phTanah: 5.8 as any,
+      tinggiM: 1.20,
+      lingkarBatangCm: 28.0,
+      phTanah: 5.8,
       diukurPada: new Date("2026-09-08T08:00:00Z"),
       fotoGeotagUrl: "https://picsum.photos/seed/phn-a02/600/400",
       latitude: -2.984,
@@ -202,7 +198,7 @@ async function main() {
       namaPohon: "Pohon Durian B01",
       lokasiBlok: "Blok B",
       koordinat: "-2.990, 104.760",
-      hasilPanen: 45.2 as any,
+      hasilPanen: 45.2,
       pemupukan: "Kompos 3kg - 2026-03-01",
       pengobatan: "Pestisida - Sakit ringan",
       fotoGeotagUrl: "https://picsum.photos/seed/phn-b01/600/400",
@@ -221,7 +217,7 @@ async function main() {
       lokasiBlok: "Blok B",
       tanggalTanam: new Date("2022-11-20"),
       koordinat: "-2.990, 104.760",
-      hasilPanen: 45.2 as any,
+      hasilPanen: 45.2,
       pemupukan: "Kompos 3kg - 2026-03-01",
       pengobatan: "Pestisida - Sakit ringan",
       fotoGeotagUrl: "https://picsum.photos/seed/phn-b01/600/400",
@@ -241,12 +237,12 @@ async function main() {
       namaPohon: "Pohon Jambu C01",
       lokasiBlok: "Blok C",
       koordinat: "-2.995, 104.765",
-      hasilPanen: 60.0 as any,
+      hasilPanen: 60.0,
       pemupukan: "NPK 2kg - 2026-03-10",
       pengobatan: "Pemantauan rutin - Sehat",
-      tinggiM: 2.50 as any,
-      lingkarBatangCm: 42.0 as any,
-      phTanah: 6.2 as any,
+      tinggiM: 2.50,
+      lingkarBatangCm: 42.0,
+      phTanah: 6.2,
       diukurPada: new Date("2026-09-06T08:00:00Z"),
       fotoGeotagUrl: "https://picsum.photos/seed/phn-c01/600/400",
       latitude: -2.995,
@@ -264,12 +260,12 @@ async function main() {
       lokasiBlok: "Blok C",
       tanggalTanam: new Date("2024-03-05"),
       koordinat: "-2.995, 104.765",
-      hasilPanen: 60.0 as any,
+      hasilPanen: 60.0,
       pemupukan: "NPK 2kg - 2026-03-10",
       pengobatan: "Pemantauan rutin - Sehat",
-      tinggiM: 2.50 as any,
-      lingkarBatangCm: 42.0 as any,
-      phTanah: 6.2 as any,
+      tinggiM: 2.50,
+      lingkarBatangCm: 42.0,
+      phTanah: 6.2,
       diukurPada: new Date("2026-09-06T08:00:00Z"),
       fotoGeotagUrl: "https://picsum.photos/seed/phn-c01/600/400",
       latitude: -2.995,
@@ -408,8 +404,8 @@ const daftarAset = [
   // Seed Bibit untuk katalog home (dikelola admin perkebunan: foto + stok).
   // fotoUrl null -> katalog pakai foto cadangan per varietas sampai admin upload.
   const daftarBibit = [
-    { id: "BRG-001", namaBarang: "Bibit Durian Montong", stokAwal: 120, satuan: "polybag", hargaSatuan: 35000, hargaJual: 35000, keterangan: "Okulasi, tinggi ±40cm, siap tanam" },
-    { id: "BRG-002", namaBarang: "Bibit Durian Bawor", stokAwal: 45, satuan: "polybag", hargaSatuan: 40000, hargaJual: 40000, keterangan: "Okulasi, tinggi ±40cm, siap tanam" },
+    { id: "BRG-001", namaBarang: "Bibit Durian Montong", stokAwal: 120, satuan: "polybag", hargaSatuan: 35000, hargaJual: 35000, keterangan: "Okulasi, tinggi Â±40cm, siap tanam" },
+    { id: "BRG-002", namaBarang: "Bibit Durian Bawor", stokAwal: 45, satuan: "polybag", hargaSatuan: 40000, hargaJual: 40000, keterangan: "Okulasi, tinggi Â±40cm, siap tanam" },
     { id: "BRG-003", namaBarang: "Bibit Alpukat Mentega", stokAwal: 8, satuan: "polybag", hargaSatuan: 25000, hargaJual: 25000, keterangan: "Sambung pucuk, sehat, siap tanam" },
     { id: "BRG-004", namaBarang: "Bibit Jambu Kristal", stokAwal: 64, satuan: "polybag", hargaSatuan: 20000, hargaJual: 20000, keterangan: "Cangkok unggul, cepat berbuah" },
   ];
@@ -440,16 +436,16 @@ const daftarAset = [
   // Seed Panen histori untuk chart trend (6 bulan terakhir)
   const budiId = budi?.id ?? null;
   const panenData = [
-    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-04-10"), jumlahKg: 110 as any, petugasId: budiId, catatan: "Panen April" },
-    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-05-12"), jumlahKg: 118 as any, petugasId: budiId, catatan: "Panen Mei" },
-    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-06-15"), jumlahKg: 122 as any, petugasId: budiId, catatan: "Panen Juni" },
-    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-07-10"), jumlahKg: 130 as any, petugasId: budiId, catatan: "Panen Juli" },
-    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-08-10"), jumlahKg: 125.5 as any, petugasId: budiId, catatan: "Panen Agustus" },
-    { pohonId: "PHN-BLK-A02", tanggalPanen: new Date("2026-06-20"), jumlahKg: 92 as any, petugasId: budiId, catatan: "Panen Juni" },
-    { pohonId: "PHN-BLK-A02", tanggalPanen: new Date("2026-08-08"), jumlahKg: 98 as any, petugasId: budiId, catatan: "Panen Agustus" },
-    { pohonId: "PHN-BLK-B01", tanggalPanen: new Date("2026-07-05"), jumlahKg: 40 as any, petugasId: budiId, catatan: "Panen Juli" },
-    { pohonId: "PHN-BLK-B01", tanggalPanen: new Date("2026-08-07"), jumlahKg: 45.2 as any, petugasId: budiId, catatan: "Panen Agustus" },
-    { pohonId: "PHN-BLK-C01", tanggalPanen: new Date("2026-08-06"), jumlahKg: 60 as any, petugasId: budiId, catatan: "Panen Agustus" },
+    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-04-10"), jumlahKg: 110, petugasId: budiId, catatan: "Panen April" },
+    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-05-12"), jumlahKg: 118, petugasId: budiId, catatan: "Panen Mei" },
+    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-06-15"), jumlahKg: 122, petugasId: budiId, catatan: "Panen Juni" },
+    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-07-10"), jumlahKg: 130, petugasId: budiId, catatan: "Panen Juli" },
+    { pohonId: "PHN-BLK-A01", tanggalPanen: new Date("2026-08-10"), jumlahKg: 125.5, petugasId: budiId, catatan: "Panen Agustus" },
+    { pohonId: "PHN-BLK-A02", tanggalPanen: new Date("2026-06-20"), jumlahKg: 92, petugasId: budiId, catatan: "Panen Juni" },
+    { pohonId: "PHN-BLK-A02", tanggalPanen: new Date("2026-08-08"), jumlahKg: 98, petugasId: budiId, catatan: "Panen Agustus" },
+    { pohonId: "PHN-BLK-B01", tanggalPanen: new Date("2026-07-05"), jumlahKg: 40, petugasId: budiId, catatan: "Panen Juli" },
+    { pohonId: "PHN-BLK-B01", tanggalPanen: new Date("2026-08-07"), jumlahKg: 45.2, petugasId: budiId, catatan: "Panen Agustus" },
+    { pohonId: "PHN-BLK-C01", tanggalPanen: new Date("2026-08-06"), jumlahKg: 60, petugasId: budiId, catatan: "Panen Agustus" },
   ];
   for (const p of panenData) {
     const exists = await prisma.panen.findFirst({ where: { pohonId: p.pohonId, tanggalPanen: p.tanggalPanen } });
@@ -477,7 +473,7 @@ const daftarAset = [
     }
   }
 
-  console.log("✅ Seed selesai. Login dengan password: Admin123!");
+  console.log("âœ… Seed selesai. Login dengan password: Admin123!");
 }
 
 main()

@@ -14,6 +14,51 @@ import { PenjualanContent } from "@/components/admin/penjualan-content";
 //   -> Piutang -> Pembayaran -> Kas & Bank -> COA.
 const TAB_VALID = ["penagihan", "pengiriman", "pesanan", "penawaran"] as const;
 
+type AggregateSisa = { _sum: { sisa: unknown }; _count: { id: number } };
+type AggregateJumlah = { _sum: { jumlah: unknown }; _count: { id: number } };
+
+type TagihanDbRow = {
+  id: string;
+  tanggal: Date;
+  noInvoice: string | null;
+  jenis: string | null;
+  dokumen: string | null;
+  pihak: string;
+  keterangan: string | null;
+  jatuhTempo: Date | null;
+  status: string;
+  sisa: unknown;
+  jumlah: unknown;
+  admin: { nama: string };
+};
+
+type DokumenJualDbRow = {
+  id: string;
+  tipe: string;
+  noDokumen: string;
+  status: string;
+  tanggal: Date;
+  jatuhTempo: Date | null;
+  total: unknown;
+  pelanggan: { nama: string };
+  referensi: { refId: string }[];
+  _count: { pengiriman: number };
+};
+
+type DokumenTagihanDbRow = { id: string; tipe: string; tagihanId: string | null };
+
+type KirimJualDbRow = {
+  id: string;
+  noPengiriman: string;
+  tanggalPengiriman: Date | null;
+  createdAt: Date;
+  pelanggan: { nama: string };
+  pesanan: { id: string; noDokumen: string; status: string };
+  _count: { items: number };
+};
+
+type ReferensiDbRow = { tipe: string; referensi: { refId: string }[] };
+
 export default async function PenjualanPage({
   searchParams,
 }: {
@@ -32,14 +77,14 @@ export default async function PenjualanPage({
   awal30Hari.setHours(0, 0, 0, 0);
 
   let dbError = false;
-  let belumDibayar: any = { _sum: { sisa: null }, _count: { id: 0 } };
-  let telatDibayar: any = { _sum: { sisa: null }, _count: { id: 0 } };
-  let pelunasan30: any = { _sum: { jumlah: null }, _count: { id: 0 } };
-  let rows: any[] = [];
-  let docs: any[] = [];
-  let docByTagihan: any[] = [];
-  let kirim: any[] = [];
-  let semuaReferensi: any[] = [];
+  let belumDibayar: AggregateSisa = { _sum: { sisa: null }, _count: { id: 0 } };
+  let telatDibayar: AggregateSisa = { _sum: { sisa: null }, _count: { id: 0 } };
+  let pelunasan30: AggregateJumlah = { _sum: { jumlah: null }, _count: { id: 0 } };
+  let rows: TagihanDbRow[] = [];
+  let docs: DokumenJualDbRow[] = [];
+  let docByTagihan: DokumenTagihanDbRow[] = [];
+  let kirim: KirimJualDbRow[] = [];
+  let semuaReferensi: ReferensiDbRow[] = [];
 
   try {
     [belumDibayar, telatDibayar, pelunasan30, rows, docs, docByTagihan, kirim, semuaReferensi] =
@@ -87,7 +132,11 @@ export default async function PenjualanPage({
           },
           orderBy: { tanggal: "desc" },
           take: 100,
-          include: { pelanggan: { select: { nama: true } }, _count: { select: { pengiriman: true } } },
+          include: {
+            pelanggan: { select: { nama: true } },
+            referensi: { select: { refId: true } },
+            _count: { select: { pengiriman: true } },
+          },
         }),
         // Peta tagihan -> dokumen (agar tombol edit membuka form dokumen yang sama)
         prisma.dokumenPenjualan.findMany({
@@ -108,7 +157,7 @@ export default async function PenjualanPage({
         prisma.dokumenPenjualan.findMany({
           take: 500,
           orderBy: { tanggal: "desc" },
-          select: { tipe: true, referensiIds: true },
+          select: { tipe: true, referensi: { select: { refId: true } } },
         }),
       ]);
   } catch (e) {
@@ -123,7 +172,9 @@ export default async function PenjualanPage({
 
   // Total Tukar Faktur = jumlah sisa piutang yang dirujuk. Dokumen lama bisa
   // tersimpan dengan total 0, jadi dihitung ulang saat tampil sebagai cadangan.
-  const tukarReferensiIds = docs.filter((d) => d.tipe === "TUKAR_FAKTUR").flatMap((d) => d.referensiIds);
+  const tukarReferensiIds = docs
+    .filter((d) => d.tipe === "TUKAR_FAKTUR")
+    .flatMap((d) => d.referensi.map((r: { refId: string }) => r.refId));
   const tukarTagihan =
     tukarReferensiIds.length > 0
       ? (() => {
@@ -143,10 +194,9 @@ export default async function PenjualanPage({
   const dirujukOlehPenagihan = new Set<string>();
   const dirujukOlehPesanan = new Set<string>();
   for (const r of semuaReferensi) {
-    if (!r.referensiIds || r.referensiIds.length === 0) continue;
-    for (const refId of r.referensiIds) {
-      if (r.tipe === "PENAGIHAN") dirujukOlehPenagihan.add(refId);
-      else if (r.tipe === "PESANAN") dirujukOlehPesanan.add(refId);
+    for (const ref of r.referensi) {
+      if (r.tipe === "PENAGIHAN") dirujukOlehPenagihan.add(ref.refId);
+      else if (r.tipe === "PESANAN") dirujukOlehPesanan.add(ref.refId);
     }
   }
 
@@ -203,7 +253,7 @@ export default async function PenjualanPage({
             status,
             total:
               d.tipe === "TUKAR_FAKTUR"
-                ? d.referensiIds.reduce((s: number, id: string) => s + (sisaRujukanMap.get(id) ?? 0), 0)
+                ? d.referensi.reduce((s: number, r: { refId: string }) => s + (sisaRujukanMap.get(r.refId) ?? 0), 0)
                 : Number(d.total),
           };
         })}

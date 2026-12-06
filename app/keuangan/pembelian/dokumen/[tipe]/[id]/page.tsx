@@ -48,6 +48,7 @@ export default async function DetailDokumenBeliPage({
       supplier: true,
       items: { orderBy: { id: "asc" } },
       lampiran: { orderBy: { createdAt: "asc" } },
+      referensi: { select: { refId: true } },
       pengiriman: {
         orderBy: { createdAt: "desc" },
         select: { id: true, noPengiriman: true, tanggalPengiriman: true, createdAt: true },
@@ -55,21 +56,22 @@ export default async function DetailDokumenBeliPage({
     },
   });
   if (!doc || doc.tipe !== tipe) notFound();
+  const referensiIds = doc.referensi.map((r) => r.refId);
 
   const [sumber, turunan, fakturTerkait] = await Promise.all([
-    doc.referensiIds.length > 0
+    referensiIds.length > 0
       ? prisma.dokumenPembelian.findMany({
-          where: { id: { in: doc.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true },
         })
       : Promise.resolve([]),
     prisma.dokumenPembelian.findMany({
-      where: { referensiIds: { has: doc.id } },
+      where: { referensi: { some: { refId: doc.id } } },
       select: { id: true, tipe: true, noDokumen: true, tanggal: true, total: true },
       orderBy: { tanggal: "desc" },
     }),
     prisma.fakturPembelian.findMany({
-      where: { referensiIds: { has: doc.id } },
+      where: { referensi: { some: { refId: doc.id } } },
       select: { id: true, noFaktur: true, tanggal: true, total: true },
       orderBy: { tanggal: "desc" },
     }),
@@ -79,9 +81,9 @@ export default async function DetailDokumenBeliPage({
   const slugByTipe: Record<string, string> = { PERMINTAAN: "permintaan", PENAWARAN: "penawaran", PESANAN: "pesanan", TUKAR_FAKTUR: "tukar-faktur" };
 
   const rujukanHutang =
-    doc.tipe === "TUKAR_FAKTUR" && doc.referensiIds.length > 0
+    doc.tipe === "TUKAR_FAKTUR" && referensiIds.length > 0
       ? await prisma.tagihan.findMany({
-          where: { id: { in: doc.referensiIds } },
+          where: { id: { in: referensiIds } },
           select: {
             id: true,
             pihak: true,

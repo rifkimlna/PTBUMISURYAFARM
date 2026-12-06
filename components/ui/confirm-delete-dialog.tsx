@@ -35,8 +35,8 @@ export function ConfirmDeleteDialog({
       setError(null);
       await onConfirm();
       onOpenChange(false);
-    } catch (e: any) {
-      setError(e?.message ?? "Gagal menghapus");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menghapus");
     } finally {
       setLoading(false);
     }

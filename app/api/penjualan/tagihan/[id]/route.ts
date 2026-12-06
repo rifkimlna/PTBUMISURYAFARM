@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> };
 // Aturan: total hanya boleh diubah bila belum ada pembayaran tercatat
 // (agar sisa tidak rusak); tipe tidak boleh diubah dari PIUTANG.
 export async function PUT(req: NextRequest, { params }: Params) {
-  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN_KEUANGAN"]);
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN"]);
   if (auth instanceof Response) return auth;
   const { id } = await params;
 

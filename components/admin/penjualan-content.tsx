@@ -72,6 +72,60 @@ export type PengirimanRow = {
   status: string;
 };
 
+type DetailItem = {
+  id: string;
+  deskripsi: string;
+  kuantitas: number;
+  unit: string;
+  harga: number;
+  jumlah: number;
+};
+
+type DetailPembayaran = {
+  id: string;
+  tanggal: string;
+  sumberDana: string;
+  jumlah: number;
+};
+
+type TagihanDetailData = {
+  id: string;
+  noInvoice: string | null;
+  tanggal: string;
+  jatuhTempo: string | null;
+  status: string;
+  jumlah: number;
+  sisa: number;
+  dokumenId: string | null;
+  dokumenNo: string | null;
+  referensiIds: string[];
+  items: DetailItem[];
+  pembayaran: DetailPembayaran[];
+};
+
+type DokumenPenjualanDetailData = {
+  id: string;
+  tipe: string;
+  status: string;
+  tanggal: string;
+  jatuhTempo: string | null;
+  total: number;
+  items: DetailItem[];
+  tagihan: { id: string; status: string; sisa: number; noInvoice: string | null } | null;
+};
+
+type PengirimanPenjualanDetailData = {
+  tanggalPengiriman: string | null;
+  createdAt: string;
+  pesanan: { noDokumen: string } | null;
+  noTransaksi: string | null;
+  kirimMelalui: string | null;
+  noPelacakan: string | null;
+  gudang: string | null;
+  noRefPelanggan: string | null;
+  items: { id: string; deskripsi: string; kuantitas: number; unit: string }[];
+};
+
 const SLUG_BY_TIPE: Record<string, string> = {
   PENAGIHAN: "penagihan",
   PROFORMA: "proforma",
@@ -476,15 +530,15 @@ export function PenjualanContent({
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
   const [detailRow, setDetailRow] = useState<PenagihanRow | null>(null);
-  const [detailData, setDetailData] = useState<any>(null);
+  const [detailData, setDetailData] = useState<TagihanDetailData | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [dokDetailRow, setDokDetailRow] = useState<DokumenRow | null>(null);
-  const [dokDetailData, setDokDetailData] = useState<any>(null);
+  const [dokDetailData, setDokDetailData] = useState<DokumenPenjualanDetailData | null>(null);
   const [dokDetailLoading, setDokDetailLoading] = useState(false);
-  const [dokTagihanData, setDokTagihanData] = useState<any>(null);
+  const [dokTagihanData, setDokTagihanData] = useState<TagihanDetailData | null>(null);
   const [dokTagihanLoading, setDokTagihanLoading] = useState(false);
   const [kirimDetailRow, setKirimDetailRow] = useState<PengirimanRow | null>(null);
-  const [kirimDetailData, setKirimDetailData] = useState<any>(null);
+  const [kirimDetailData, setKirimDetailData] = useState<PengirimanPenjualanDetailData | null>(null);
   const [kirimDetailLoading, setKirimDetailLoading] = useState(false);
   const [paymentTargetId, setPaymentTargetId] = useState<string | null>(null);
   const [paymentTargetLabel, setPaymentTargetLabel] = useState("");
@@ -1145,7 +1199,7 @@ export function PenjualanContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {detailData.items.map((it: any) => (
+                        {detailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
                             <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
@@ -1193,7 +1247,7 @@ export function PenjualanContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {detailData.pembayaran.map((p: any) => (
+                        {detailData.pembayaran.map((p) => (
                           <tr key={p.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{formatDate(p.tanggal)}</td>
                             <td className="px-3 py-2">{labelSumberDanaDenganKode(p.sumberDana)}</td>
@@ -1254,7 +1308,7 @@ export function PenjualanContent({
               </label>
               <label className="grid gap-1.5">
                 <span className="text-xs font-medium text-slate-600">Akun Kas/Bank/Tabungan *</span>
-                <Select value={paymentForm.sumberDana} onChange={(e) => setPaymentForm(f => ({ ...f, sumberDana: e.target.value as any }))}>
+                <Select value={paymentForm.sumberDana} onChange={(e) => setPaymentForm(f => ({ ...f, sumberDana: e.target.value as "KAS" | "BANK" | "TABUNGAN" }))}>
                   <option value="KAS">Kas</option>
                   <option value="BANK">Bank</option>
                   <option value="TABUNGAN">Tabungan</option>
@@ -1344,7 +1398,7 @@ export function PenjualanContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {dokDetailData.items.map((it: any) => (
+                        {dokDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
                             <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
@@ -1384,7 +1438,7 @@ export function PenjualanContent({
                               </tr>
                             </thead>
                             <tbody>
-                              {dokTagihanData.pembayaran.map((p: any) => (
+                              {dokTagihanData.pembayaran.map((p) => (
                                 <tr key={p.id} className="border-t border-slate-100">
                                   <td className="px-3 py-2">{formatDate(p.tanggal)}</td>
                                   <td className="px-3 py-2">{labelSumberDanaDenganKode(p.sumberDana)}</td>
@@ -1494,7 +1548,7 @@ export function PenjualanContent({
                         </tr>
                       </thead>
                       <tbody>
-                        {kirimDetailData.items.map((it: any) => (
+                        {kirimDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
                             <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>

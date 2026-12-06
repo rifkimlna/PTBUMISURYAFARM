@@ -4,6 +4,7 @@ import { requireAuthAndRole } from "@/lib/auth";
 import { updatePohonSchema } from "@/lib/validations/pohonValidation";
 import { successResponse, errorResponse, zodErrorResponse } from "@/lib/api-response";
 import { ZodError } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -35,9 +36,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (!exists) return errorResponse("Pohon tidak ditemukan", 404);
 
     // Normalize empty strings to null for nullable fields, and Decimal handling
-    const data: any = { ...parsed };
+    const data: Prisma.PohonUpdateInput = { ...parsed };
     for (const k of ["namaPohon", "koordinat", "pemupukan", "pengobatan"] as const) {
-      if ((data as any)[k] === "") (data as any)[k] = null;
+      if (data[k] === "") data[k] = null;
     }
     if (parsed.tinggiM !== undefined || parsed.lingkarBatangCm !== undefined || parsed.phTanah !== undefined) {
       data.diukurPada = new Date();
@@ -50,8 +51,8 @@ export async function PUT(req: NextRequest, { params }: Params) {
         data.longitude = parts[1];
       }
     }
-    if (data.hasilPanen === "" || data.hasilPanen === undefined) {
-      if (data.hasilPanen === "") data.hasilPanen = null;
+    if ((data.hasilPanen as unknown) === "" || data.hasilPanen === undefined) {
+      if ((data.hasilPanen as unknown) === "") data.hasilPanen = null;
     }
 
     const updated = await prisma.pohon.update({
@@ -66,7 +67,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     //   (hapus entri yang salah via menu Panen)
     if (parsed.hasilPanen !== undefined) {
       try {
-        const val = parsed.hasilPanen as unknown as number | null;
+        const val = parsed.hasilPanen;
         if (val !== null && Number(val) > 0) {
           const latest = await prisma.panen.findFirst({
             where: { pohonId: id },
@@ -75,14 +76,14 @@ export async function PUT(req: NextRequest, { params }: Params) {
           if (latest) {
             await prisma.panen.update({
               where: { id: latest.id },
-              data: { jumlahKg: Number(val) as any },
+              data: { jumlahKg: Number(val) },
             });
           } else {
             await prisma.panen.create({
               data: {
                 pohonId: id,
-                jumlahKg: Number(val) as any,
-                petugasId: (auth as any)?.userId ?? null,
+                jumlahKg: Number(val),
+                petugasId: auth.userId ?? null,
                 catatan: "Koreksi admin via edit pohon",
               },
             });
@@ -112,7 +113,7 @@ export async function DELETE(req: NextRequest, { params }: Params) {
 
   // hapus file foto lokal/cloud bila ada (best-effort)
   try {
-    const url = exists.fotoGeotagUrl as string | null;
+    const url = exists.fotoGeotagUrl;
     if (url) {
       const { deleteFotoLapangan } = await import("@/lib/storage");
       await deleteFotoLapangan(url);

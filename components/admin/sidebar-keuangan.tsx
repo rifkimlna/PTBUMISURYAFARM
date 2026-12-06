@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Wallet, Package, Boxes, LogOut, Leaf, BookOpen, Settings, Receipt, FileText, ShoppingBag, Banknote, Contact } from "lucide-react";
+import { LayoutDashboard, Wallet, Package, Boxes, LogOut, Leaf, BookOpen, Settings, Receipt, FileText, ShoppingBag, Banknote, Contact, Users, Briefcase, KeyRound } from "lucide-react";
 
 const keuanganMenu = [
   { label: "Dashboard", href: "/keuangan", icon: LayoutDashboard },
@@ -14,6 +14,8 @@ const keuanganMenu = [
 ];
 
 const masterDataMenu = [
+  { label: "Karyawan", href: "/keuangan/karyawan", icon: Users },
+  { label: "Karir", href: "/keuangan/karir", icon: Briefcase },
   { label: "Kontak", href: "/keuangan/kontak", icon: Contact },
   { label: "Produk", href: "/keuangan/produk", icon: Boxes },
   { label: "Aset", href: "/keuangan/aset", icon: Package },
@@ -21,6 +23,7 @@ const masterDataMenu = [
 
 const pengaturanMenu = [
   { label: "Daftar Akun", href: "/keuangan/coa", icon: BookOpen },
+  { label: "Akun Login", href: "/keuangan/akun", icon: KeyRound },
 ];
 
 function NavItem({ href, icon: Icon, label }: { href: string; icon: React.ElementType; label: string }) {

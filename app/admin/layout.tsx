@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import { useState, useEffect } from "react";
 import { Menu, Shield, LogOut, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,62 +8,41 @@ import Link from "next/link";
 export default function AdminHubLayout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const [user, setUser] = useState<{ nama: string; role: string } | null>(() => {
-    try {
-      if (typeof window === "undefined") return null;
-      const raw = localStorage.getItem("user");
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState<{ nama: string; role: string } | null>(null);
 
   useEffect(() => {
-    if (user) {
-      if (user.role !== "SUPER_ADMIN") {
-        // redirect non-super ke modulnya
-        if (user.role === "ADMIN_PERTANIAN") router.push("/perkebunan");
-        else if (user.role === "ADMIN_KEUANGAN") router.push("/keuangan");
-        else if (user.role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
-        else router.push("/login");
-      }
-      // Revalidasi background: abaikan DB-down, hanya 401 yang logout
-      fetch("/api/auth/me")
-        .then(async (r) => {
-          const j = await r.json().catch(() => null);
-          if (j?.success) {
-            setUser(j.data.user);
-            localStorage.setItem("user", JSON.stringify(j.data.user));
-          } else if (r.status === 401 || r.status === 404) {
-            router.push("/login");
-          }
-          // 503 / dbDown: diamkan, sesi lokal tetap dipakai
-        })
-        .catch(() => {});
-      return;
-    }
+    let cancelled = false;
+
+    // Sesi lokal hanya dibaca setelah mount agar render server & klien sama.
+    try {
+      const raw = localStorage.getItem("user");
+      if (raw) setUser(JSON.parse(raw));
+    } catch {}
+
+    // Revalidasi sekali; 503 dibiarkan memakai sesi lokal (DB sedang down).
     fetch("/api/auth/me")
       .then(async (r) => {
         const j = await r.json().catch(() => null);
+        if (cancelled) return;
         if (j?.success) {
-          setUser(j.data.user);
-          localStorage.setItem("user", JSON.stringify(j.data.user));
-          const role = j.data.user.role;
-          if (role !== "SUPER_ADMIN") {
-            if (role === "ADMIN_PERTANIAN") router.push("/perkebunan");
-            else if (role === "ADMIN_KEUANGAN") router.push("/keuangan");
-            else if (role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
+          const nextUser = j.data.user as { nama: string; role: string };
+          setUser(nextUser);
+          localStorage.setItem("user", JSON.stringify(nextUser));
+          if (nextUser.role !== "SUPER_ADMIN") {
+            if (nextUser.role === "ADMIN_PERTANIAN") router.push("/perkebunan");
+            else if (nextUser.role === "ADMIN") router.push("/keuangan");
+            else if (nextUser.role === "PETUGAS_LAPANGAN") router.push("/petugas/scan");
             else router.push("/login");
           }
-        } else if (r.status === 503) {
-          // DB down tanpa sesi lokal: jangan loop, tampilkan hub dengan peringatan.
-          // User bisa login ulang setelah DB pulih; bila sudah punya cookie valid,
-          // /api/auth/me akan success+dbDown setelah DB pulih sebagian.
-          setUser(null);
-        } else router.push("/login");
+        } else if (r.status !== 503) {
+          localStorage.removeItem("user");
+          router.push("/login");
+        }
       })
-      .catch(() => router.push("/login"));
-  }, [router, user]);
+      .catch(() => {});
+
+    return () => { cancelled = true; };
+  }, [router]);
 
   useEffect(() => {
     if (open) document.body.style.overflow = "hidden";
