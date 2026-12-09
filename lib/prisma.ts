@@ -14,12 +14,17 @@ export function isDbConnectionError(e: unknown): boolean {
     code === "ER_BAD_DB_ERROR" ||
     code === "ER_CON_COUNT_ERROR" ||
     code === "PROTOCOL_CONNECTION_LOST" ||
-    code === "ER_LOCK_WAIT_TIMEOUT"
+    code === "ER_LOCK_WAIT_TIMEOUT" ||
+    // Kode Prisma yang muncul saat pool/koneksi tidak bisa didapat.
+    code === "P1001" ||
+    code === "P1002" ||
+    code === "P2024" ||
+    code === "P2039"
   ) {
     return true;
   }
   const msg = e instanceof Error ? e.message : String(e ?? "");
-  return /can't connect|connect econnrefused|connection\s*(terminated|refused|timed out|timeout)|connect_timeout|acquire timeout|pool.*(closed|timeout)|access denied for user|unknown database|too many connections|server closed the connection/i.test(
+  return /can't connect|connect econnrefused|connection\s*(terminated|refused|timed out|timeout)|connect_timeout|acquire timeout|pool.*(closed|timeout|failed to retrieve)|access denied for user|unknown database|too many connections|server closed the connection/i.test(
     msg
   );
 }
@@ -47,7 +52,12 @@ function parseConnectionString(url: string) {
     user: decodeURIComponent(parsed.username),
     password: decodeURIComponent(parsed.password),
     database: decodeURIComponent(parsed.pathname.replace(/^\//, "")),
-    ssl: parsed.searchParams.get("ssl") === "true" ? {} : undefined,
+    ssl:
+      parsed.searchParams.get("ssl") === "true" ||
+      parsed.searchParams.get("ssl") === "require" ||
+      parsed.searchParams.get("ssl") === "required"
+        ? {}
+        : undefined,
   };
 }
 
@@ -58,9 +68,10 @@ function createClient() {
 
   const base = {
     connectionLimit: max,
-    connectTimeout: 15000,
-    acquireTimeout: 15000,
-    idleTimeout: 60000,
+    // Fail-fast: lebih baik balas 503 dalam 5 detik daripada menggantung 15 detik.
+    connectTimeout: 5000,
+    acquireTimeout: 5000,
+    idleTimeout: 30000,
     timezone: "Z",
   };
 
@@ -73,4 +84,5 @@ function createClient() {
 
 export const prisma = globalForPrisma.prisma ?? createClient();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+// Simpan juga di production supaya satu instance serverless memakai pool yang sama.
+globalForPrisma.prisma = prisma;

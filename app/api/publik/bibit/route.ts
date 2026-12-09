@@ -2,6 +2,9 @@ import { prisma, isDbConnectionError } from "@/lib/prisma";
 import { hitungStokSaatIni, tentukanStatusStok } from "@/lib/persediaan";
 import { successResponse, errorResponse } from "@/lib/api-response";
 
+// Cache katalog publik 5 menit; kurangi beban DB dari halaman /bibit.
+export const revalidate = 300;
+
 // GET /api/publik/bibit - katalog bibit untuk home page (TANPA login)
 // Hanya field aman: tanpa HPP/harga beli. Gagal DB -> list kosong, bukan 500.
 export async function GET() {
@@ -40,9 +43,16 @@ export async function GET() {
       };
     });
 
-    return successResponse({ data, total: data.length });
+    const response = successResponse({ data, total: data.length });
+    response.headers.set("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+    return response;
   } catch (e) {
-    if (isDbConnectionError(e)) return successResponse({ data: [], total: 0 }, "Katalog menyusul");
+    console.error("[Publik/Bibit] Gagal memuat katalog:", e);
+    if (isDbConnectionError(e)) {
+      const response = successResponse({ data: [], total: 0 }, "Katalog menyusul");
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    }
     return errorResponse(e instanceof Error ? e.message : "Gagal muat katalog", 500);
   }
 }

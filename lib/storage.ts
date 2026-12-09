@@ -1,3 +1,4 @@
+import { del, get, put } from "@vercel/blob";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -20,6 +21,52 @@ const STORAGE_ROOT = process.env.STORAGE_ROOT?.trim() || path.join(process.cwd()
 const UPLOAD_ROOT = path.join(STORAGE_ROOT, "uploads");
 const PRIVATE_ROOT = path.join(STORAGE_ROOT, "private");
 const LEGACY_UPLOAD_ROOT = path.join(process.cwd(), "public", "uploads");
+
+// Vercel Blob: public store untuk foto, private store untuk dokumen sensitif.
+// Di ArenHost/dev, kalau token tidak diisi, otomatis fallback ke disk lokal.
+// Token bisa eksplisit per store, atau memakai default env Vercel (OIDC/store_id).
+const BLOB_PUBLIC_TOKEN =
+  process.env.BLOB_PUBLIC_READ_WRITE_TOKEN?.trim() ||
+  process.env.BLOB_READ_WRITE_TOKEN?.trim();
+const BLOB_PRIVATE_TOKEN =
+  process.env.BLOB_PRIVATE_READ_WRITE_TOKEN?.trim() ||
+  process.env.PRIVATE_BLOB_READ_WRITE_TOKEN?.trim();
+
+const IS_VERCEL = Boolean(process.env.VERCEL);
+// Di Vercel, panggilan Blob tanpa token memakai OIDC + BLOB_STORE_ID.
+const USE_PUBLIC_BLOB = Boolean(BLOB_PUBLIC_TOKEN) || IS_VERCEL;
+const USE_PRIVATE_BLOB = Boolean(BLOB_PRIVATE_TOKEN) || IS_VERCEL;
+
+function blobToken(access: "public" | "private"): { token?: string } {
+  const token = access === "public" ? BLOB_PUBLIC_TOKEN : BLOB_PRIVATE_TOKEN;
+  return token ? { token } : {};
+}
+
+const PUBLIC_BLOB_URL_RE = /^https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\//i;
+const PRIVATE_BLOB_URL_RE = /^https:\/\/[^/]+\.private\.blob\.vercel-storage\.com\//i;
+
+function isPublicBlobUrl(url: string): boolean {
+  return PUBLIC_BLOB_URL_RE.test(url);
+}
+
+function isPrivateBlobUrl(url: string): boolean {
+  return PRIVATE_BLOB_URL_RE.test(url);
+}
+
+function pathnameFromBlobUrl(url: string): string | null {
+  try {
+    return new URL(url).pathname.replace(/^\//, "");
+  } catch {
+    return null;
+  }
+}
+
+function isBlobNotFound(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (error.name === "BlobNotFoundError" || /not found|404/i.test(error.message))
+  );
+}
 
 export function validateFile(file: File, opts: UploadOptions = {}) {
   const max = opts.maxSizeMB ?? MAX_SIZE_DEFAULT_MB;
@@ -130,6 +177,29 @@ export async function downloadPrivateFile(
   const normalized = key.replace(/\\/g, "/");
   if (!normalized || normalized.includes("..") || normalized.startsWith("/")) return null;
 
+  // Blob private: file baru hasil upload di Vercel/ArenHost.
+  if (USE_PRIVATE_BLOB) {
+    try {
+      const result = await get(normalized, {
+        access: "private",
+        ...blobToken("private"),
+      });
+      if (result?.statusCode === 200) {
+        const buffer = await new Response(result.stream).arrayBuffer();
+        return {
+          data: new Uint8Array(buffer),
+          contentType:
+            result.blob.contentType || inferMimeFromExt(extFromName(normalized)),
+        };
+      }
+    } catch (e) {
+      if (!isBlobNotFound(e)) {
+        console.error("[Storage] Gagal baca Blob private:", e);
+      }
+      // Lanjut fallback ke file lokal lama (kalau ada).
+    }
+  }
+
   const fromPrivate = await readFileAt(PRIVATE_ROOT, normalized);
   if (fromPrivate) return fromPrivate;
 
@@ -153,9 +223,29 @@ export async function uploadFotoLapangan(file: File, opts: UploadOptions = {}): 
   const folder = sanitizeFolder(opts.folder || "riwayat-kesehatan") || "umum";
   const ext = extFromName(file.name);
   const name = randomName(ext);
-  const relative = `${folder}/${name}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+  const contentType = file.type || inferMimeFromExt(ext);
 
+  if (USE_PUBLIC_BLOB) {
+    try {
+      const blob = await put(`uploads/${folder}/${name}`, buffer, {
+        access: "public",
+        ...blobToken("public"),
+        contentType,
+        addRandomSuffix: false,
+      });
+      return { url: blob.url, key: blob.pathname, provider: "vercel-blob-public" };
+    } catch (e) {
+      if (process.env.VERCEL) throw e;
+      console.error("[Storage] Upload Blob publik gagal, fallback ke lokal:", e);
+    }
+  } else if (process.env.VERCEL) {
+    throw new Error(
+      "Storage Vercel Blob publik belum dikonfigurasi (BLOB_PUBLIC_READ_WRITE_TOKEN)."
+    );
+  }
+
+  const relative = `${folder}/${name}`;
   const ok = await writeFileAt(UPLOAD_ROOT, relative, buffer);
   if (!ok) throw new Error("Folder upload tidak valid");
 
@@ -163,6 +253,30 @@ export async function uploadFotoLapangan(file: File, opts: UploadOptions = {}): 
 }
 
 export async function deleteFotoLapangan(keyOrUrl: string): Promise<void> {
+  if (isPublicBlobUrl(keyOrUrl)) {
+    if (!USE_PUBLIC_BLOB) return;
+    try {
+      await del(keyOrUrl.split("?")[0], blobToken("public"));
+    } catch (e) {
+      if (!isBlobNotFound(e)) {
+        console.error("[Storage] Gagal hapus Blob publik:", e);
+      }
+    }
+    return;
+  }
+
+  // Dukung key pathname Blob (mis. "uploads/pohon-geotag/xxx.jpg").
+  if (USE_PUBLIC_BLOB && keyOrUrl.startsWith("uploads/")) {
+    try {
+      await del(keyOrUrl, blobToken("public"));
+    } catch (e) {
+      if (!isBlobNotFound(e)) {
+        console.error("[Storage] Gagal hapus Blob publik:", e);
+      }
+    }
+    return;
+  }
+
   if (!keyOrUrl.startsWith("/uploads/")) return;
   const relative = keyOrUrl.slice("/uploads/".length);
   if (!relative || relative.includes("..")) return;
@@ -212,6 +326,31 @@ async function saveBuktiFile(file: File): Promise<BuktiFileResult> {
   const storedName = randomName(ext);
   const relative = `${BUKTI_FOLDER}/${storedName}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+  const contentType = file.type || inferMimeFromExt(ext);
+
+  if (USE_PRIVATE_BLOB) {
+    try {
+      await put(relative, buffer, {
+        access: "private",
+        ...blobToken("private"),
+        contentType,
+        addRandomSuffix: false,
+      });
+      return {
+        fileName: file.name,
+        fileUrl: `/api/files/${relative}`,
+        fileType: contentType,
+        fileSize: file.size,
+      };
+    } catch (e) {
+      if (process.env.VERCEL) throw e;
+      console.error("[Storage] Upload Blob private gagal, fallback ke lokal:", e);
+    }
+  } else if (process.env.VERCEL) {
+    throw new Error(
+      "Storage Vercel Blob private belum dikonfigurasi (BLOB_PRIVATE_READ_WRITE_TOKEN)."
+    );
+  }
 
   const ok = await writeFileAt(PRIVATE_ROOT, relative, buffer);
   if (!ok) throw new Error("Folder penyimpanan bukti tidak valid");
@@ -219,7 +358,7 @@ async function saveBuktiFile(file: File): Promise<BuktiFileResult> {
   return {
     fileName: file.name,
     fileUrl: `/api/files/${relative}`,
-    fileType: file.type || inferMimeFromExt(ext),
+    fileType: contentType,
     fileSize: file.size,
   };
 }
@@ -251,7 +390,30 @@ export async function deleteBuktiFile(fileUrl: string): Promise<void> {
 
   const privateKey = resolvePrivateStorageKey(fileUrl, BUKTI_FOLDER);
   if (privateKey) {
+    if (USE_PRIVATE_BLOB) {
+      try {
+        await del(privateKey, blobToken("private"));
+      } catch (e) {
+        if (!isBlobNotFound(e)) {
+          console.error("[Storage] Gagal hapus Blob private:", e);
+        }
+      }
+    }
     await deleteFileAt(PRIVATE_ROOT, privateKey);
+    return;
+  }
+
+  if (isPrivateBlobUrl(fileUrl) && USE_PRIVATE_BLOB) {
+    const pathname = pathnameFromBlobUrl(fileUrl);
+    if (pathname) {
+      try {
+        await del(pathname, blobToken("private"));
+      } catch (e) {
+        if (!isBlobNotFound(e)) {
+          console.error("[Storage] Gagal hapus Blob private:", e);
+        }
+      }
+    }
     return;
   }
 
@@ -269,6 +431,11 @@ export async function readBuktiFile(
 ): Promise<{ data: Uint8Array; contentType: string } | null> {
   const privateKey = resolvePrivateStorageKey(fileUrl, BUKTI_FOLDER);
   if (privateKey) return downloadPrivateFile(privateKey);
+
+  if (isPrivateBlobUrl(fileUrl) && USE_PRIVATE_BLOB) {
+    const pathname = pathnameFromBlobUrl(fileUrl);
+    if (pathname) return downloadPrivateFile(pathname);
+  }
 
   if (!fileUrl.startsWith(`/uploads/${BUKTI_FOLDER}/`)) return null;
   const relative = fileUrl.slice("/uploads/".length);
@@ -293,6 +460,25 @@ export async function saveCvFile(file: File): Promise<UploadResult> {
   const relative = `${CV_FOLDER}/${storedName}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
+  if (USE_PRIVATE_BLOB) {
+    try {
+      await put(relative, buffer, {
+        access: "private",
+        ...blobToken("private"),
+        contentType: "application/pdf",
+        addRandomSuffix: false,
+      });
+      return { url: `/api/files/${relative}`, key: relative, provider: "vercel-blob-private" };
+    } catch (e) {
+      if (process.env.VERCEL) throw e;
+      console.error("[Storage] Upload CV ke Blob gagal, fallback ke lokal:", e);
+    }
+  } else if (process.env.VERCEL) {
+    throw new Error(
+      "Storage Vercel Blob private belum dikonfigurasi (BLOB_PRIVATE_READ_WRITE_TOKEN)."
+    );
+  }
+
   const ok = await writeFileAt(PRIVATE_ROOT, relative, buffer);
   if (!ok) throw new Error("Folder penyimpanan CV tidak valid");
 
@@ -304,7 +490,30 @@ export async function deleteCvFile(cvUrl: string): Promise<void> {
 
   const privateKey = resolvePrivateStorageKey(cvUrl, CV_FOLDER);
   if (privateKey) {
+    if (USE_PRIVATE_BLOB) {
+      try {
+        await del(privateKey, blobToken("private"));
+      } catch (e) {
+        if (!isBlobNotFound(e)) {
+          console.error("[Storage] Gagal hapus CV di Blob:", e);
+        }
+      }
+    }
     await deleteFileAt(PRIVATE_ROOT, privateKey);
+    return;
+  }
+
+  if (isPrivateBlobUrl(cvUrl) && USE_PRIVATE_BLOB) {
+    const pathname = pathnameFromBlobUrl(cvUrl);
+    if (pathname) {
+      try {
+        await del(pathname, blobToken("private"));
+      } catch (e) {
+        if (!isBlobNotFound(e)) {
+          console.error("[Storage] Gagal hapus CV di Blob:", e);
+        }
+      }
+    }
     return;
   }
 

@@ -21,15 +21,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Validate deploy secrets
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: |
+          missing=0
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY DEPLOY_PATH HEALTHCHECK_URL; do
+            value="${!name}"
+            if [ -z "$value" ]; then
+              echo "::error::Secret $name belum diisi di GitHub Actions"
+              missing=1
+            fi
+          done
+          exit $missing
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          # Samakan dengan Vercel (24.x) agar npm 11 dan lockfile sinkron.
+          node-version: "24"
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
       - name: Build
+        env:
+          # Hanya build ArenHost yang butuh output standalone.
+          # Build Vercel tidak memakai env ini.
+          BUILD_STANDALONE: "1"
         run: npm run build
 
       - name: Prepare standalone artifact
@@ -103,11 +123,11 @@ jobs:
             echo "HEALTHCHECK_URL not set"
             exit 1
           fi
-          for i in 1 2 3 4 5 6 7 8 9 10; do
-            if curl -fsS "$HEALTHCHECK_URL"; then
+          for i in $(seq 1 20); do
+            if curl -fsS --max-time 10 "$HEALTHCHECK_URL"; then
               exit 0
             fi
-            sleep 3
+            sleep 5
           done
           echo "health check failed"
           exit 1

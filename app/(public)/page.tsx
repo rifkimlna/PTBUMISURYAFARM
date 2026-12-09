@@ -1,4 +1,6 @@
-export const dynamic = "force-dynamic";
+// Data publik di-cache 5 menit agar tidak query DB tiap request.
+// Halaman admin tetap dynamic; ini hanya landing page.
+export const revalidate = 300;
 
 import Link from "next/link";
 import Image from "next/image";
@@ -54,7 +56,10 @@ export default async function LandingPage() {
         status: tentukanStatusStok(stok),
       };
     });
-  } catch {}
+  } catch (e) {
+    // Jangan telan error: kalau DB down, log ke Vercel/ArenHost agar kelihatan.
+    console.error("[Landing] Gagal memuat data publik:", e);
+  }
   if (!bibit.length) bibit = BIBIT_CONTOH;
 
   return (
@@ -111,9 +116,9 @@ export default async function LandingPage() {
       <section className="border-b border-slate-100 bg-white">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-100 border-y border-slate-100 rounded-xl overflow-hidden">
-            <div className="bg-white"><StatItem target={pohonCount || 1240} suffix="+" label="Pohon Terdata" /></div>
+            <div className="bg-white"><StatItem target={pohonCount} suffix="+" label="Pohon Terdata" /></div>
             <div className="bg-white"><StatItem target={120} suffix=" Ha" label="Lahan Dikelola" /></div>
-            <div className="bg-white"><StatItem target={karyawanCount || 40} suffix="+" label="Karyawan & Mitra" /></div>
+            <div className="bg-white"><StatItem target={karyawanCount} suffix="+" label="Karyawan & Mitra" /></div>
             <div className="bg-white"><StatItem target={9} suffix="+" label="Komoditas Unggul" /></div>
           </div>
         </div>

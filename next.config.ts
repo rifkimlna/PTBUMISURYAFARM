@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
+// Standalone hanya dipakai untuk deploy ArenHost lewat GitHub Actions.
+// Build Vercel harus tetap default agar tidak kena ENOENT nft.json.
+const isStandaloneBuild = process.env.BUILD_STANDALONE === "1";
+
 const nextConfig: NextConfig = {
+  ...(isStandaloneBuild ? { output: "standalone" as const } : {}),
 // Fix ngrok "tidak bisa klik" -> HMR cross-origin blocked kalau via ngrok
   // Next 16: allowedDevOrigins harus include host ngrok, wildcard * di depan didukung
   allowedDevOrigins: [
@@ -54,6 +59,9 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Content-Security-Policy", value: csp },
+          // Vercel dipakai sebagai mirror/preview; hindari duplikasi indeks SEO
+          // dengan domain produksi ArenHost.
+          ...(process.env.VERCEL ? [{ key: "X-Robots-Tag", value: "noindex" }] : []),
         ],
       },
       // Relax CSP for API routes (no inline scripts needed)
