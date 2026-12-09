@@ -2,9 +2,6 @@ import { prisma, isDbConnectionError } from "@/lib/prisma";
 import { hitungStokSaatIni, tentukanStatusStok } from "@/lib/persediaan";
 import { successResponse, errorResponse } from "@/lib/api-response";
 
-// Cache katalog publik 5 menit; kurangi beban DB dari halaman /bibit.
-export const revalidate = 300;
-
 // GET /api/publik/bibit - katalog bibit untuk home page (TANPA login)
 // Hanya field aman: tanpa HPP/harga beli. Gagal DB -> list kosong, bukan 500.
 export async function GET() {
