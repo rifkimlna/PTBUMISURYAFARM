@@ -14,7 +14,9 @@
 ### Build Production
 ```powershell
 cd C:\Project\PTBUMISURYATECHNO
-npm run build          # prisma generate + next build (output: standalone)
+$env:BUILD_STANDALONE="1"; npm run build; Remove-Item Env:BUILD_STANDALONE
+# prisma generate + next build dengan output standalone.
+# Tanpa BUILD_STANDALONE=1, build berjalan seperti biasa (dipakai Vercel).
 ```
 
 Hasil: folder `.next/standalone/` + `.next/static/` + `public/`.
@@ -219,6 +221,24 @@ npx tsx prisma/seed.ts
 - **Timezone**: Pastikan Node `TZ=Asia/Jakarta` dan MySQL `default-time-zone='+07:00'` agar `DATE`/`DATETIME` konsisten.
 - **Pool size**: `DB_POOL_MAX=5` aman untuk shared hosting (max_user_connections biasanya 50–100).
 - **Standalone**: Next 16 `output: "standalone"` menghasilkan `server.js` yang self-contained; tidak perlu `next start` di production.
+
+---
+
+## 15. Vercel (Mirror/Preview)
+
+Vercel dipakai sebagai mirror/preview, bukan production utama.
+
+- **Database**: set `DATABASE_URL` Vercel ke host publik MySQL ArenHost (Remote MySQL), tambahkan `?ssl=true` bila didukung, dan set `DB_POOL_MAX=1`.
+- **Storage**: Vercel memakai Vercel Blob, bukan disk (filesystem read-only/ephemeral).
+  - Foto publik: `BLOB_READ_WRITE_TOKEN` (store public `ptbumisuryafarm-foto`, region `sin1`).
+  - Bukti transaksi & CV: `BLOB_PRIVATE_READ_WRITE_TOKEN` (store private `ptbumisuryafarm-dokumen`, region `sin1`).
+  - Tanpa token Blob, kode otomatis memakai disk lokal (khusus ArenHost/dev).
+- **Region function**: `sin1` lewat `vercel.json`.
+- **SEO**: Vercel mengirim `X-Robots-Tag: noindex` agar tidak duplikat dengan domain ArenHost.
+- **Build**: Vercel tidak memakai `BUILD_STANDALONE=1`; jangan set env itu di Vercel.
+- **Remote MySQL**: cPanel → Remote MySQL → tambahkan host akses (Vercel tidak punya IP tetap; gunakan `%` atau rentang IP Vercel) dan buat user DB khusus dengan hak minimum ke database production.
+
+> Catatan keamanan: membuka MySQL ke publik berisiko. Batasi hak user, aktifkan SSL, dan gunakan password unik.
 
 ---
 
