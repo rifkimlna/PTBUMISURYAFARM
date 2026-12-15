@@ -68,3 +68,7 @@ deploy-ptbst.zip
 # scratch/debug lokal
 tmp-*
 stderr.log
+
+# utilitas satu kali & lock skills lokal (diarsipkan di luar repo)
+/scripts/
+skills-lock.json

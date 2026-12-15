@@ -1,245 +1,120 @@
-# Panduan Deploy ke ArenHost Cloud Hosting cPanel (PT BST)
+# Panduan Deploy ArenHost (Otomatis via GitHub Actions)
 
-## Prasyarat Hosting
-- **Paket**: Cloud Hosting cPanel V2 (disarankan) atau V1 minimal 2 GB RAM.
-- **Node.js**: ≥20.19 (ArenHost biasanya menyediakan Node 20/22 via Setup Node.js App).
-- **MySQL/MariaDB**: 8.0 / 10.6+ dengan `utf8mb4_unicode_ci`.
-- **SSH Access**: Aktifkan di cPanel → Terminal/SSH Access.
-- **Domain/Subdomain**: Sudah di-point ke hosting.
+> Dokumen ini ringkasan operasional. Nilai asli (password, secret, alamat server)
+> **tidak ditulis di sini** — simpan di password manager / environment server.
 
----
+## Alur deploy (sudah otomatis)
 
-## 1. Persiapan Lokal (Windows/Laragon)
-
-### Build Production
-```powershell
-cd C:\Project\PTBUMISURYATECHNO
-$env:BUILD_STANDALONE="1"; npm run build; Remove-Item Env:BUILD_STANDALONE
-# prisma generate + next build dengan output standalone.
-# Tanpa BUILD_STANDALONE=1, build berjalan seperti biasa (dipakai Vercel).
+```text
+git push ke branch main
+  → GitHub Actions (.github/workflows/deploy.yml)
+      • npm ci (Node 24)
+      • BUILD_STANDALONE=1 npm run build
+      • kemas .next/standalone menjadi tar.gz
+        (tanpa node_modules, .env, storage)
+      • upload via SSH (scp) ke server
+      • di server: backup file aplikasi → hapus .next lama → extract
+      • pastikan node_modules tetap symlink ke venv CloudLinux
+      • aktifkan venv Node 24 → prisma migrate deploy
+      • restart Passenger (sentuh tmp/restart.txt)
+      • health check (harus membalas "success": true)
 ```
 
-Hasil: folder `.next/standalone/` + `.next/static/` + `public/`.
+Push ke branch selain `main` **tidak** men-deploy ke ArenHost.
 
-### Buat Archive Deploy
-```powershell
-# Dari root project
-Compress-Archive -Path ".next/standalone/*", ".next/static", "public", "prisma/schema.prisma", "prisma/migrations-mysql", "package.json", "package-lock.json", ".env.example" -DestinationPath "deploy-ptbst.zip" -Force
-```
-> `prisma/migrations-mysql` dibutuhkan kalau mau `prisma migrate deploy` di server (opsional, bisa juga `db:push`).
+## Deploy manual tanpa perubahan kode
 
----
+Repo GitHub → tab **Actions** → workflow **deploy** → **Run workflow** →
+Branch: `main` → **Run workflow**.
 
-## 2. Setup Database di cPanel
+## GitHub Secrets yang dibutuhkan
 
-1. **MySQL Databases** → Create Database: `ptbst_prod` (prefix otomatis `user_`).
-2. **MySQL Users** → Create User: `ptbst_user` + password kuat.
-3. **Add User to Database** → All Privileges.
-4. Catat: `DB_HOST=localhost`, `DB_PORT=3306`, `DB_NAME=user_ptbst_prod`, `DB_USER=user_ptbst_user`, `DB_PASS=...`.
+Name saja (diisi di Settings → Secrets and variables → Actions):
 
-> **Catatan**: cPanel MySQL biasanya `localhost` (socket), bukan `127.0.0.1`. Prisma mendukung socket via `unixSocket` di connection string, tapi simpler pakai TCP `localhost:3306` (pastikan `skip-networking=OFF` di my.cnf server; ArenHost default ON).
-
----
-
-## 3. Setup Node.js App di cPanel
-
-**Setup Node.js App** → **Create Application**:
-- **Node.js version**: 20/22 (pilih yang tersedia ≥20.19).
-- **Application mode**: Production.
-- **Application root**: `/home/<user>/apps/ptbst` (di luar `public_html`).
-- **Application URL**: `ptbst.domain.com` (atau subdomain).
-- **Application startup file**: `server.js` (Next standalone menghasilkan `server.js` di root standalone).
-- **Environment Variables** (klik **Add Variable**):
-  ```
-  DATABASE_URL=mysql://user_ptbst_user:PASSWORD@localhost:3306/user_ptbst_prod?charset=utf8mb4
-  JWT_SECRET=<generate 64 char random, simpan aman di password manager>
-  JWT_EXPIRES_IN=7d
-  STORAGE_ROOT=/home/<user>/storage/ptbst
-  DB_POOL_MAX=5
-  TZ=Asia/Jakarta
-  NODE_ENV=production
-  PORT=3000   # cPanel assign port otomatis, tapi Next standalone pakai PORT env
-  ```
-- **Save** → **Run NPM Install** (akan install deps production di `package.json`).
-
----
-
-## 4. Upload File & Ekstrak
-
-**File Manager** → buka `/home/<user>/apps/ptbst` → **Upload** `deploy-ptbst.zip` → **Extract** di situ.
-
-Struktur hasil:
-```
-/home/<user>/apps/ptbst/
-├── server.js
-├── prisma/
-│   ├── schema.prisma
-│   └── migrations-mysql/
-├── public/
-├── .next/
-│   └── static/
-├── package.json
-├── package-lock.json
-└── .env.example
-```
-
----
-
-## 5. Storage Folder & Permission
-
-```bash
-# Via Terminal cPanel / SSH
-mkdir -p /home/<user>/storage/ptbst/uploads
-mkdir -p /home/<user>/storage/ptbst/private
-chmod 755 /home/<user>/storage/ptbst
-chmod 755 /home/<user>/storage/ptbst/uploads
-chmod 755 /home/<user>/storage/ptbst/private
-```
-> Pastikan user cPanel (bukan root) punya akses tulis. cPanel biasanya menjalankan Node sebagai user hosting.
-
----
-
-## 6. Migrasi Database (Pertama Kali)
-
-Di Terminal cPanel (SSH):
-```bash
-cd /home/<user>/apps/ptbst
-# Set env dulu agar prisma CLI kebaca
-export DATABASE_URL="mysql://user_ptbst_user:PASSWORD@localhost:3306/user_ptbst_prod?charset=utf8mb4"
-export NODE_ENV=production
-npx prisma migrate deploy
-# atau jika ingin push tanpa history:
-# npx prisma db push
-```
-Output: `All migrations have been successfully applied.`
-
----
-
-## 7. Jalankan Aplikasi
-
-Di **Setup Node.js App** → klik **Restart** (atau **Run** jika belum jalan).
-- Logs bisa dilihat di **View Log** atau `tail -f /home/<user>/logs/ptbst.log` (path log tergantung konfigurasi cPanel).
-- Pastikan tidak ada error `ECONNREFUSED` ke MySQL.
-
----
-
-## 8. Verifikasi Cepat
-
-| Endpoint | Expected |
+| Secret | Keterangan |
 |---|---|
-| `https://ptbst.domain.com/api/health` | `{ success: true, db: "user_ptbst_prod", status: "connected" }` |
-| Login dengan akun yang dibuat saat setup | JWT token + redirect ke dashboard (jangan tulis email/password asli di dokumen) |
-| `/api/perkebunan/chart?type=blok` | JSON items (bisa kosong) |
-| Upload foto via `/api/upload` | Return `{ url: "/uploads/...", provider: "local" }` |
-| File public accessible | `https://ptbst.domain.com/uploads/pohon-geotag/...` → image |
-| File private via `/api/files/...` | Butuh auth + role, return file binary |
+| `SSH_HOST` | Hostname server |
+| `SSH_USER` | User SSH/cPanel |
+| `SSH_PORT` | Port SSH (default 22 bila kosong) |
+| `SSH_PRIVATE_KEY` | Private key khusus deploy (global environment) |
+| `DEPLOY_PATH` | Root aplikasi, misalnya `/home/<user>/apps/ptbst` |
+| `HEALTHCHECK_URL` | `https://<domain>/api/health` |
+| `SSH_KNOWN_HOSTS` | Opsional; bila kosong workflow menjalankan ssh-keyscan |
+| `RESTART_CMD` | Opsional; bila kosong dipakai restart.txt Passenger |
 
----
+## Setup server (sekali saja, sudah dilakukan)
 
-## 9. SSL & Domain
+- cPanel → **Setup Node.js App**: root `/home/<user>/apps/ptbst`,
+  mode Production, startup file `server.js`, Node.js 24.
+- Environment variables di cPanel (nama saja): `DATABASE_URL`,
+  `JWT_SECRET`, `JWT_EXPIRES_IN`, `STORAGE_ROOT`, `DB_POOL_MAX`, `TZ`.
+  File `.env` di root aplikasi berisi `DATABASE_URL` untuk CLI Prisma
+  (permission 600).
+- `STORAGE_ROOT` menunjuk folder storage di luar root aplikasi,
+  misalnya `/home/<user>/storage/ptbst`
+  (`uploads/` untuk publik, `private/` untuk dokumen sensitif).
+- `node_modules` di root aplikasi **harus tetap symlink** ke venv
+  CloudLinux (`/home/<user>/nodevenv/.../lib/node_modules`).
+  Jangan timpa dengan folder `node_modules` asli dan jangan jalankan
+  rsync untuk itu — workflow sengaja mengecualikannya.
+- Server tidak menyediakan `rsync`; workflow memakai tar + scp.
 
-- **SSL/TLS Status** → **Run AutoSSL** (Let's Encrypt gratis via cPanel).
-- Pastikan `https://` redirect otomatis (cPanel बल।
+## Perubahan database (migration)
 
----
+1. Ubah `prisma/schema.prisma` di lokal (Laragon/MySQL lokal).
+2. Buat migration:
+   ```powershell
+   npx prisma migrate dev --name deskripsi_singkat
+   ```
+   Migration tersimpan di `prisma/migrations-mysql/`.
+3. Tes lokal, lalu commit schema + folder migration bersama kode, push.
+4. Actions menjalankan `prisma migrate deploy` di server — hanya migration
+   yang belum diterapkan yang dijalankan; data lama tetap ada.
 
-## 10. Backup & Rollback Plan
+Aturan aman:
 
-| Artifact | Lokasi | Retensi |
+- Jangan mengedit file `migration.sql` yang sudah pernah diterapkan
+  (checksum akan ditolak Prisma). Selalu buat migration baru.
+- Push kode **tidak** membawa isi database lokal. Data/file baru dari
+  lokal harus dimasukkan lewat aplikasi production atau import terencana.
+- Sebelum migration yang menghapus/mengubah struktur secara destruktif,
+  buat dump database production terbaru terlebih dahulu.
+
+## Verifikasi setelah deploy
+
+- `GET https://<domain>/api/health` → `success: true`, `status: connected`
+  (respons publik sengaja minimal, tanpa jumlah data).
+- Buka `/login` dan halaman utama (HTTP 200).
+- Login dan cek dashboard, data pohon, serta foto tampil normal.
+
+## Backup & rollback
+
+- Workflow membuat tar aplikasi sebelum extract ke
+  `/home/<user>/backups/ptbst-sebelum-deploy-<timestamp>.tar.gz`
+  (yang lebih dari 14 hari dibersihkan otomatis).
+- Backup database dibuat manual bila diperlukan, misalnya:
+  ```bash
+  mysqldump ... | gzip > ~/backups/ptbst-db-<tanggal>.sql.gz
+  chmod 600 ~/backups/ptbst-db-<tanggal>.sql.gz
+  ```
+- Rollback kode: `git revert <commit>` lalu push (deploy otomatis jalan).
+  Rollback database dari migration hanya lewat restore dump.
+
+## Troubleshooting singkat
+
+| Gejala | Penyebab umum | Tindakan |
 |---|---|---|
-| Database dump (mysqldump) | `/home/<user>/backups/db-$(date +%F).sql.gz` | 14 hari |
-| `storage/` folder (tar.gz) | `/home/<user>/backups/storage-$(date +%F).tar.gz` | 14 hari |
-| `.env` production (termasuk `JWT_SECRET`) | Simpan aman offline (KeePass/1Password) | Permanen |
+| `npm ci` gagal "not in sync" | Lockfile belum sinkron untuk Linux | Regenerasi/validasi `package-lock.json` termasuk entri lintas-platform, commit, push lagi |
+| Step extract gagal soal symlink `.next` | File lama bentrok dengan arsip | Workflow sudah menghapus `.next` sebelum extract; pastikan versi workflow terbaru yang ter-push |
+| `prisma` tidak ditemukan di SSH | PATH SSH tidak memuat Node venv | Workflow mengaktifkan venv CloudLinux; pastikan path venv sesuai root aplikasi |
+| Health check gagal padahal deploy jalan | Aplikasi belum selesai restart Passenger | Tunggu lalu cek manual `/api/health`; lihat log run Actions |
+| Migration ditolak checksum | File migration lama diubah | Jangan edit migration lama; buat migration baru |
 
-**Rollback**:
-1. Restore DB: `gunzip -c db-<tanggal>.sql.gz | mysql -u user_ptbst_user -p user_ptbst_prod`
-2. Restore storage: `tar -xzf storage-<tanggal>.tar.gz -C /home/<user>/storage/ptbst`
-3. Restart Node app.
+## Vercel (jalur terpisah)
 
----
+Vercel berjalan lewat Git integration-nya sendiri, **bukan** workflow ini.
 
-## 11. Checklist Go-Live
-
-- [ ] `DATABASE_URL` production di cPanel env (bukan `.env` file).
-- [ ] `JWT_SECRET` baru 64-char random (rotasi dari dev).
-- [ ] `STORAGE_ROOT` absolut di luar `public_html`.
-- [ ] `DB_POOL_MAX` ≤ `max_user_connections` MySQL (default 50, set 5–10).
-- [ ] `TZ=Asia/Jakarta` di env & `my.cnf` (`default-time-zone='+07:00'`).
-- [ ] `output: "standalone"` di `next.config.ts` (sudah).
-- [ ] `prisma/migrations-mysql` sudah di-deploy.
-- [ ] File `public/uploads/` **tidak** dipakai (sudah migrasi ke `storage/uploads`).
-- [ ] `node_modules` production hanya di server (via `npm ci --omit=dev`).
-- [ ] Log error monitoring (cPanel → Errors / PM2 logs jika pakai process manager).
-
----
-
-## 12. Troubleshooting Umum
-
-| Gejala | Penyebab | Solusi |
-|---|---|---|
-| `ECONNREFUSED 127.0.0.1:3306` | MySQL bind-address / skip-networking | Pastikan `bind-address=0.0.0.0` atau `localhost` di `my.cnf`, restart MySQL. |
-| `ER_ACCESS_DENIED_ERROR` | User/pass salah atau host mismatch | User host `%` atau `localhost`; flush privileges. |
-| `ENOENT: no such file /uploads/...` | `STORAGE_ROOT` salah / folder tidak ada | Cek `STORAGE_ROOT` env & folder exists, permission 755. |
-| `PrismaClientKnownRequestError: P2003` | FK violation (data lama) | `SET FOREIGN_KEY_CHECKS=0; DELETE ...; SET FOREIGN_KEY_CHECKS=1;` sebelum migrate. |
-| `Next.js build failed: Module not found @prisma/adapter-mariadb` | `npm ci --omit=dev` menghapus adapter | Adapter **harus** di `dependencies` (bukan devDependencies). |
-| `500 Internal Server Error` di API | Uncaught exception, cek log | `View Log` di Setup Node.js App → filter `ERROR`. |
-
----
-
-## 13. Referensi Cepat (Commands)
-
-```bash
-# Masuk folder app
-cd /home/<user>/apps/ptbst
-
-# Set env sementara untuk CLI
-export DATABASE_URL="mysql://user:pass@localhost:3306/db?charset=utf8mb4"
-export NODE_ENV=production
-
-# Migrasi
-npx prisma migrate deploy
-# atau push cepat
-npx prisma db push
-
-# Generate client (kalau schema berubah)
-npx prisma generate
-
-# Seed (opsional)
-npx tsx prisma/seed.ts
-
-# Restart app via cPanel CLI (jika tersedia)
-/usr/local/cpanel/bin/nodejs_app_restart ptbst
-```
-
----
-
-## 14. Catatan Penting
-
-- **Jangan commit `.env` production ke git**. Gunakan `.env.example` + set manual di cPanel.
-- **JWT_SECRET** harus sama di semua instance (kalau load balancer nanti).
-- **File upload** disimpan di `STORAGE_ROOT` (bukan `public/uploads`). `public/uploads` legacy sudah tidak dipakai.
-- **Timezone**: Pastikan Node `TZ=Asia/Jakarta` dan MySQL `default-time-zone='+07:00'` agar `DATE`/`DATETIME` konsisten.
-- **Pool size**: `DB_POOL_MAX=5` aman untuk shared hosting (max_user_connections biasanya 50–100).
-- **Standalone**: Next 16 `output: "standalone"` menghasilkan `server.js` yang self-contained; tidak perlu `next start` di production.
-
----
-
-## 15. Vercel (Mirror/Preview)
-
-Vercel dipakai sebagai mirror/preview, bukan production utama.
-
-- **Database**: set `DATABASE_URL` Vercel ke host publik MySQL ArenHost (Remote MySQL), tambahkan `?ssl=true` bila didukung, dan set `DB_POOL_MAX=1`.
-- **Storage**: Vercel memakai Vercel Blob, bukan disk (filesystem read-only/ephemeral).
-  - Foto publik: `BLOB_READ_WRITE_TOKEN` (store public `ptbumisuryafarm-foto`, region `sin1`).
-  - Bukti transaksi & CV: `BLOB_PRIVATE_READ_WRITE_TOKEN` (store private `ptbumisuryafarm-dokumen`, region `sin1`).
-  - Tanpa token Blob, kode otomatis memakai disk lokal (khusus ArenHost/dev).
-- **Region function**: `sin1` lewat `vercel.json`.
-- **SEO**: Vercel mengirim `X-Robots-Tag: noindex` agar tidak duplikat dengan domain ArenHost.
-- **Build**: Vercel tidak memakai `BUILD_STANDALONE=1`; jangan set env itu di Vercel.
-- **Remote MySQL**: cPanel → Remote MySQL → tambahkan host akses (Vercel tidak punya IP tetap; gunakan `%` atau rentang IP Vercel) dan buat user DB khusus dengan hak minimum ke database production.
-
-> Catatan keamanan: membuka MySQL ke publik berisiko. Batasi hak user, aktifkan SSL, dan gunakan password unik.
-
----
-
-*Dokumen ini untuk internal PT Bumi Surya Tekno. Update saat ada perubahan infrastruktur.*
+- Build Vercel **tidak** memakai `BUILD_STANDALONE=1` — jangan set env itu di Vercel.
+- Environment Vercel terpisah dari ArenHost (termasuk token Blob bila dipakai).
+- Batasi akses database dari luar seminimal mungkin; jangan membuka
+  MySQL ke publik secara lebar tanpa pertimbangan keamanan.
