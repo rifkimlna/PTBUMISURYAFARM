@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trash2 } from "lucide-react";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 export function TambahPanenForm() {
   const router = useRouter();
@@ -88,10 +89,16 @@ export function TambahPanenForm() {
 
 export function HapusPanenButton({ id }: { id: string }) {
   const router = useRouter();
+  const { confirm, notify } = useFeedback();
   const [loading, setLoading] = useState(false);
 
   async function hapus() {
-    if (!window.confirm("Hapus catatan panen ini?")) return;
+    const ok = await confirm({
+      title: "Hapus catatan panen ini?",
+      description: "Data panen yang dihapus tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
@@ -103,7 +110,7 @@ export function HapusPanenButton({ id }: { id: string }) {
       if (!res.ok) throw new Error(j.message || j.error || "Gagal hapus");
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal hapus");
+      notify(e instanceof Error ? e.message : "Gagal hapus", "error");
     } finally {
       setLoading(false);
     }

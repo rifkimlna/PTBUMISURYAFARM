@@ -171,10 +171,10 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       <div className="flex flex-row items-center justify-between gap-2 sm:gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="text-base sm:text-xl font-semibold tracking-tight text-slate-900 truncate">Laporan</h1>
-          <p className="text-[11px] sm:text-sm text-slate-500 truncate">
+          <p className="text-xs sm:text-sm text-slate-500 truncate">
             {total} catatan • {totalKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG • {filterDesc}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 hidden sm:block">Sama persis dengan filter menu Panen • kolom Sakit = kondisi pohon saat ini</p>
+          <p className="mt-0.5 text-xs text-slate-500 hidden sm:block">Sama persis dengan filter menu Panen • kolom Sakit = kondisi pohon saat ini</p>
         </div>
         <div className="shrink-0 ml-auto">
           <PrintButton label="Cetak" />
@@ -201,7 +201,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
       </form>
       {!isSemua || blok || q ? (
         <div className="-mt-2 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-400">Filter aktif: {filterDesc}</span>
+          <span className="text-slate-500">Filter aktif: {filterDesc}</span>
           <Link href="/perkebunan/laporan" className="font-medium text-green-800 hover:underline">Reset →</Link>
           <Link href={qsPanen({ bulan, blok, q })} className="font-medium text-green-800 hover:underline">
             Lihat daftar di Panen →
@@ -273,7 +273,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
                     <td className="px-4 py-2.5 text-right">{r.pohon}</td>
                     <td className="px-4 py-2.5 text-right font-semibold">{r.kg.toLocaleString("id-ID", { maximumFractionDigits: 1 })}</td>
                     <td className="px-4 py-2.5 text-right text-slate-500">{r.n}</td>
-                    <td className={`px-4 py-2.5 text-right ${r.sakit > 0 ? "font-semibold text-red-600" : "text-slate-400"}`}>{r.sakit}</td>
+                    <td className={`px-4 py-2.5 text-right ${r.sakit > 0 ? "font-semibold text-red-600" : "text-slate-500"}`}>{r.sakit}</td>
                   </tr>
                 ))}
                 {rekapBlok.length === 0 && (

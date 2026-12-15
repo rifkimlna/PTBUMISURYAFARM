@@ -55,6 +55,15 @@ type LapanganSnapshotPayload = {
   status?: string;
 };
 
+function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-3">
+      <div className="text-xs font-semibold tracking-widest text-slate-500 uppercase">{title}</div>
+      {children}
+    </div>
+  );
+}
+
 export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
   const router = useRouter();
   const [form, setForm] = useState(pohon);
@@ -266,13 +275,6 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
     }
   }
 
-  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <div className="space-y-3">
-      <div className="text-[11px] font-semibold tracking-widest text-slate-500 uppercase">{title}</div>
-      {children}
-    </div>
-  );
-
   return (
     <div className="space-y-6">
       {/* DATA POHON */}
@@ -285,7 +287,7 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
         </CardHeader>
         <CardContent>
           <form onSubmit={submitAll} className="space-y-6">
-            <Section title="Identitas">
+            <FormSection title="Identitas">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label className="text-xs">ID Pohon (read-only)</Label>
@@ -332,9 +334,9 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
                   <option value="MATI">MATI</option>
                 </Select>
               </div>
-            </Section>
+            </FormSection>
 
-            <Section title="Dimensi & Tanah">
+            <FormSection title="Dimensi & Tanah">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label className="text-xs">Tinggi (m)</Label>
@@ -349,14 +351,14 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
                   <Input type="number" step="0.1" min="0" max="14" inputMode="decimal" value={form.phTanah || ""} onChange={(e) => onChange("phTanah", e.target.value)} placeholder="6.5" className="h-9" />
                 </div>
               </div>
-              <p className="text-[11px] text-slate-500">Kecil (&lt;1.50m) / Sedang (1.50-4.00m) / Besar (&gt;4.00m) otomatis.</p>
-            </Section>
+              <p className="text-xs text-slate-500">Kecil (&lt;1.50m) / Sedang (1.50-4.00m) / Besar (&gt;4.00m) otomatis.</p>
+            </FormSection>
 
-            <Section title="Hasil & Perawatan">
+            <FormSection title="Hasil & Perawatan">
               <div className="space-y-1.5">
                 <Label className="text-xs">Hasil Panen (KG) — koreksi</Label>
                 <Input type="number" step="0.1" min="0" inputMode="decimal" value={form.hasilPanen} onChange={(e) => onChange("hasilPanen", e.target.value)} placeholder="125.5" className="h-9" />
-                <p className="text-[11px] text-slate-400">
+                <p className="text-xs text-slate-500">
                   {panenTerakhir
                     ? <>Panen terakhir: <span className="font-semibold text-slate-600">{Number(panenTerakhir.kg).toLocaleString("id-ID")} KG • {new Date(panenTerakhir.tanggal).toLocaleDateString("id-ID")}</span> — edit di sini hanya memperbaiki data itu, tidak menambah baru. Kosongkan jika belum panen.</>
                     : "Belum ada panen tercatat — isi untuk mencatat pertama kali. Kosongkan jika belum panen."}
@@ -370,7 +372,7 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
                 <Label className="text-xs">Pengobatan</Label>
                 <Textarea value={form.pengobatan} onChange={(e) => onChange("pengobatan", e.target.value)} placeholder="Fungisida 2ml/L - Sehat" rows={2} />
               </div>
-            </Section>
+            </FormSection>
 
             <div className="flex gap-2 pt-2">
               <Link href="/perkebunan/pohon" className="flex-1">
@@ -403,14 +405,14 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
             {isRealFotoUrl(fotoUrl) ? (
               <img src={fotoUrl} alt="foto pohon" className="h-48 w-full object-contain rounded-xl border bg-slate-50" />
             ) : (
-              <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-400">
+              <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-sm text-slate-500">
                 Belum ada foto
               </div>
             )}
             <div className="space-y-1.5">
               <Label className="text-xs">Ganti foto</Label>
               <Input ref={fotoRef} type="file" accept="image/*" onChange={onFoto} className="bg-white h-9" />
-              <p className="text-[11px] text-slate-500">Pilih kamera / galeri. Koordinat stamp ikut form koordinat terbaru.</p>
+              <p className="text-xs text-slate-500">Pilih kamera / galeri. Koordinat stamp ikut form koordinat terbaru.</p>
               {fotoPreview && <img src={fotoPreview} alt="preview" className="mt-2 h-32 w-full object-contain rounded-lg border bg-slate-50" />}
             </div>
             <Button type="submit" disabled={fotoLoading} className="w-full bg-green-700 hover:bg-green-800 h-10 rounded-full">
@@ -464,11 +466,11 @@ export function EditMasterForm({ pohon, riwayat, panenTerakhir }: Props) {
         </CardHeader>
         <CardContent className="space-y-3">
           {riwayat.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-6 text-center text-sm text-slate-400">Belum ada riwayat</div>
+            <div className="rounded-xl border border-dashed p-6 text-center text-sm text-slate-500">Belum ada riwayat</div>
           ) : (
             riwayat.map((r) => (
               <div key={r.id} className="rounded-xl border border-slate-100 p-4 space-y-1.5">
-                <div className="flex items-center justify-between text-xs text-slate-400">
+                <div className="flex items-center justify-between text-xs text-slate-500">
                   <span>{new Date(r.tanggalCek).toLocaleDateString("id-ID")} • {r.petugasNama}</span>
                   {r.fotoUrl && <a href={r.fotoUrl} target="_blank" className="font-medium text-slate-900 hover:underline">Foto →</a>}
                 </div>

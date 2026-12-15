@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 import { isNonLabaRugiTag } from "@/lib/anggaran-tag";
+import { useFeedback } from "@/components/ui/feedback-provider";
 import {
   MONITOR_LIHAT_BALIK,
   MONITOR_TAMPIL_SETIAP,
@@ -109,7 +110,7 @@ function defaultBerakhirPada() {
 
 export function AnggaranLabaRugiContent() {
   return (
-    <Suspense fallback={<p className="py-10 text-center text-sm text-slate-400">Memuat Anggaran Laba Rugi...</p>}>
+    <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500">Memuat Anggaran Laba Rugi...</p>}>
       <AnggaranLabaRugiIsi />
     </Suspense>
   );
@@ -117,6 +118,7 @@ export function AnggaranLabaRugiContent() {
 
 function AnggaranLabaRugiIsi() {
   const router = useRouter();
+  const { confirm } = useFeedback();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const paramAnggaran = searchParams.get("anggaran");
@@ -459,7 +461,12 @@ function AnggaranLabaRugiIsi() {
   };
 
   const hapus = async (id: string, label: string) => {
-    if (!window.confirm(`Hapus anggaran "${label}"?`)) return;
+    const ok = await confirm({
+      title: `Hapus anggaran "${label}"?`,
+      description: "Anggaran beserta rincian item dan riwayat pemantauannya akan dihapus permanen.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/keuangan/anggaran-laba-rugi/${id}`, {
         method: "DELETE",
@@ -585,7 +592,7 @@ function AnggaranLabaRugiIsi() {
                     onClick={() => download("pdf")}
                     className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
-                    <FileText className="h-4 w-4 text-slate-400" />
+                    <FileText className="h-4 w-4 text-slate-500" />
                     {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                   </button>
                   <button
@@ -595,7 +602,7 @@ function AnggaranLabaRugiIsi() {
                     onClick={() => download("xlsx")}
                     className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
-                    <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                    <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                     {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                   </button>
                 </div>
@@ -690,7 +697,7 @@ function AnggaranLabaRugiIsi() {
         </Card>
 
         {monLoading ? (
-          <p className="py-10 text-center text-sm text-slate-400">Menyusun laporan anggaran vs aktual...</p>
+          <p className="py-10 text-center text-sm text-slate-500">Menyusun laporan anggaran vs aktual...</p>
         ) : snap ? (
           <Card className="border-slate-200">
             <CardContent className="p-5 sm:p-6">
@@ -699,7 +706,7 @@ function AnggaranLabaRugiIsi() {
                   <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
                   <p className="text-sm font-semibold text-slate-900">Anggaran laba rugi: {snap.anggaranNama}</p>
                   <p className="text-xs text-slate-500">{snap.label}</p>
-                  <p className="text-xs text-slate-400">(dalam IDR)</p>
+                  <p className="text-xs text-slate-500">(dalam IDR)</p>
                 </div>
 
                 <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -798,10 +805,10 @@ function AnggaranLabaRugiIsi() {
             </CardContent>
           </Card>
         ) : (
-          !monError && <p className="py-10 text-center text-sm text-slate-400">Pilih anggaran lalu tekan Tampilkan.</p>
+          !monError && <p className="py-10 text-center text-sm text-slate-500">Pilih anggaran lalu tekan Tampilkan.</p>
         )}
 
-        <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+        <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
           <Download className="h-3.5 w-3.5 shrink-0" />
           Detail, PDF, dan XLSX memakai sumber data monitor yang sama sehingga angkanya identik.
         </p>
@@ -889,15 +896,15 @@ function AnggaranLabaRugiIsi() {
                   {groups.pend.map((g) => (
                     <Fragment key={`pend-${g.golongan}`}>
                       <TableRow>
-                        <TableCell colSpan={months.length + 2} className="py-2 text-[11px] font-medium text-slate-500">
+                        <TableCell colSpan={months.length + 2} className="py-2 text-xs font-medium text-slate-500">
                           {g.golongan}
                         </TableCell>
                       </TableRow>
                       {g.akun.map((a) => (
                         <TableRow key={a.kode}>
                           <TableCell className="text-xs text-slate-700">
-                            <span className="font-mono text-[11px] text-slate-400">{a.kode}</span>
-                            <span className="mx-1.5 text-slate-300">·</span>
+                            <span className="font-mono text-xs text-slate-500">{a.kode}</span>
+                            <span className="mx-1.5 text-slate-500">·</span>
                             {a.nama}
                           </TableCell>
                           {months.map((b) => (
@@ -955,15 +962,15 @@ function AnggaranLabaRugiIsi() {
                   {groups.beban.map((g) => (
                     <Fragment key={`beban-${g.golongan}`}>
                       <TableRow>
-                        <TableCell colSpan={months.length + 2} className="py-2 text-[11px] font-medium text-slate-500">
+                        <TableCell colSpan={months.length + 2} className="py-2 text-xs font-medium text-slate-500">
                           {g.golongan}
                         </TableCell>
                       </TableRow>
                       {g.akun.map((a) => (
                         <TableRow key={a.kode}>
                           <TableCell className="text-xs text-slate-700">
-                            <span className="font-mono text-[11px] text-slate-400">{a.kode}</span>
-                            <span className="mx-1.5 text-slate-300">·</span>
+                            <span className="font-mono text-xs text-slate-500">{a.kode}</span>
+                            <span className="mx-1.5 text-slate-500">·</span>
                             {a.nama}
                           </TableCell>
                           {months.map((b) => (
@@ -1030,7 +1037,7 @@ function AnggaranLabaRugiIsi() {
                 </TableBody>
               </Table>
             </div>
-            <p className="text-[11px] leading-relaxed text-slate-400">
+            <p className="text-xs leading-relaxed text-slate-500">
               Profit (Loss) = Total Pendapatan − Total Beban, dihitung otomatis dari nominal yang diinput.
               Penerimaan Piutang dan Pelunasan Hutang bukan pendapatan/beban sehingga tidak termasuk.
             </p>
@@ -1097,7 +1104,7 @@ function AnggaranLabaRugiIsi() {
                   className="h-10 text-sm"
                 />
               </div>
-              <span className="pb-3 text-slate-400">–</span>
+              <span className="pb-3 text-slate-500">–</span>
               <div>
                 <label htmlFor="anggaran-hingga" className="mb-1.5 block text-xs font-medium text-slate-600">
                   Anggaran hingga
@@ -1122,7 +1129,7 @@ function AnggaranLabaRugiIsi() {
               </Button>
             </div>
             {setupError && <p className="text-xs text-red-600">{setupError}</p>}
-            <p className="text-[11px] leading-relaxed text-slate-400">Periode anggaran maksimal 6 bulan.</p>
+            <p className="text-xs leading-relaxed text-slate-500">Periode anggaran maksimal 6 bulan.</p>
           </CardContent>
         </Card>
       </div>
@@ -1182,7 +1189,7 @@ function AnggaranLabaRugiIsi() {
           </CardContent>
         </Card>
       ) : (
-        <p className="py-10 text-center text-sm text-slate-400">
+        <p className="py-10 text-center text-sm text-slate-500">
           {listError || "Memuat daftar anggaran..."}
         </p>
       )}
@@ -1223,13 +1230,13 @@ function ModalPilihAnggaran({
           <h2 id="modal-anggaran-judul" className="text-sm font-semibold text-slate-900">
             Pilih anggaran yang ingin dimonitor
           </h2>
-          <button type="button" onClick={onBatal} aria-label="Tutup" className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <button type="button" onClick={onBatal} aria-label="Tutup" className="cursor-pointer rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-600">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="mt-4 space-y-3">
           {loading ? (
-            <p className="py-4 text-center text-xs text-slate-400">Memuat daftar anggaran...</p>
+            <p className="py-4 text-center text-xs text-slate-500">Memuat daftar anggaran...</p>
           ) : error ? (
             <p className="py-4 text-center text-xs text-red-600">{error}</p>
           ) : budgets && budgets.length > 0 ? (
@@ -1251,7 +1258,7 @@ function ModalPilihAnggaran({
               </button>
             </>
           ) : (
-            <p className="py-4 text-center text-xs text-slate-400">Belum ada anggaran tersimpan.</p>
+            <p className="py-4 text-center text-xs text-slate-500">Belum ada anggaran tersimpan.</p>
           )}
         </div>
         <div className="mt-6 flex justify-end gap-2">
@@ -1276,7 +1283,7 @@ function ModalPilihAnggaran({
 
 function NilaiSel({ v, bold }: { v: number; bold?: boolean }) {
   const cls = `text-right text-xs tabular-nums ${bold ? "font-semibold text-slate-900" : "text-slate-700"}`;
-  return <TableCell className={cls}>{v !== 0 ? rp(v) : <span className="text-slate-300">—</span>}</TableCell>;
+  return <TableCell className={cls}>{v !== 0 ? rp(v) : <span className="text-slate-500">—</span>}</TableCell>;
 }
 
 function SectionRows({
@@ -1310,8 +1317,8 @@ function SectionRows({
             <TableCell className="pl-6 text-xs text-slate-700">
               {a.kode !== "—" ? (
                 <>
-                  <span className="font-mono text-[11px] text-slate-400">{a.kode}</span>
-                  <span className="mx-1.5 text-slate-300">·</span>
+                  <span className="font-mono text-xs text-slate-500">{a.kode}</span>
+                  <span className="mx-1.5 text-slate-500">·</span>
                 </>
               ) : null}
               {a.nama}

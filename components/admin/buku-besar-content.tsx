@@ -97,11 +97,11 @@ function AkunCard({ a, hideKeterangan }: { a: BukuBesarAkun; hideKeterangan?: bo
     <div className="overflow-hidden rounded-xl border border-slate-200">
       <div className="flex flex-wrap items-baseline justify-between gap-1 bg-slate-50 px-4 py-2.5">
         <span className="text-xs font-semibold text-slate-700">
-          <span className="font-mono text-[11px] text-slate-400">{a.kode}</span>
-          <span className="mx-1.5 text-slate-300">·</span>
+          <span className="font-mono text-xs text-slate-500">{a.kode}</span>
+          <span className="mx-1.5 text-slate-500">·</span>
           {a.nama}
         </span>
-        <span className="text-[11px] text-slate-400">Saldo normal: {a.saldoNormal === "debit" ? "Debit" : "Kredit"}</span>
+        <span className="text-xs text-slate-500">Saldo normal: {a.saldoNormal === "debit" ? "Debit" : "Kredit"}</span>
       </div>
       <div className="overflow-x-auto">
         <Table>
@@ -118,17 +118,17 @@ function AkunCard({ a, hideKeterangan }: { a: BukuBesarAkun; hideKeterangan?: bo
           </TableHeader>
            <TableBody>
             <TableRow>
-              <TableCell className="text-xs text-slate-400">—</TableCell>
+              <TableCell className="text-xs text-slate-500">—</TableCell>
               <TableCell className="text-xs text-slate-500">Saldo awal</TableCell>
-              <TableCell className="text-xs text-slate-300">—</TableCell>
-              {!hideKeterangan && <TableCell className="text-xs text-slate-300">—</TableCell>}
-              <TableCell className="text-right text-xs text-slate-300">—</TableCell>
-              <TableCell className="text-right text-xs text-slate-300">—</TableCell>
+              <TableCell className="text-xs text-slate-500">—</TableCell>
+              {!hideKeterangan && <TableCell className="text-xs text-slate-500">—</TableCell>}
+              <TableCell className="text-right text-xs text-slate-500">—</TableCell>
+              <TableCell className="text-right text-xs text-slate-500">—</TableCell>
               <TableCell className="text-right text-xs tabular-nums text-slate-700">{rp(a.saldoAwal)}</TableCell>
             </TableRow>
             {a.baris.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={hideKeterangan ? 6 : 7} className="py-4 text-center text-xs text-slate-400">
+                <TableCell colSpan={hideKeterangan ? 6 : 7} className="py-4 text-center text-xs text-slate-500">
                   Tidak ada mutasi pada periode ini
                 </TableCell>
               </TableRow>
@@ -137,19 +137,19 @@ function AkunCard({ a, hideKeterangan }: { a: BukuBesarAkun; hideKeterangan?: bo
                 <TableRow key={`${b.tanggal}-${b.noTransaksi ?? ""}-${i}`}>
                   <TableCell className="whitespace-nowrap text-xs text-slate-500">{fmtTgl(b.tanggal)}</TableCell>
                   <TableCell className="max-w-52 text-xs text-slate-600">{b.transaksi}</TableCell>
-                  <TableCell className="whitespace-nowrap font-mono text-[11px] text-slate-500">
-                    {b.noTransaksi ?? <span className="font-sans text-slate-300">—</span>}
+                  <TableCell className="whitespace-nowrap font-mono text-xs text-slate-500">
+                    {b.noTransaksi ?? <span className="font-sans text-slate-500">—</span>}
                   </TableCell>
                   {!hideKeterangan && (
                     <TableCell className="max-w-64 text-xs text-slate-600">
-                      {b.keterangan ? b.keterangan : <span className="text-slate-300">—</span>}
+                      {b.keterangan ? b.keterangan : <span className="text-slate-500">—</span>}
                     </TableCell>
                   )}
                   <TableCell className="text-right text-xs tabular-nums text-slate-700">
-                    {b.debit !== 0 ? rp(b.debit) : <span className="text-slate-300">—</span>}
+                    {b.debit !== 0 ? rp(b.debit) : <span className="text-slate-500">—</span>}
                   </TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-slate-700">
-                    {b.kredit !== 0 ? rp(b.kredit) : <span className="text-slate-300">—</span>}
+                    {b.kredit !== 0 ? rp(b.kredit) : <span className="text-slate-500">—</span>}
                   </TableCell>
                   <TableCell className="text-right text-xs tabular-nums text-slate-700">{rp(b.saldo)}</TableCell>
                 </TableRow>
@@ -161,14 +161,14 @@ function AkunCard({ a, hideKeterangan }: { a: BukuBesarAkun; hideKeterangan?: bo
               </TableCell>
               <TableCell className="text-right text-xs font-semibold tabular-nums text-slate-900">{rp(a.totalDebit)}</TableCell>
               <TableCell className="text-right text-xs font-semibold tabular-nums text-slate-900">{rp(a.totalKredit)}</TableCell>
-              <TableCell className="text-right text-xs tabular-nums text-slate-300">—</TableCell>
+              <TableCell className="text-right text-xs tabular-nums text-slate-500">—</TableCell>
             </TableRow>
             <TableRow className="bg-emerald-50/60">
               <TableCell colSpan={hideKeterangan ? 3 : 4} className="text-xs font-semibold text-emerald-900">
                 Saldo Akhir {a.kode} — {a.nama}
               </TableCell>
-              <TableCell className="text-right text-xs tabular-nums text-slate-300">—</TableCell>
-              <TableCell className="text-right text-xs tabular-nums text-slate-300">—</TableCell>
+              <TableCell className="text-right text-xs tabular-nums text-slate-500">—</TableCell>
+              <TableCell className="text-right text-xs tabular-nums text-slate-500">—</TableCell>
               <TableCell className="text-right text-xs font-semibold tabular-nums text-emerald-900">{rp(a.saldoAkhir)}</TableCell>
             </TableRow>
           </TableBody>
@@ -188,11 +188,11 @@ function SnapshotView({ s }: { s: BukuBesarSnapshot }) {
         <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
         <p className="text-sm font-semibold text-slate-900">Buku Besar</p>
         <p className="text-xs text-slate-500">{s.label}</p>
-        <p className="text-xs text-slate-400">(dalam IDR)</p>
+        <p className="text-xs text-slate-500">(dalam IDR)</p>
       </div>
 
       {s.akun.length === 0 ? (
-        <p className="py-6 text-center text-xs text-slate-400">Tidak ada mutasi pada periode ini.</p>
+        <p className="py-6 text-center text-xs text-slate-500">Tidak ada mutasi pada periode ini.</p>
       ) : (
         s.akun.map((a) => <AkunCard key={a.kode} a={a} hideKeterangan={hideKeterangan} />)
       )}
@@ -204,15 +204,15 @@ function SnapshotView({ s }: { s: BukuBesarSnapshot }) {
           </div>
           <div className="grid grid-cols-3 gap-2 border-t border-emerald-100 px-4 py-3 text-right">
             <div>
-              <p className="text-[11px] text-slate-500">Total Debit</p>
+              <p className="text-xs text-slate-500">Total Debit</p>
               <p className="text-xs font-semibold tabular-nums text-slate-900">{rp(s.totalDebit)}</p>
             </div>
             <div>
-              <p className="text-[11px] text-slate-500">Total Kredit</p>
+              <p className="text-xs text-slate-500">Total Kredit</p>
               <p className="text-xs font-semibold tabular-nums text-slate-900">{rp(s.totalKredit)}</p>
             </div>
             <div>
-              <p className="text-[11px] text-slate-500">Selisih Total Debit - Total Kredit</p>
+              <p className="text-xs text-slate-500">Selisih Total Debit - Total Kredit</p>
               <p className="text-xs font-semibold tabular-nums text-emerald-900">{rp(selisih)}</p>
             </div>
           </div>
@@ -429,7 +429,7 @@ export function BukuBesarContent() {
                         onClick={() => download("pdf")}
                         className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileText className="h-4 w-4 text-slate-400" />
+                        <FileText className="h-4 w-4 text-slate-500" />
                         {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                       </button>
                       <button
@@ -439,7 +439,7 @@ export function BukuBesarContent() {
                         onClick={() => download("xlsx")}
                         className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                        <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                         {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                       </button>
                     </div>
@@ -455,7 +455,7 @@ export function BukuBesarContent() {
       {error && <p className="text-center text-sm text-red-600">{error}</p>}
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-slate-400">Memuat laporan...</p>
+        <p className="py-10 text-center text-sm text-slate-500">Memuat laporan...</p>
       ) : daftar.length === 0 ? (
         <Card className="border-slate-200">
           <CardContent className="p-5 sm:p-6">
@@ -477,7 +477,7 @@ export function BukuBesarContent() {
         ))
       )}
 
-      <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
         <Download className="h-3.5 w-3.5 shrink-0" />
         Tabel, PDF, dan XLSX memakai sumber data Buku Besar yang sama sehingga angkanya identik.
       </p>

@@ -45,7 +45,7 @@ export function StatusDonut() {
     return (
       <Card className="border-slate-200">
         <CardHeader><CardTitle className="text-sm">Status Pohon</CardTitle><p className="text-xs text-slate-500 mt-1">Sebaran kesehatan pohon</p></CardHeader>
-        <CardContent><div className="flex h-[240px] items-center justify-center text-sm text-slate-400">Memuat...</div></CardContent>
+        <CardContent><div className="flex h-[240px] items-center justify-center text-sm text-slate-500">Memuat...</div></CardContent>
       </Card>
     );
   }

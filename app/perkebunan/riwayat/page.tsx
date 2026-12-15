@@ -61,14 +61,14 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
     <div className="space-y-4 sm:space-y-6 min-w-0">
       <div className="min-w-0">
         <h1 className="text-base sm:text-xl font-semibold tracking-tight text-slate-900 truncate">Riwayat</h1>
-        <p className="text-[11px] sm:text-sm text-slate-500">{total} catatan</p>
+        <p className="text-xs sm:text-sm text-slate-500">{total} catatan</p>
       </div>
 
       {dbError && <DbErrorBanner />}
 
       <form method="get" action="/perkebunan/riwayat" className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <Input name="q" defaultValue={q} placeholder="Cari ID pohon / nama petugas" className="pl-9 h-11 rounded-full bg-white" />
         </div>
         <Button type="submit" className="h-11 rounded-full bg-slate-900 hover:bg-slate-800 px-5 shrink-0">Cari</Button>
@@ -103,7 +103,7 @@ export default async function RiwayatPage({ searchParams }: { searchParams: Prom
                         Lihat
                       </a>
                     ) : (
-                      <span className="text-xs text-slate-400">-</span>
+                      <span className="text-xs text-slate-500">-</span>
                     )}
                   </TableCell>
                 </TableRow>

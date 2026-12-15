@@ -85,7 +85,7 @@ function KelompokCard({ kelompok }: { kelompok: LabaRugiSnapshot["penjualan"] })
         <TableBody>
           {kelompok.baris.length === 0 ? (
             <TableRow>
-              <TableCell className="py-4 text-center text-xs text-slate-400">
+              <TableCell className="py-4 text-center text-xs text-slate-500">
                 Tidak ada akun pada periode ini
               </TableCell>
             </TableRow>
@@ -93,8 +93,8 @@ function KelompokCard({ kelompok }: { kelompok: LabaRugiSnapshot["penjualan"] })
             kelompok.baris.map((b) => (
               <TableRow key={`${b.kode}-${b.nama}`}>
                 <TableCell className="text-xs text-slate-600">
-                  <span className="font-mono text-[11px] text-slate-400">{b.kode}</span>
-                  <span className="mx-1.5 text-slate-300">·</span>
+                  <span className="font-mono text-xs text-slate-500">{b.kode}</span>
+                  <span className="mx-1.5 text-slate-500">·</span>
                   {b.nama}
                 </TableCell>
                 <TableCell className="text-right text-xs tabular-nums text-slate-700">{rp(b.nilai)}</TableCell>
@@ -135,7 +135,7 @@ function SnapshotView({ s }: { s: LabaRugiSnapshot }) {
         <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
         <p className="text-sm font-semibold text-slate-900">Laba Rugi</p>
         <p className="text-xs text-slate-500">{s.label}</p>
-        <p className="text-xs text-slate-400">(dalam IDR)</p>
+        <p className="text-xs text-slate-500">(dalam IDR)</p>
       </div>
 
       <h2 className="text-sm font-semibold text-slate-900">PENDAPATAN</h2>
@@ -390,7 +390,7 @@ export function LabaRugiContent() {
                         onClick={() => download("pdf")}
                         className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileText className="h-4 w-4 text-slate-400" />
+                        <FileText className="h-4 w-4 text-slate-500" />
                         {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                       </button>
                       <button
@@ -400,7 +400,7 @@ export function LabaRugiContent() {
                         onClick={() => download("xlsx")}
                         className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                        <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                         {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                       </button>
                     </div>
@@ -416,7 +416,7 @@ export function LabaRugiContent() {
       {error && <p className="text-center text-sm text-red-600">{error}</p>}
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-slate-400">Memuat laporan...</p>
+        <p className="py-10 text-center text-sm text-slate-500">Memuat laporan...</p>
       ) : daftar.length === 0 ? (
         <Card className="border-slate-200">
           <CardContent className="p-5 sm:p-6">
@@ -438,7 +438,7 @@ export function LabaRugiContent() {
         ))
       )}
 
-      <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
         <Download className="h-3.5 w-3.5 shrink-0" />
         Tabel, PDF, dan XLSX memakai sumber data Laba Rugi yang sama sehingga angkanya identik.
       </p>

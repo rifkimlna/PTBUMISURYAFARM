@@ -481,11 +481,11 @@ export function TransaksiTable({
                       <div className="text-sm font-medium text-slate-900 truncate">{row.kodeAkun ? `${row.kodeAkun} - ` : ""}{row.kategori}</div>
                       <div className="text-xs text-slate-500">{formatDate(row.tanggal)} • {row.noTransaksi || "—"}</div>
                     </div>
-                    <Badge variant={row.tipe === "PEMASUKAN" ? "sehat" : row.tipe === "PENGELUARAN" ? "destructive" : "info"} className="text-[11px] shrink-0">{row.tipe}</Badge>
+                    <Badge variant={row.tipe === "PEMASUKAN" ? "sehat" : row.tipe === "PENGELUARAN" ? "destructive" : "info"} className="text-xs shrink-0">{row.tipe}</Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Jumlah</div><div className="font-semibold">Rp {formatRupiah(row.jumlah)}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Sumber Dana</div><div className="font-medium truncate">{row.tipe === "TRANSFER" && row.sumberDanaTujuan ? `${labelSumberDana(row.sumberDana)} → ${labelSumberDana(row.sumberDanaTujuan)}` : labelSumberDana(row.sumberDana)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Jumlah</div><div className="font-semibold">Rp {formatRupiah(row.jumlah)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Sumber Dana</div><div className="font-medium truncate">{row.tipe === "TRANSFER" && row.sumberDanaTujuan ? `${labelSumberDana(row.sumberDana)} → ${labelSumberDana(row.sumberDanaTujuan)}` : labelSumberDana(row.sumberDana)}</div></div>
                   </div>
                   <div className="text-xs text-slate-500 truncate">{row.admin.nama}</div>
                   <div className="flex flex-wrap gap-2">
@@ -527,7 +527,7 @@ export function TransaksiTable({
                       <TableCell className="text-xs text-slate-500">{formatDate(row.tanggal)}</TableCell>
                       <TableCell className="text-xs text-slate-500">{row.noTransaksi || "—"}</TableCell>
                       <TableCell>
-                        <Badge variant={row.tipe === "PEMASUKAN" ? "sehat" : row.tipe === "PENGELUARAN" ? "destructive" : "info"} className="text-[11px]">
+                        <Badge variant={row.tipe === "PEMASUKAN" ? "sehat" : row.tipe === "PENGELUARAN" ? "destructive" : "info"} className="text-xs">
                           {row.tipe}
                         </Badge>
                       </TableCell>
@@ -567,7 +567,7 @@ export function TransaksiTable({
           </div>
         </CardContent>
         <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-500">
             Halaman {page} / {totalPages}
           </span>
           <div className="flex gap-1">
@@ -638,7 +638,7 @@ export function TransaksiTable({
                   {(() => {
                     const akun = kategoriOptions(form.tipe).find((a) => a.nama === form.kategori);
                     return akun ? (
-                      <span className="text-[11px] text-slate-400">Kode akun: {akun.kode}</span>
+                      <span className="text-xs text-slate-500">Kode akun: {akun.kode}</span>
                     ) : null;
                   })()}
                 </div>
@@ -704,14 +704,14 @@ export function TransaksiTable({
                         className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2"
                       >
                         <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                           <span className="truncate">{item.fileName}</span>
                         </div>
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-400 hover:text-red-600"
+                          className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-500 hover:text-red-600"
                           onClick={() => removePendingBukti(index)}
                           title="Hapus dari daftar"
                         >

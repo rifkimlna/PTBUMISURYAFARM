@@ -110,7 +110,7 @@ export function DaftarProdukContent() {
                 Cari produk
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   id="dp-cari"
                   value={draft}
@@ -166,7 +166,7 @@ export function DaftarProdukContent() {
                         onClick={() => download("pdf")}
                         className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileText className="h-4 w-4 text-slate-400" />
+                        <FileText className="h-4 w-4 text-slate-500" />
                         {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                       </button>
                       <button
@@ -176,7 +176,7 @@ export function DaftarProdukContent() {
                         onClick={() => download("xlsx")}
                         className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                        <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                         {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                       </button>
                     </div>
@@ -197,11 +197,11 @@ export function DaftarProdukContent() {
               <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
               <p className="text-sm font-semibold text-slate-900">LAPORAN DAFTAR PRODUK</p>
               <p className="text-xs text-slate-500">{data?.label ?? "—"}</p>
-              <p className="text-xs text-slate-400">(harga dalam IDR)</p>
+              <p className="text-xs text-slate-500">(harga dalam IDR)</p>
             </div>
 
             {loading ? (
-              <p className="py-10 text-center text-sm text-slate-400">Memuat laporan...</p>
+              <p className="py-10 text-center text-sm text-slate-500">Memuat laporan...</p>
             ) : baris.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="text-sm font-semibold text-slate-900">Tidak ada produk yang cocok</p>
@@ -251,7 +251,7 @@ export function DaftarProdukContent() {
             )}
 
             {!loading && baris.length > 0 && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Menampilkan {baris.length} produk{applied.trim() ? ` untuk pencarian "${applied.trim()}"` : ""}.
               </p>
             )}
@@ -259,7 +259,7 @@ export function DaftarProdukContent() {
         </CardContent>
       </Card>
 
-      <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
         <Download className="h-3.5 w-3.5 shrink-0" />
         Tabel, PDF, dan XLSX memakai sumber data laporan yang sama sehingga angkanya identik. Stok dihitung dari stok awal + mutasi (masuk − keluar) tanpa pembagian gudang; nilai 0/negatif ditampilkan apa adanya.
       </p>

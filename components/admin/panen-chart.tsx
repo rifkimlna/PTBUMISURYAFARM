@@ -115,11 +115,11 @@ export function PanenChart({ refreshKey = 0 }: { refreshKey?: number }) {
       <CardContent className="p-5">
         <div ref={containerRef}>
           {loading ? (
-            <div className="flex h-[260px] items-center justify-center text-sm text-slate-400">Memuat...</div>
+            <div className="flex h-[260px] items-center justify-center text-sm text-slate-500">Memuat...</div>
           ) : error ? (
             <div className="flex h-[260px] items-center justify-center text-sm text-red-600">{error}</div>
           ) : !hasData ? (
-            <div className="flex h-[260px] items-center justify-center text-sm text-slate-400">Belum ada panen pada periode ini</div>
+            <div className="flex h-[260px] items-center justify-center text-sm text-slate-500">Belum ada panen pada periode ini</div>
           ) : width === 0 ? (
             <div className="h-[260px]" />
           ) : (

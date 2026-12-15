@@ -18,7 +18,7 @@ export default function RingkasanAsetTetapPage() {
         <h1 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
           Ringkasan aset tetap
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Biaya perolehan, akumulasi penyusutan, dan nilai buku aset aktif pada tanggal akhir periode
           <span className="whitespace-nowrap"> (dalam IDR)</span>
         </p>

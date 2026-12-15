@@ -125,7 +125,7 @@ export function LaporanContent({ initialTab }: { initialTab?: string }) {
           ))}
         </div>
         <div className="relative sm:w-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <Input
             value={cari}
             onChange={(e) => setCari(e.target.value)}
@@ -137,7 +137,7 @@ export function LaporanContent({ initialTab }: { initialTab?: string }) {
       </div>
 
       {daftar.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-400">Tidak ada laporan yang cocok dengan pencarian.</p>
+        <p className="py-10 text-center text-sm text-slate-500">Tidak ada laporan yang cocok dengan pencarian.</p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {daftar.map((l) => (
@@ -175,7 +175,7 @@ export function LaporanContent({ initialTab }: { initialTab?: string }) {
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-slate-400">
+      <p className="text-xs leading-relaxed text-slate-500">
         Laporan Neraca, Laba Rugi, Arus Kas, Perubahan Modal, Ringkasan Bisnis, Daftar Penjualan, Daftar Pembelian, Piutang Pelanggan, Hutang Supplier, Pengiriman Penjualan, Penyelesaian Pesanan, Faktur Proforma, Daftar Tukar Faktur, Penjualan per Pelanggan, Usia Piutang, Usia Hutang Pembelian, Penjualan per Produk, Pembelian per Produk, Profitabilitas Produk, Mutasi Produk, Ringkasan Stok Produk, dan Ringkasan Aset Tetap sudah tersedia — laporan lain tahap awal (tombol belum difungsikan dan belum ada halaman detail).
       </p>
     </div>

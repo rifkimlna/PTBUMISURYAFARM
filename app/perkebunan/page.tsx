@@ -84,7 +84,7 @@ export default async function PertanianDashboard() {
           <h1 className="text-base sm:text-2xl font-semibold tracking-tight text-slate-900 truncate">
             Perkebunan
           </h1>
-          <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-sm text-slate-400">Ringkasan kebun</p>
+          <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm text-slate-500">Ringkasan kebun</p>
         </div>
         <Link href="/perkebunan/scan" className="shrink-0 ml-auto">
           <Button size="sm" className="rounded-full bg-green-700 hover:bg-green-800 h-9 px-3.5 text-xs sm:h-10 sm:px-5 sm:text-sm cursor-pointer shadow-sm">
@@ -118,11 +118,11 @@ export default async function PertanianDashboard() {
           <div className="divide-y divide-slate-50">
             {antrean.map((p) => (
               <Link key={p.id} href={`/perkebunan/pohon/${p.id}/edit`} className="flex items-center gap-3 px-4 sm:px-6 py-2.5 hover:bg-slate-50">
-                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${p.status === "SAKIT" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${p.status === "SAKIT" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
                   {p.status === "SAKIT" ? "Sakit" : "Perhatian"}
                 </span>
                 <span className="font-mono text-xs text-slate-900 truncate">{p.id}</span>
-                <span className="ml-auto text-xs text-slate-400 shrink-0">{p.lokasiBlok}</span>
+                <span className="ml-auto text-xs text-slate-500 shrink-0">{p.lokasiBlok}</span>
               </Link>
             ))}
           </div>
@@ -138,9 +138,9 @@ export default async function PertanianDashboard() {
         ].map((s) => (
           <Card key={s.label} className="border-slate-100">
             <CardContent className="p-5">
-              <div className="text-xs tracking-wide text-slate-400">{s.label}</div>
+              <div className="text-xs tracking-wide text-slate-500">{s.label}</div>
               <div className={`mt-2 text-3xl font-semibold tracking-tight ${s.accent || "text-slate-900"}`}>{s.value}</div>
-              <div className="mt-1 text-xs text-slate-400">{s.hint}</div>
+              <div className="mt-1 text-xs text-slate-500">{s.hint}</div>
             </CardContent>
           </Card>
         ))}
@@ -152,9 +152,9 @@ export default async function PertanianDashboard() {
         <Link href="/perkebunan/panen" className="text-xs font-medium text-green-800 hover:underline shrink-0">Kelola →</Link>
       </div>
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-3">
-        <Card className="border-slate-100"><CardContent className="p-5"><div className="text-xs tracking-wide text-slate-400">Total Panen</div><div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{displayKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG</div><div className="mt-1 text-xs text-slate-400">{`${panenTotal._count._all} panen tercatat`}</div></CardContent></Card>
-        <Card className="border-slate-100"><CardContent className="p-5"><div className="text-xs tracking-wide text-slate-400">Rata-rata</div><div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{rataKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG</div><div className="mt-1 text-xs text-slate-400">per pohon</div></CardContent></Card>
-        <Card className="border-slate-100"><CardContent className="p-5"><div className="text-xs tracking-wide text-slate-400">Sudah Panen</div><div className="mt-2 text-2xl font-semibold tracking-tight text-green-700">{sudahPanen}/{total}</div><div className="mt-1 text-xs text-slate-400">{total ? Math.round((sudahPanen / total) * 100) : 0}% pohon</div></CardContent></Card>
+        <Card className="border-slate-100"><CardContent className="p-5"><div className="text-xs tracking-wide text-slate-500">Total Panen</div><div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{displayKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG</div><div className="mt-1 text-xs text-slate-500">{`${panenTotal._count._all} panen tercatat`}</div></CardContent></Card>
+        <Card className="border-slate-100"><CardContent className="p-5"><div className="text-xs tracking-wide text-slate-500">Rata-rata</div><div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{rataKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG</div><div className="mt-1 text-xs text-slate-500">per pohon</div></CardContent></Card>
+        <Card className="border-slate-100"><CardContent className="p-5"><div className="text-xs tracking-wide text-slate-500">Sudah Panen</div><div className="mt-2 text-2xl font-semibold tracking-tight text-green-700">{sudahPanen}/{total}</div><div className="mt-1 text-xs text-slate-500">{total ? Math.round((sudahPanen / total) * 100) : 0}% pohon</div></CardContent></Card>
       </div>
 
       {/* Chart Grid - auto layout HP 1 kolom, tablet 2, desktop 2+1 */}
@@ -170,7 +170,7 @@ export default async function PertanianDashboard() {
       <Card className="overflow-hidden border-slate-100">
         <div className="flex items-center justify-between border-b border-slate-50 px-4 sm:px-6 py-4 gap-2">
           <div className="text-sm font-medium tracking-tight text-slate-900">Data Pohon</div>
-          <div className="text-xs text-slate-400 shrink-0">{pohon.length} entri</div>
+          <div className="text-xs text-slate-500 shrink-0">{pohon.length} entri</div>
         </div>
         <PohonTable
           data={pohon.map((p) => ({

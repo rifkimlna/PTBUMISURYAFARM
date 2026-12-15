@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Check, X, Trash2 } from "lucide-react";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 function authHeader(isJson = false) {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
@@ -107,6 +108,7 @@ export function TambahJadwalForm({ bloks }: { bloks: string[] }) {
 
 export function JadwalRowActions({ id, status }: { id: string; status: string }) {
   const router = useRouter();
+  const { confirm, notify } = useFeedback();
   const [loading, setLoading] = useState(false);
 
   async function setStatus(s: string) {
@@ -121,14 +123,19 @@ export function JadwalRowActions({ id, status }: { id: string; status: string })
       if (!res.ok) throw new Error(j.message || j.error || "Gagal update");
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal update");
+      notify(e instanceof Error ? e.message : "Gagal update", "error");
     } finally {
       setLoading(false);
     }
   }
 
   async function hapus() {
-    if (!window.confirm("Hapus jadwal ini?")) return;
+    const ok = await confirm({
+      title: "Hapus jadwal ini?",
+      description: "Jadwal perawatan yang dihapus tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       const res = await fetch(`/api/jadwal/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeader() });
@@ -136,7 +143,7 @@ export function JadwalRowActions({ id, status }: { id: string; status: string })
       if (!res.ok) throw new Error(j.message || j.error || "Gagal hapus");
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal hapus");
+      notify(e instanceof Error ? e.message : "Gagal hapus", "error");
     } finally {
       setLoading(false);
     }
@@ -149,7 +156,7 @@ export function JadwalRowActions({ id, status }: { id: string; status: string })
           <Button variant="ghost" size="sm" disabled={loading} onClick={() => setStatus("SELESAI")} title="Tandai selesai" className="h-8 w-8 rounded-full cursor-pointer text-green-700 hover:text-green-800 hover:bg-green-50">
             <Check className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="ghost" size="sm" disabled={loading} onClick={() => setStatus("BATAL")} title="Batalkan" className="h-8 w-8 rounded-full cursor-pointer text-slate-400 hover:text-slate-600">
+          <Button variant="ghost" size="sm" disabled={loading} onClick={() => setStatus("BATAL")} title="Batalkan" className="h-8 w-8 rounded-full cursor-pointer text-slate-500 hover:text-slate-600">
             <X className="h-3.5 w-3.5" />
           </Button>
         </>

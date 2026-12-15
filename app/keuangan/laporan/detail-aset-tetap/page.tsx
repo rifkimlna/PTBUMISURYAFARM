@@ -18,7 +18,7 @@ export default function DetailAsetTetapPage() {
         <h1 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
           Detail aset tetap
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Riwayat transaksi per aset tetap: akuisisi, penyusutan (informatif), dan pelepasan
           <span className="whitespace-nowrap"> (dalam IDR)</span>
         </p>

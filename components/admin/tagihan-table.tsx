@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Plus, Pencil, Trash2, Search, AlertTriangle, Clock, Loader2 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 import { labelSumberDanaDenganKode } from "@/lib/coa";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 export type TipeTagihan = "HUTANG" | "PIUTANG";
 type StatusTagihan = "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS";
@@ -89,6 +90,7 @@ function Field({ label, children, className }: { label: string; children: ReactN
 
 export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summary: TagihanSummary; tab: TipeTagihan }) {
   const router = useRouter();
+  const { confirm } = useFeedback();
   const isHutang = tab === "HUTANG";
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -178,7 +180,12 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
   };
 
   const deleteTagihan = async (row: TagihanRow) => {
-    if (!window.confirm(`Hapus tagihan ${row.pihak} Rp ${formatRupiah(row.jumlah)}? Dokumen sumber yang tertaut (bila ada) ikut terhapus.`)) return;
+    const ok = await confirm({
+      title: `Hapus tagihan ${row.pihak} Rp ${formatRupiah(row.jumlah)}?`,
+      description: "Dokumen sumber yang tertaut (bila ada) ikut terhapus dan tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setMessage("");
     try {
       const response = await fetch(`/api/tagihan/${encodeURIComponent(row.id)}`, { method: "DELETE" });
@@ -213,29 +220,29 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="border-slate-100">
           <CardContent className="p-5">
-            <div className="text-xs tracking-wide text-slate-400">Total Hutang Beredar</div>
+            <div className="text-xs tracking-wide text-slate-500">Total Hutang Beredar</div>
             <div className="mt-2 text-2xl font-semibold tracking-tight text-red-600">
               Rp {formatRupiah(summary.totalHutang)}
             </div>
-            <div className="mt-1 text-xs text-slate-400">belum lunas</div>
+            <div className="mt-1 text-xs text-slate-500">belum lunas</div>
           </CardContent>
         </Card>
         <Card className="border-slate-100">
           <CardContent className="p-5">
-            <div className="text-xs tracking-wide text-slate-400">Total Piutang Beredar</div>
+            <div className="text-xs tracking-wide text-slate-500">Total Piutang Beredar</div>
             <div className="mt-2 text-2xl font-semibold tracking-tight text-green-700">
               Rp {formatRupiah(summary.totalPiutang)}
             </div>
-            <div className="mt-1 text-xs text-slate-400">belum lunas</div>
+            <div className="mt-1 text-xs text-slate-500">belum lunas</div>
           </CardContent>
         </Card>
         <Card className="border-slate-100">
           <CardContent className="p-5">
-            <div className="flex items-center gap-2 text-xs tracking-wide text-slate-400">
+            <div className="flex items-center gap-2 text-xs tracking-wide text-slate-500">
               <AlertTriangle className="h-3.5 w-3.5" /> Jatuh Tempo ≤ 7 Hari
             </div>
             <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{summary.jatuhTempoDekat}</div>
-            <div className="mt-1 text-xs text-slate-400">tagihan belum lunas</div>
+            <div className="mt-1 text-xs text-slate-500">tagihan belum lunas</div>
           </CardContent>
         </Card>
       </div>
@@ -248,7 +255,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center w-full sm:w-auto">
             <div className="relative flex-1 sm:flex-none sm:w-[220px]">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <Input className="pl-9 w-full" placeholder="Cari pihak..." value={search} onChange={(event) => setSearch(event.target.value)} />
             </div>
             <Button size="sm" onClick={openCreate} className="flex-1 sm:flex-none cursor-pointer">
@@ -274,8 +281,8 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
                     <Badge variant={STATUS_VARIANT[t.status]}>{STATUS_LABEL[t.status]}</Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Sisa</div><div className="font-semibold">Rp {formatRupiah(t.sisa)}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Jatuh Tempo</div><div className={`font-medium ${isOverdue(t) ? "text-red-600" : ""}`}>{formatDate(t.jatuhTempo)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Sisa</div><div className="font-semibold">Rp {formatRupiah(t.sisa)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Jatuh Tempo</div><div className={`font-medium ${isOverdue(t) ? "text-red-600" : ""}`}>{formatDate(t.jatuhTempo)}</div></div>
                   </div>
 <div className="flex flex-wrap gap-2">
                       <Button
@@ -449,11 +456,11 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
             </DialogDescription>
           </DialogHeader>
           {riwayatLoading ? (
-            <div className="flex h-24 items-center justify-center gap-2 text-sm text-slate-400">
+            <div className="flex h-24 items-center justify-center gap-2 text-sm text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Memuat riwayat...
             </div>
           ) : riwayatData.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-400">
+            <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
               Belum ada riwayat pembayaran.
             </div>
           ) : (

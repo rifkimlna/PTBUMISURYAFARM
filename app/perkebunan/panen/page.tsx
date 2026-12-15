@@ -90,7 +90,7 @@ export default async function PanenPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-row items-center justify-between gap-2 sm:gap-4">
         <div className="min-w-0 flex-1">
           <h1 className="text-base sm:text-xl font-semibold tracking-tight text-slate-900 truncate">Panen</h1>
-          <p className="text-[11px] sm:text-sm text-slate-500 truncate">{total} catatan • {totalKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG</p>
+          <p className="text-xs sm:text-sm text-slate-500 truncate">{total} catatan • {totalKg.toLocaleString("id-ID", { maximumFractionDigits: 1 })} KG</p>
         </div>
         <div className="shrink-0 ml-auto">
           <TambahPanenForm />

@@ -74,7 +74,7 @@ export default async function TagihanPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Hutang & Piutang</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Catat tagihan dan pembayarannya — pelunasan otomatis masuk Keuangan Kas.
           </p>
         </div>

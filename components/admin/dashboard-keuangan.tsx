@@ -88,9 +88,9 @@ function SectionShell({
 }
 
 function StateMsg({ loading, error, empty, emptyText }: { loading: boolean; error: string; empty?: boolean; emptyText?: string }) {
-  if (loading) return <p className="py-6 text-center text-sm text-slate-400">Memuat data...</p>;
+  if (loading) return <p className="py-6 text-center text-sm text-slate-500">Memuat data...</p>;
   if (error) return <p className="py-6 text-center text-sm text-red-600">{error}</p>;
-  if (empty) return <p className="py-6 text-center text-sm text-slate-400">{emptyText ?? "Belum ada data"}</p>;
+  if (empty) return <p className="py-6 text-center text-sm text-slate-500">{emptyText ?? "Belum ada data"}</p>;
   return null;
 }
 
@@ -125,7 +125,7 @@ function PagedTable<T>({
           <TableBody>
             {slice.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} className="py-8 text-center text-sm text-slate-400">
+                <TableCell colSpan={10} className="py-8 text-center text-sm text-slate-500">
                   {emptyText ?? "Belum ada data"}
                 </TableCell>
               </TableRow>
@@ -136,7 +136,7 @@ function PagedTable<T>({
         </Table>
       </div>
       <div className="flex items-center justify-between border-t border-slate-200 bg-white px-4 py-2.5">
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {from}–{to} dari {rows.length}
         </span>
         <div className="flex items-center gap-2">
@@ -217,7 +217,7 @@ function BarChart<T extends { label: string }>({
     items.reduce((m, it) => Math.max(m, ...series.map((s) => Math.abs(s.get(it)))), 0)
   );
   const hasData = items.some((it) => series.some((s) => s.get(it) !== 0));
-  if (!hasData) return <p className="py-6 text-center text-sm text-slate-400">Belum ada data</p>;
+  if (!hasData) return <p className="py-6 text-center text-sm text-slate-500">Belum ada data</p>;
   if (width === 0) return <div ref={ref} style={{ height }} />;
 
   const innerW = Math.max(0, width - PAD.left - PAD.right);
@@ -292,7 +292,7 @@ function LineChart<T extends { label: string }>({ items, get, color, height = 22
   const min = Math.min(0, ...vals);
   const span = max - min || 1;
   const hasData = vals.some((v) => v !== 0);
-  if (!hasData) return <p className="py-6 text-center text-sm text-slate-400">Belum ada data</p>;
+  if (!hasData) return <p className="py-6 text-center text-sm text-slate-500">Belum ada data</p>;
   if (width === 0) return <div ref={ref} style={{ height }} />;
   const innerW = Math.max(0, width - PAD.left - PAD.right);
   const innerH = height - PAD.top - PAD.bottom;
@@ -416,7 +416,7 @@ function TerhutangSection({ section, title, desc }: { section: "penjualan-terhut
               <div key={c.label} className={`flex flex-col rounded-xl border p-4 ${c.box}`}>
                 <div className="text-xs font-medium text-slate-500">{c.label}</div>
                 <div className={`mt-2 text-xl font-semibold tabular-nums ${c.value}`}>Rp {formatRupiah(c.nominal)}</div>
-                <div className="mt-auto pt-2 text-xs text-slate-400">{c.count} transaksi</div>
+                <div className="mt-auto pt-2 text-xs text-slate-500">{c.count} transaksi</div>
               </div>
             ))}
           </div>
@@ -425,7 +425,7 @@ function TerhutangSection({ section, title, desc }: { section: "penjualan-terhut
               <div className="text-xs font-medium text-slate-500">Lunas</div>
               <div className="mt-2 text-xl font-semibold tabular-nums text-green-700">Rp {formatRupiah(lunas.nominal)}</div>
             </div>
-            <div className="mt-1 text-xs text-slate-400 sm:mt-0 sm:text-right">{lunas.count} transaksi</div>
+            <div className="mt-1 text-xs text-slate-500 sm:mt-0 sm:text-right">{lunas.count} transaksi</div>
           </div>
         </div>
       )}
@@ -595,11 +595,11 @@ function ProdukTerlarisSection() {
           rows={data.items}
           renderRow={(it, i) => (
             <TableRow key={`${it.deskripsi}-${i}`}>
-              <TableCell className="text-xs text-slate-400">{i + 1}</TableCell>
+              <TableCell className="text-xs text-slate-500">{i + 1}</TableCell>
               <TableCell className="text-sm font-medium text-slate-700">{it.deskripsi}</TableCell>
               <TableCell className="text-right text-xs tabular-nums">{it.qty.toLocaleString("id-ID")} {it.unit}</TableCell>
               <TableCell className="text-right text-sm font-medium tabular-nums">Rp {formatRupiah(it.nilai)}</TableCell>
-              <TableCell className="text-right text-xs text-slate-400">{it.transaksi}x</TableCell>
+              <TableCell className="text-right text-xs text-slate-500">{it.transaksi}x</TableCell>
             </TableRow>
           )}
         />
@@ -630,7 +630,7 @@ function PiutangUsahaSection() {
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
             <div className="text-xs font-medium text-slate-500">Saldo Piutang (belum lunas)</div>
             <div className="mt-2 text-xl font-semibold tabular-nums text-amber-700">Rp {formatRupiah(data.saldo)}</div>
-            <div className="mt-1 text-xs text-slate-400">{data.count} piutang terbuka</div>
+            <div className="mt-1 text-xs text-slate-500">{data.count} piutang terbuka</div>
           </div>
           <div>
             <div className="mb-2 text-xs font-medium text-slate-500">Perkembangan saldo piutang</div>
@@ -673,7 +673,7 @@ function KasSection() {
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div className="text-xs text-slate-500">Perlu Rekonsiliasi</div>
               <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{data.rekonsiliasi.perlu} transaksi</div>
-              <div className="mt-1 text-xs text-slate-400">Fitur rekonsiliasi belum tersedia</div>
+              <div className="mt-1 text-xs text-slate-500">Fitur rekonsiliasi belum tersedia</div>
             </div>
           </div>
           <LineChart items={data.items} get={(it) => it.saldo} color="#16a34a" />

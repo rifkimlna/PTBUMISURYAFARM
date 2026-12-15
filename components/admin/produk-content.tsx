@@ -16,6 +16,7 @@ import {
   FileSpreadsheet, Upload, Pencil, Trash2, Scale, Check,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 // ================= Tipe =================
 export type ProdukRow = {
@@ -208,6 +209,7 @@ export function ProdukContent({
   penyesuaian: PenyesuaianRow[];
 }) {
   const router = useRouter();
+  const { confirm } = useFeedback();
   const [sub, setSub] = useState<SubKey>("PRODUK");
   const [tindakanOpen, setTindakanOpen] = useState(false);
   const tindakanRef = useRef<HTMLDivElement>(null);
@@ -393,7 +395,12 @@ export function ProdukContent({
       return;
     }
     if (selisih > 0 && (nilaiInput === null || nilaiInput === 0)) {
-      const ok = window.confirm("Nilai kosong, stok tidak akan masuk Persediaan di Neraca. Lanjutkan?");
+      const ok = await confirm({
+        title: "Lanjutkan penyesuaian tanpa nilai?",
+        description: "Nilai per satuan kosong, sehingga stok tidak akan masuk Persediaan di Neraca.",
+        confirmLabel: "Lanjutkan",
+        destructive: false,
+      });
       if (!ok) return;
     }
     setSesuaiSaving(true);
@@ -526,7 +533,7 @@ export function ProdukContent({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Produk</h1>
-          <p className="mt-1 text-sm text-slate-400">Master barang & jasa PT Bumi Surya Farm untuk Pembelian, Penjualan, dan Pengiriman.</p>
+          <p className="mt-1 text-sm text-slate-500">Master barang & jasa PT Bumi Surya Farm untuk Pembelian, Penjualan, dan Pengiriman.</p>
         </div>
         <div ref={tindakanRef} className="relative w-fit">
           <Button type="button" onClick={() => setTindakanOpen((v) => !v)} aria-haspopup="menu" aria-expanded={tindakanOpen} className="cursor-pointer">
@@ -534,9 +541,9 @@ export function ProdukContent({
           </Button>
           {tindakanOpen && (
             <div role="menu" className="absolute right-0 z-30 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-              <div className="px-4 pt-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400">PRODUK</div>
+              <div className="px-4 pt-3 pb-1 text-xs font-semibold tracking-wider text-slate-500">PRODUK</div>
               <button type="button" role="menuitem" className={tindakanItem} onClick={openTambah}>
-                <Plus className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <Plus className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 <span><span className="block font-medium text-slate-900">Tambah Produk Baru</span><span className="block text-xs text-slate-500">Barang atau jasa baru</span></span>
               </button>
               <button
@@ -545,7 +552,7 @@ export function ProdukContent({
                 className={`${tindakanItem} rounded-b-xl`}
                 onClick={() => openSesuai()}
               >
-                <Scale className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <Scale className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 <span><span className="block font-medium text-slate-900">Sesuaikan Stok</span><span className="block text-xs text-slate-500">Samakan sistem dengan fisik (opname)</span></span>
               </button>
             </div>
@@ -562,19 +569,19 @@ export function ProdukContent({
           {/* Ringkasan */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Card className="border-slate-200"><CardContent className="p-5">
-              <div className="text-xs text-slate-400">Stok Tersedia</div>
-              <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{summary.tersedia} <span className="text-sm font-normal text-slate-400">jenis</span></div>
-              <div className="mt-1 text-xs text-slate-400">Total {formatRupiah(summary.totalStok)} unit</div>
+              <div className="text-xs text-slate-500">Stok Tersedia</div>
+              <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{summary.tersedia} <span className="text-sm font-normal text-slate-500">jenis</span></div>
+              <div className="mt-1 text-xs text-slate-500">Total {formatRupiah(summary.totalStok)} unit</div>
             </CardContent></Card>
             <Card className="border-amber-200 bg-amber-50/50"><CardContent className="p-5">
               <div className="text-xs text-amber-700">Stok Segera Habis</div>
               <div className="mt-2 text-2xl font-semibold tracking-tight text-amber-700">{summary.segeraHabis} <span className="text-sm font-normal">jenis</span></div>
-              <div className="mt-1 text-xs text-slate-400">Di bawah batas minimum</div>
+              <div className="mt-1 text-xs text-slate-500">Di bawah batas minimum</div>
             </CardContent></Card>
             <Card className="border-red-200 bg-red-50/50"><CardContent className="p-5">
               <div className="text-xs text-red-700">Stok Habis</div>
               <div className="mt-2 text-2xl font-semibold tracking-tight text-red-700">{summary.habis} <span className="text-sm font-normal">jenis</span></div>
-              <div className="mt-1 text-xs text-slate-400">Perlu pengadaan</div>
+              <div className="mt-1 text-xs text-slate-500">Perlu pengadaan</div>
             </CardContent></Card>
           </div>
 
@@ -590,10 +597,10 @@ export function ProdukContent({
               <CardContent className="p-0">
                 <div className="flex flex-col gap-2 border-b border-slate-100 p-4 lg:flex-row">
                   <div className="relative lg:max-w-xs lg:flex-1">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                     <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, kode, barcode" aria-label="Cari produk" className="pl-9 pr-9" />
                     {search && (
-                      <button type="button" onClick={() => setSearch("")} aria-label="Bersihkan pencarian" className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                      <button type="button" onClick={() => setSearch("")} aria-label="Bersihkan pencarian" className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700">
                         <X className="h-3.5 w-3.5" />
                       </button>
                     )}
@@ -635,8 +642,8 @@ export function ProdukContent({
                         <StatusBadge status={p.status} />
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Total Stok</div><div className="font-semibold">{p.stok == null ? "—" : `${formatRupiah(p.stok)} ${p.satuan}`}</div></div>
-                        <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Harga Jual</div><div className="font-semibold">{rp(p.hargaJual)}</div></div>
+                        <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Total Stok</div><div className="font-semibold">{p.stok == null ? "—" : `${formatRupiah(p.stok)} ${p.satuan}`}</div></div>
+                        <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Harga Jual</div><div className="font-semibold">{rp(p.hargaJual)}</div></div>
                       </div>
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm" className="flex-1 rounded-full h-9 cursor-pointer" onClick={() => openEdit(p)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
@@ -678,15 +685,15 @@ export function ProdukContent({
                               </div>
                             </TableCell>
                             <TableCell className="font-mono text-xs whitespace-nowrap">{p.id}</TableCell>
-                            <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{p.stok == null ? <span className="font-normal text-slate-300">—</span> : formatRupiah(p.stok)}</TableCell>
+                            <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{p.stok == null ? <span className="font-normal text-slate-500">—</span> : formatRupiah(p.stok)}</TableCell>
                             <TableCell className="text-right text-sm text-slate-500 whitespace-nowrap">{p.tipeProduk === "JASA" ? "—" : formatRupiah(p.batasMinimum)}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{p.satuan}</TableCell>
                             <TableCell className="text-right text-sm whitespace-nowrap">{rp(p.hargaRataRata)}</TableCell>
                             <TableCell className="text-right text-sm whitespace-nowrap">
-                              {p.sumberProduk === "PEMBELIAN" ? rp(p.hargaBeliTerakhir) : <span className="text-slate-300">—</span>}
+                              {p.sumberProduk === "PEMBELIAN" ? rp(p.hargaBeliTerakhir) : <span className="text-slate-500">—</span>}
                             </TableCell>
                             <TableCell className="text-right text-sm whitespace-nowrap">
-                              {p.sumberProduk === "PEMBELIAN" ? rp(p.hargaBeli) : <span className="text-slate-300">—</span>}
+                              {p.sumberProduk === "PEMBELIAN" ? rp(p.hargaBeli) : <span className="text-slate-500">—</span>}
                             </TableCell>
                             <TableCell className="text-right text-sm whitespace-nowrap">{rp(p.hargaJual)}</TableCell>
                             <TableCell>
@@ -702,7 +709,7 @@ export function ProdukContent({
                                       <Button variant="ghost" size="sm" className="h-7 cursor-pointer" onClick={() => setConfirmHapusId(null)}>Batal</Button>
                                     </span>
                                   ) : (
-                                    <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full text-slate-400 hover:text-red-600 cursor-pointer" title="Hapus produk" onClick={() => hapusProduk(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                                    <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full text-slate-500 hover:text-red-600 cursor-pointer" title="Hapus produk" onClick={() => hapusProduk(p.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                                   )
                                 )}
                               </div>
@@ -713,7 +720,7 @@ export function ProdukContent({
                     </Table>
                   </div>
                 </div>
-                <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+                <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
                   {produkFiltered.length} dari {produk.length} produk · Harga rata-rata & beli terakhir dari faktur pembelian nyata
                 </div>
               </CardContent>
@@ -744,15 +751,15 @@ export function ProdukContent({
                         {penyesuaian.length === 0 ? (
                           <TableRow><TableCell colSpan={6} className="py-8 text-center">
                             <div className="flex flex-col items-center gap-2">
-                              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Scale className="h-5 w-5" /></span>
+                              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500"><Scale className="h-5 w-5" /></span>
                               <p className="text-sm font-medium text-slate-500">Belum ada penyesuaian stok.</p>
-                              <p className="text-xs text-slate-400">Catat selisih hasil opname lewat tombol “Sesuaikan Stok”.</p>
+                              <p className="text-xs text-slate-500">Catat selisih hasil opname lewat tombol “Sesuaikan Stok”.</p>
                             </div>
                           </TableCell></TableRow>
                         ) : penyesuaian.map((r) => (
                           <TableRow key={r.id}>
                             <TableCell className="text-xs text-slate-500 whitespace-nowrap">{formatTanggal(r.tanggal)}</TableCell>
-                            <TableCell className="text-sm font-medium">{r.barangNama} <span className="font-mono text-xs text-slate-400">{r.barangId}</span></TableCell>
+                            <TableCell className="text-sm font-medium">{r.barangNama} <span className="font-mono text-xs text-slate-500">{r.barangId}</span></TableCell>
                             <TableCell className={`text-right text-sm font-semibold whitespace-nowrap ${r.jenis === "MASUK" ? "text-green-700" : "text-red-600"}`}>
                               {r.jenis === "MASUK" ? "+" : "−"}{formatRupiah(r.jumlah)} {r.satuan}
                             </TableCell>
@@ -767,7 +774,7 @@ export function ProdukContent({
                     </Table>
                   </div>
                 </div>
-                <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">{penyesuaian.length} penyesuaian terakhir</div>
+                <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">{penyesuaian.length} penyesuaian terakhir</div>
               </CardContent>
             </Card>
           )}
@@ -775,9 +782,9 @@ export function ProdukContent({
           {sub === "SETUJU" && (
             <Card className="border-slate-200">
               <CardContent className="p-8 text-center">
-                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Check className="h-5 w-5" /></span>
+                <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500"><Check className="h-5 w-5" /></span>
                 <p className="mt-3 text-sm font-medium text-slate-500">Belum ada yang membutuhkan persetujuan.</p>
-                <p className="mt-1 text-xs text-slate-400">PT BST belum menggunakan workflow approval.</p>
+                <p className="mt-1 text-xs text-slate-500">PT BST belum menggunakan workflow approval.</p>
               </CardContent>
             </Card>
           )}
@@ -817,7 +824,7 @@ export function ProdukContent({
                   <option value="PENJUALAN">Produk Penjualan (Hasil Sendiri)</option>
                   <option value="PEMBELIAN">Produk Pembelian (Dari Supplier)</option>
                 </Select>
-                <p className="text-[10px] text-slate-400 mt-1">Digunakan untuk memisahkan produk hasil sendiri dari produk supplier di filter halaman.</p>
+                <p className="text-xs text-slate-500 mt-1">Digunakan untuk memisahkan produk hasil sendiri dari produk supplier di filter halaman.</p>
               </Field>
               <Field label="Deskripsi" className="sm:col-span-2">
                 <Textarea value={form.deskripsi} onChange={(e) => setForm({ ...form, deskripsi: e.target.value })} placeholder="Deskripsi produk (opsional)" />
@@ -901,11 +908,11 @@ export function ProdukContent({
               </Select>
             </Field>
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-[11px] text-slate-400">Sistem</div><div className="text-sm font-semibold">{sistem == null ? "—" : `${formatRupiah(sistem)} ${sesuaiProduk?.satuan ?? ""}`}</div></div>
-              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-[11px] text-slate-400">Fisik *</div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Sistem</div><div className="text-sm font-semibold">{sistem == null ? "—" : `${formatRupiah(sistem)} ${sesuaiProduk?.satuan ?? ""}`}</div></div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Fisik *</div>
                 <Input type="number" min="0" step="1" value={fisik} onChange={(e) => setFisik(e.target.value)} className="mt-1 text-center" required />
               </div>
-              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-[11px] text-slate-400">Selisih</div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Selisih</div>
                 <div className={`text-sm font-semibold ${selisih == null || selisih === 0 ? "" : selisih > 0 ? "text-green-700" : "text-red-600"}`}>
                   {selisih == null ? "—" : `${selisih > 0 ? "+" : ""}${formatRupiah(selisih)}`}
                 </div>
@@ -968,7 +975,7 @@ function StatusBadge({ status }: { status: ProdukRow["status"] }) {
 function ProdukEmpty({ hasData, onTambah }: { hasData: boolean; onTambah: () => void }) {
   return (
     <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
         <PackageSearch className="h-5 w-5" />
       </span>
       <p className="mt-3 text-sm font-medium text-slate-500">
@@ -976,7 +983,7 @@ function ProdukEmpty({ hasData, onTambah }: { hasData: boolean; onTambah: () => 
       </p>
       {!hasData && (
         <>
-          <p className="mt-1 text-xs text-slate-400">Tambahkan produk pertama PT Bumi Surya Farm.</p>
+          <p className="mt-1 text-xs text-slate-500">Tambahkan produk pertama PT Bumi Surya Farm.</p>
           <Button type="button" size="sm" onClick={onTambah} className="mt-3 cursor-pointer"><Plus className="h-3.5 w-3.5" /> Tambah Produk Baru</Button>
         </>
       )}

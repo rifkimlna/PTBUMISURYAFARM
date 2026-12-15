@@ -1,6 +1,8 @@
 // Helper katalog bibit publik (dipakai home + halaman detail).
 // Foto: fotoUrl upload admin bila ada, else foto cadangan per varietas.
 
+import { COMPANY } from "@/lib/company";
+
 export type KatalogBibit = {
   id: string;
   nama: string;
@@ -12,7 +14,7 @@ export type KatalogBibit = {
   status: "Tersedia" | "Stok Menipis" | "Habis";
 };
 
-export const WA_NUMBER = "628123456789";
+export const WA_NUMBER = COMPANY.whatsapp;
 
 export function waPesanBibit(nama: string, id: string, jumlah = 1): string {
   const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
@@ -36,37 +38,3 @@ export function fotoCadangan(nama: string): string {
 export function fotoBibit(b: Pick<KatalogBibit, "nama" | "fotoUrl">): string {
   return b.fotoUrl || fotoCadangan(b.nama);
 }
-
-// Kartu contoh bila gudang belum ada bibit sama sekali.
-export const BIBIT_CONTOH: KatalogBibit[] = [
-  {
-    id: "CONTOH-1",
-    nama: "Bibit Durian Montong",
-    harga: 35000,
-    satuan: "polybag",
-    stok: 0,
-    fotoUrl: null,
-    keterangan: "Tinggi ±40cm, okulasi, siap tanam. Stok menyusul.",
-    status: "Habis",
-  },
-  {
-    id: "CONTOH-2",
-    nama: "Bibit Alpukat Mentega",
-    harga: 25000,
-    satuan: "polybag",
-    stok: 0,
-    fotoUrl: null,
-    keterangan: "Sambung pucuk, sehat, siap tanam. Stok menyusul.",
-    status: "Habis",
-  },
-  {
-    id: "CONTOH-3",
-    nama: "Bibit Jambu Kristal",
-    harga: 20000,
-    satuan: "polybag",
-    stok: 0,
-    fotoUrl: null,
-    keterangan: "Cangkok unggul, cepat berbuah. Stok menyusul.",
-    status: "Habis",
-  },
-];

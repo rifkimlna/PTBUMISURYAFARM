@@ -16,7 +16,7 @@ export default function MutasiProdukPage() {
           <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Laporan Produk
         </Link>
         <h1 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Mutasi produk</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Riwayat mutasi stok per produk (masuk, keluar, dan penyesuaian) sesuai catatan stok
           <span className="whitespace-nowrap"> (dalam satuan)</span>
         </p>

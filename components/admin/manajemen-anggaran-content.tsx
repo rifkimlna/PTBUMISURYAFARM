@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
 import type { AnggaranDetailSnapshot } from "@/lib/anggaran-laporan-server";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 // Manajemen Anggaran — daftar anggaran asli + detail read-only + export.
 // Buat/ubah nilai memakai halaman Anggaran Laba Rugi; hapus memakai API
@@ -58,7 +59,7 @@ function rp(v: number) {
 
 export function ManajemenAnggaranContent() {
   return (
-    <Suspense fallback={<p className="py-10 text-center text-sm text-slate-400">Memuat Manajemen Anggaran...</p>}>
+    <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500">Memuat Manajemen Anggaran...</p>}>
       <ManajemenAnggaranIsi />
     </Suspense>
   );
@@ -66,6 +67,7 @@ export function ManajemenAnggaranContent() {
 
 function ManajemenAnggaranIsi() {
   const router = useRouter();
+  const { confirm } = useFeedback();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const paramId = searchParams.get("id");
@@ -160,7 +162,12 @@ function ManajemenAnggaranIsi() {
   };
 
   const hapus = async (id: string, label: string) => {
-    if (!window.confirm(`Hapus anggaran "${label}"?`)) return;
+    const ok = await confirm({
+      title: `Hapus anggaran "${label}"?`,
+      description: "Anggaran beserta rincian item dan riwayat pemantauannya akan dihapus permanen.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/keuangan/anggaran-laba-rugi/${id}`, {
         method: "DELETE",
@@ -246,7 +253,7 @@ function ManajemenAnggaranIsi() {
                     onClick={() => download("pdf")}
                     className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
-                    <FileText className="h-4 w-4 text-slate-400" />
+                    <FileText className="h-4 w-4 text-slate-500" />
                     {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                   </button>
                   <button
@@ -256,7 +263,7 @@ function ManajemenAnggaranIsi() {
                     onClick={() => download("xlsx")}
                     className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                   >
-                    <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                    <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                     {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                   </button>
                 </div>
@@ -266,7 +273,7 @@ function ManajemenAnggaranIsi() {
         </div>
 
         {detailLoading ? (
-          <p className="py-10 text-center text-sm text-slate-400">Memuat detail anggaran...</p>
+          <p className="py-10 text-center text-sm text-slate-500">Memuat detail anggaran...</p>
         ) : detailError ? (
           <p className="py-10 text-center text-sm text-red-600">{detailError}</p>
         ) : snap ? (
@@ -277,7 +284,7 @@ function ManajemenAnggaranIsi() {
                   <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
                   <p className="text-sm font-semibold text-slate-900">{snap.nama}</p>
                   <p className="text-xs text-slate-500">{snap.label}</p>
-                  <p className="text-xs text-slate-400">(dalam IDR)</p>
+                  <p className="text-xs text-slate-500">(dalam IDR)</p>
                 </div>
 
                 <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -295,14 +302,14 @@ function ManajemenAnggaranIsi() {
                       <TableRow className="bg-slate-50">
                         {snap.bulan.map((b) => (
                           <Fragment key={`sub-${b.tahun}-${b.bulan}`}>
-                            <TableHead className="text-right text-[11px] font-medium text-slate-500">Anggaran</TableHead>
-                            <TableHead className="text-right text-[11px] font-medium text-slate-500">Realisasi</TableHead>
-                            <TableHead className="text-right text-[11px] font-medium text-slate-500">Selisih</TableHead>
+                            <TableHead className="text-right text-xs font-medium text-slate-500">Anggaran</TableHead>
+                            <TableHead className="text-right text-xs font-medium text-slate-500">Realisasi</TableHead>
+                            <TableHead className="text-right text-xs font-medium text-slate-500">Selisih</TableHead>
                           </Fragment>
                         ))}
-                        <TableHead className="text-right text-[11px] font-medium text-slate-500">Anggaran</TableHead>
-                        <TableHead className="text-right text-[11px] font-medium text-slate-500">Realisasi</TableHead>
-                        <TableHead className="text-right text-[11px] font-medium text-slate-500">Selisih</TableHead>
+                        <TableHead className="text-right text-xs font-medium text-slate-500">Anggaran</TableHead>
+                        <TableHead className="text-right text-xs font-medium text-slate-500">Realisasi</TableHead>
+                        <TableHead className="text-right text-xs font-medium text-slate-500">Selisih</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -324,7 +331,7 @@ function ManajemenAnggaranIsi() {
                     </TableBody>
                   </Table>
                 </div>
-                <p className="text-[11px] text-slate-400">Selisih = Realisasi − Anggaran per bulan.</p>
+                <p className="text-xs text-slate-500">Selisih = Realisasi − Anggaran per bulan.</p>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -375,7 +382,7 @@ function ManajemenAnggaranIsi() {
           </Card>
         ) : null}
 
-        <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+        <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
           <Download className="h-3.5 w-3.5 shrink-0" />
           Detail, PDF, dan XLSX memakai sumber data anggaran yang sama sehingga angkanya identik.
         </p>
@@ -403,7 +410,7 @@ function ManajemenAnggaranIsi() {
         </CardHeader>
         <CardContent className="p-0">
           {budgets === null ? (
-            <p className="py-10 text-center text-sm text-slate-400">Memuat daftar anggaran...</p>
+            <p className="py-10 text-center text-sm text-slate-500">Memuat daftar anggaran...</p>
           ) : listError ? (
             <p className="py-10 text-center text-sm text-red-600">{listError}</p>
           ) : budgets.length === 0 ? (
@@ -432,11 +439,11 @@ function ManajemenAnggaranIsi() {
                     <TableRow key={b.id}>
                       <TableCell className="text-xs font-medium text-slate-900">{b.nama}</TableCell>
                       <TableCell className="whitespace-nowrap text-xs text-slate-600">
-                        {labelPeriode(b)} <span className="text-slate-400">· {b.durasi} bulan</span>
+                        {labelPeriode(b)} <span className="text-slate-500">· {b.durasi} bulan</span>
                       </TableCell>
                       <TableCell className="text-xs text-slate-600">
                         {b.createdBy?.nama ?? "—"}
-                        <span className="block text-[11px] text-slate-400">{fmtTgl(b.updatedAt)}</span>
+                        <span className="block text-xs text-slate-500">{fmtTgl(b.updatedAt)}</span>
                       </TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-1.5">
@@ -480,7 +487,7 @@ function ManajemenAnggaranIsi() {
 }
 
 function Sel({ v }: { v: number }) {
-  if (Math.round(Number(v) || 0) === 0) return <span className="text-slate-300">—</span>;
+  if (Math.round(Number(v) || 0) === 0) return <span className="text-slate-500">—</span>;
   return <>{rp(v)}</>;
 }
 
@@ -494,7 +501,7 @@ function GrupRows({ judul, akun, nBulan }: { judul: string; akun: AnggaranDetail
       </TableRow>
       {akun.length === 0 ? (
         <TableRow>
-          <TableCell colSpan={nBulan * 3 + 4} className="py-3 text-center text-xs text-slate-400">
+          <TableCell colSpan={nBulan * 3 + 4} className="py-3 text-center text-xs text-slate-500">
             Tidak ada akun pada bagian ini
           </TableCell>
         </TableRow>
@@ -502,8 +509,8 @@ function GrupRows({ judul, akun, nBulan }: { judul: string; akun: AnggaranDetail
         akun.map((a) => (
           <TableRow key={`${a.kode}|${a.nama}`}>
             <TableCell className="pl-6 text-xs text-slate-700">
-              <span className="font-mono text-[11px] text-slate-400">{a.kode}</span>
-              <span className="mx-1.5 text-slate-300">·</span>
+              <span className="font-mono text-xs text-slate-500">{a.kode}</span>
+              <span className="mx-1.5 text-slate-500">·</span>
               {a.nama}
             </TableCell>
             {a.bulan.map((_, i) => (

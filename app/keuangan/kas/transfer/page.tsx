@@ -15,7 +15,7 @@ export default function TransferUangPage() {
           <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Kas & Bank
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Transfer Uang</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Pindah dana antar Kas, Bank, dan Tabungan PT Bumi Surya Farm
         </p>
       </div>

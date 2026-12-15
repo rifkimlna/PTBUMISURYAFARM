@@ -210,7 +210,7 @@ export default async function DetailKontakPage({
             <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Kontak
           </Link>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{kontak.nama}</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             <Badge variant={tipeVariant}>{tipeLabel}</Badge>
             {kontak.tipe === "PELANGGAN" && !pelanggan && (
               <span className="ml-2 text-xs text-amber-600">Belum ada data Pelanggan di Penjualan</span>
@@ -252,7 +252,7 @@ export default async function DetailKontakPage({
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
           {rows.map((r) => (
             <div key={r.label} className={r.label === "Alamat" || r.label === "Catatan" ? "sm:col-span-2" : ""}>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">{r.label}</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">{r.label}</div>
               <div className="mt-0.5 text-sm text-slate-700 whitespace-pre-line">{r.value}</div>
             </div>
           ))}
@@ -263,25 +263,25 @@ export default async function DetailKontakPage({
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Total tagihan</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Total tagihan</div>
             <div className="mt-1 text-lg font-semibold tracking-tight">Rp {formatRupiah(totalTagihan)}</div>
-            <div className="mt-0.5 text-xs text-slate-400">
+            <div className="mt-0.5 text-xs text-slate-500">
               {kontak.tipe === "PELANGGAN" ? "Piutang" : kontak.tipe === "SUPPLIER" ? "Utang" : "Hutang & Piutang"} atas nama ini
             </div>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Sisa terbuka</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Sisa terbuka</div>
             <div className="mt-1 text-lg font-semibold tracking-tight">Rp {formatRupiah(sisaTerbuka)}</div>
-            <div className="mt-0.5 text-xs text-slate-400">Belum lunas + lunas sebagian</div>
+            <div className="mt-0.5 text-xs text-slate-500">Belum lunas + lunas sebagian</div>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Dokumen & pengiriman</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Dokumen & pengiriman</div>
             <div className="mt-1 text-lg font-semibold tracking-tight">{jumlahDokumen}</div>
-            <div className="mt-0.5 text-xs text-slate-400">Dari modul Penjualan / Pembelian</div>
+            <div className="mt-0.5 text-xs text-slate-500">Dari modul Penjualan / Pembelian</div>
           </CardContent>
         </Card>
       </div>
@@ -478,7 +478,7 @@ export default async function DetailKontakPage({
 
       {totalTagihan === 0 && jumlahDokumen === 0 && biaya.length === 0 && (
         <Card className="border-dashed border-slate-200">
-          <CardContent className="p-6 text-center text-sm text-slate-400">
+          <CardContent className="p-6 text-center text-sm text-slate-500">
             Belum ada transaksi Penjualan, Pembelian, atau Biaya atas nama kontak ini.
             {kontak.tipe === "PELANGGAN" && !pelanggan && " Tambahkan pelanggan ini di form Penjualan, atau sinkronkan dari halaman Kontak."}
             {kontak.tipe === "SUPPLIER" && !supplier && " Tambahkan supplier ini di form Pembelian, atau sinkronkan dari halaman Kontak."}

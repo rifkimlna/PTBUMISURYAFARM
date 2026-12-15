@@ -119,7 +119,7 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
           Detail Akun {meta.kode} - {meta.nama}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           {totalTransaksi} transaksi tercatat
         </p>
       </div>
@@ -133,9 +133,9 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
 
       <Card className="border-slate-200 bg-slate-900 text-white">
         <CardContent className="p-6">
-          <p className="text-xs font-medium tracking-wide text-slate-400">SALDO {meta.nama.toUpperCase()} SAAT INI</p>
+          <p className="text-xs font-medium tracking-wide text-slate-500">SALDO {meta.nama.toUpperCase()} SAAT INI</p>
           <p className="mt-2 text-3xl font-semibold tracking-tight">Rp {formatRupiah(saldo)}</p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Masuk Rp {formatRupiah(uangMasuk + transferMasuk)} · Keluar Rp{" "}
             {formatRupiah(uangKeluar + transferKeluar)}
           </p>
@@ -189,13 +189,13 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
                         <TableCell className="text-xs text-slate-500">{formatDate(t.tanggal)}</TableCell>
                         <TableCell className="text-xs text-slate-500">{t.noTransaksi || "—"}</TableCell>
                         <TableCell>
-                          <Badge variant={t.tipe === "PEMASUKAN" ? "sehat" : "outline"} className="text-[11px]">
+                          <Badge variant={t.tipe === "PEMASUKAN" ? "sehat" : "outline"} className="text-xs">
                             {t.tipe}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="text-sm text-slate-700">{t.kodeAkun ? `${t.kodeAkun} - ` : ""}{t.kategori}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-xs text-slate-500">
                             {[t.pihak, t.deskripsi || t.keterangan, arah].filter(Boolean).join(" · ")}
                             {(t._count.bukti ?? 0) > 0 && ` · ${t._count.bukti} lampiran`}
                           </div>

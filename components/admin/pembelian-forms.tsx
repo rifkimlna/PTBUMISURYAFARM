@@ -527,7 +527,7 @@ export function ItemsTable({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 w-7 shrink-0 rounded-full p-0 text-slate-400 hover:text-red-600"
+                className="h-7 w-7 shrink-0 rounded-full p-0 text-slate-500 hover:text-red-600"
                 onClick={() => setItems(items.filter((x) => x.key !== it.key))}
                 title="Hapus baris"
                 disabled={locked || items.length <= 1}
@@ -538,7 +538,7 @@ export function ItemsTable({
 </div>
         ))}
         {locked && (
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700">
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
             Rincian dikunci karena utang faktur ini sudah ada pembayaran tercatat.
           </p>
         )}
@@ -619,17 +619,17 @@ export function LampiranUploader({
           {value.map((item) => (
             <li key={item.key} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 <span className="truncate">{item.fileName}</span>
               </div>
-              <Button type="button" variant="ghost" size="sm" className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-400 hover:text-red-600" onClick={() => onRemove(item.key)} title="Hapus dari daftar">
+              <Button type="button" variant="ghost" size="sm" className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-500 hover:text-red-600" onClick={() => onRemove(item.key)} title="Hapus dari daftar">
                 <X className="h-3 w-3" />
               </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-slate-400">Belum ada lampiran</p>
+        <p className="text-xs text-slate-500">Belum ada lampiran</p>
       )}
     </div>
   );
@@ -772,7 +772,7 @@ export function FakturForm({ initial, title, subtitle, referensiIds, asalLabel }
                 {asalLabel || subtitle || "Tagihan dari supplier. Tersimpan sebagai utang (2101 - Utang Usaha) — Kas & Bank tercatat saat supplier dibayar."}
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
               {isEdit && initial?.noFaktur ? `No. ${initial.noFaktur}` : "No. Faktur: otomatis (FB-...)"}
             </span>
           </div>
@@ -830,7 +830,7 @@ export function FakturForm({ initial, title, subtitle, referensiIds, asalLabel }
                 ))}
               </Select>
               {!header.syarat.trim() && (
-                <p className="text-[11px] text-red-600">Syarat pembayaran wajib dipilih sebelum menyimpan.</p>
+                <p className="text-xs text-red-600">Syarat pembayaran wajib dipilih sebelum menyimpan.</p>
               )}
             </Field>
             <Field label="Gudang">
@@ -841,7 +841,7 @@ export function FakturForm({ initial, title, subtitle, referensiIds, asalLabel }
             </Field>
           </div>
           <ItemsTable items={items} setItems={setItems} locked={initial?.lockedTotal ?? false} showAkun />
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             Akun debit per baris: pilih akun Persediaan untuk barang yang masuk stok, atau akun Beban untuk
             pengeluaran. Tidak ada pemaksaan ke akun 5402.
           </p>
@@ -869,7 +869,7 @@ export function FakturForm({ initial, title, subtitle, referensiIds, asalLabel }
                   <span>Total</span>
                   <span className="tabular-nums">Rp {formatRupiah(subtotal)}</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-slate-400">
+                <p className="text-xs leading-relaxed text-slate-500">
                   Belum dibayar: debit persediaan/beban per baris, kredit 2101 - Utang Usaha. Kas/Bank berkurang saat
                   pembayaran di Hutang & Piutang.
                 </p>
@@ -1105,7 +1105,7 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
                 Dibuat berdasarkan faktur pembelian yang sudah ada. Tidak membuat utang atau Kas & Bank baru.
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
               No. Tukar Faktur: otomatis (TF-B-...)
             </span>
           </div>
@@ -1128,7 +1128,7 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
                 }}
               />
               {isEdit && (
-                <p className="mt-1.5 text-[11px] text-slate-400">Supplier dikunci agar rujukan faktur tetap konsisten.</p>
+                <p className="mt-1.5 text-xs text-slate-500">Supplier dikunci agar rujukan faktur tetap konsisten.</p>
               )}
             </div>
           </div>
@@ -1167,7 +1167,7 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
                 ))}
               </Select>
               {syaratKosong && (
-                <p className="text-[11px] text-red-600">Syarat pembayaran wajib dipilih sebelum menyimpan.</p>
+                <p className="text-xs text-red-600">Syarat pembayaran wajib dipilih sebelum menyimpan.</p>
               )}
             </Field>
           </div>
@@ -1185,10 +1185,10 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
                   onClick={() => setDropdownBuka((v) => !v)}
                   className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm hover:bg-slate-50"
                 >
-                  <span className={dipilih.length ? "text-slate-900" : "text-slate-400"}>
+                  <span className={dipilih.length ? "text-slate-900" : "text-slate-500"}>
                     {dipilih.length ? `${dipilih.length} faktur dipilih` : "Pilih faktur..."}
                   </span>
-                  <span className="text-xs text-slate-400">{dropdownBuka ? "▲" : "▼"}</span>
+                  <span className="text-xs text-slate-500">{dropdownBuka ? "▲" : "▼"}</span>
                 </button>
                 {dropdownBuka && (
                   <div className="absolute z-20 mt-1 w-full rounded-lg border border-slate-200 bg-white shadow-lg">
@@ -1205,9 +1205,9 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
                       </Button>
                     </div>
                     <div className="max-h-72 overflow-y-auto p-2">
-                      {memuat && <p className="py-4 text-center text-xs text-slate-400">Memuat faktur...</p>}
+                      {memuat && <p className="py-4 text-center text-xs text-slate-500">Memuat faktur...</p>}
                       {!memuat && daftarTampil.length === 0 && (
-                        <p className="py-4 text-center text-xs text-slate-400">Tidak ada utang yang tersedia</p>
+                        <p className="py-4 text-center text-xs text-slate-500">Tidak ada utang yang tersedia</p>
                       )}
                       {daftarTampil.map((d) => {
                         const checked = dipilih.includes(d.id);
@@ -1247,7 +1247,7 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
             {/* Tabel detail faktur terpilih: jumlah + sisa tagihan. */}
             <div className="overflow-x-auto p-4">
               {dipilih.length === 0 ? (
-                <p className="py-2 text-center text-xs text-slate-400">Belum ada faktur dipilih</p>
+                <p className="py-2 text-center text-xs text-slate-500">Belum ada faktur dipilih</p>
               ) : (
                 <table className="w-full min-w-[560px] text-left text-xs">
                   <thead>

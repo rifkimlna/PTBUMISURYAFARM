@@ -12,6 +12,7 @@ import { Plus, Search, Users, UserPlus, RefreshCw, AlertCircle, CheckCircle } fr
 import { formatRupiah } from "@/lib/utils";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 type KaryawanRow = {
   id: string;
@@ -81,6 +82,7 @@ export function KaryawanContent({
   karyawan: KaryawanRow[];
   pelamarMagang: PelamarMagangRow[];
 }) {
+  const { notify } = useFeedback();
   const [tab, setTab] = useState<"KARYAWAN" | "PELAMAR_MAGANG">("KARYAWAN");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"nama" | "terbaru" | "kode">("nama");
@@ -123,7 +125,7 @@ export function KaryawanContent({
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 flex items-center gap-2">
             <Users className="h-5 w-5" /> Kelola Karyawan
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             {tab === "KARYAWAN"
               ? "Data karyawan terdaftar di master Kontak (sinkron dari pelamar magang yang diterima)."
               : "Pelamar magang status DITERIMA yang belum tersinkron ke master Kontak."}
@@ -164,7 +166,7 @@ export function KaryawanContent({
         >
           <UserPlus className="h-3.5 w-3.5 inline" /> Pelamar Magang · {pelamarBelumSync.length}
           {pelamarBelumSync.length > 0 && (
-            <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
+            <span className="ml-1.5 rounded-full bg-red-500 px-1.5 py-0.5 text-xs font-bold text-white">
               Perlu Sync
             </span>
           )}
@@ -176,7 +178,7 @@ export function KaryawanContent({
         <CardContent className="p-4">
           <div className="flex flex-col gap-2 border-b border-slate-100 p-4 sm:flex-row">
             <div className="relative sm:max-w-xs sm:flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -190,7 +192,7 @@ export function KaryawanContent({
                   onClick={() => setSearch("")}
                   title="Bersihkan pencarian"
                   aria-label="Bersihkan pencarian"
-                  className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
@@ -227,19 +229,19 @@ export function KaryawanContent({
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="rounded-lg bg-slate-50 px-3 py-2">
-                          <div className="text-[11px] text-slate-400">Lokasi</div>
+                          <div className="text-xs text-slate-500">Lokasi</div>
                           <div className="font-medium truncate">{dash(k.lokasiKerja)}</div>
                         </div>
                         <div className="rounded-lg bg-slate-50 px-3 py-2">
-                          <div className="text-[11px] text-slate-400">Masuk</div>
+                          <div className="text-xs text-slate-500">Masuk</div>
                           <div className="font-medium">{formatTanggal(k.tanggalMasuk)}</div>
                         </div>
                         <div className="rounded-lg bg-slate-50 px-3 py-2 col-span-2">
-                          <div className="text-[11px] text-slate-400">Kontak</div>
+                          <div className="text-xs text-slate-500">Kontak</div>
                           <div className="font-medium truncate">{dash(k.noHp)} • {dash(k.email)}</div>
                         </div>
                         <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 col-span-2">
-                          <div className="text-[11px] text-emerald-700">Gaji Pokok</div>
+                          <div className="text-xs text-emerald-700">Gaji Pokok</div>
                           <div className="font-semibold text-emerald-900">{k.gajiPokok == null ? "—" : `Rp ${formatRupiah(k.gajiPokok)}`}</div>
                         </div>
                       </div>
@@ -297,7 +299,7 @@ export function KaryawanContent({
                             <TableCell className="text-sm max-w-[180px] truncate" title={k.email ?? ""}>{dash(k.email)}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{formatTanggal(k.tanggalMasuk)}</TableCell>
                             <TableCell className="text-right text-sm font-semibold whitespace-nowrap">
-                              {k.gajiPokok == null ? <span className="font-normal text-slate-300">—</span> : `Rp ${formatRupiah(k.gajiPokok)}`}
+                              {k.gajiPokok == null ? <span className="font-normal text-slate-500">—</span> : `Rp ${formatRupiah(k.gajiPokok)}`}
                             </TableCell>
                           </TableRow>
                         ))
@@ -321,7 +323,7 @@ export function KaryawanContent({
                       {pelamarBelumSync.length > 0 ? "Tidak ada pelamar yang cocok dengan filter" : "Tidak ada pelamar magang yang perlu disinkronkan."}
                     </p>
                     {pelamarBelumSync.length === 0 && (
-                      <p className="mt-1 text-xs text-slate-400">Semua pelamar magang DITERIMA sudah tersinkron ke master Kontak.</p>
+                      <p className="mt-1 text-xs text-slate-500">Semua pelamar magang DITERIMA sudah tersinkron ke master Kontak.</p>
                     )}
                   </div>
                 ) : (
@@ -338,15 +340,15 @@ export function KaryawanContent({
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="rounded-lg bg-slate-50 px-3 py-2">
-                          <div className="text-[11px] text-slate-400">Email</div>
+                          <div className="text-xs text-slate-500">Email</div>
                           <div className="font-medium truncate">{dash(p.email)}</div>
                         </div>
                         <div className="rounded-lg bg-slate-50 px-3 py-2">
-                          <div className="text-[11px] text-slate-400">WhatsApp</div>
+                          <div className="text-xs text-slate-500">WhatsApp</div>
                           <div className="font-medium">{dash(p.wa)}</div>
                         </div>
                         <div className="rounded-lg bg-slate-50 px-3 py-2 col-span-2">
-                          <div className="text-[11px] text-slate-400">Tanggal Daftar</div>
+                          <div className="text-xs text-slate-500">Tanggal Daftar</div>
                           <div className="font-medium">{formatTanggal(p.createdAt)}</div>
                         </div>
                       </div>
@@ -360,7 +362,12 @@ export function KaryawanContent({
                           variant="outline"
                           size="sm"
                           className="rounded-full bg-green-700 text-white hover:bg-green-800 cursor-pointer flex-1"
-                          onClick={() => alert("Sync ke Kontak akan dilakukan via API /api/karir/pelamar/[id] dengan status DITERIMA")}
+                          onClick={() =>
+                            notify(
+                              "Pelamar berstatus DITERIMA akan tersinkron ke Kontak saat status diubah di halaman Karir.",
+                              "info"
+                            )
+                          }
                         >
                           Sync ke Kontak
                         </Button>
@@ -397,7 +404,7 @@ export function KaryawanContent({
                                 {pelamarBelumSync.length > 0 ? "Tidak ada pelamar yang cocok dengan filter" : "Tidak ada pelamar magang yang perlu disinkronkan."}
                               </p>
                               {pelamarBelumSync.length === 0 && (
-                                <p className="mt-1 text-xs text-slate-400">Semua pelamar magang DITERIMA sudah tersinkron ke master Kontak.</p>
+                                <p className="mt-1 text-xs text-slate-500">Semua pelamar magang DITERIMA sudah tersinkron ke master Kontak.</p>
                               )}
                             </div>
                           </TableCell>
@@ -424,7 +431,12 @@ export function KaryawanContent({
                                 variant="outline"
                                 size="sm"
                                 className="rounded-full bg-green-700 text-white hover:bg-green-800 cursor-pointer"
-                                onClick={() => alert("Sync ke Kontak dilakukan otomatis saat status diubah ke DITERIMA di halaman Karir (Admin).")}
+                                onClick={() =>
+                                  notify(
+                                    "Pelamar sudah diterima. Sinkronisasi ke Kontak dilakukan otomatis saat status diubah ke DITERIMA di halaman Karir.",
+                                    "info"
+                                  )
+                                }
                               >
                                 Sudah Diterima
                               </Button>
@@ -439,7 +451,7 @@ export function KaryawanContent({
             </div>
           )}
 
-          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
             {tab === "KARYAWAN"
               ? `${karyawanFiltered.length} dari ${karyawan.length} karyawan`
               : `${pelamarFiltered.length} dari ${pelamarBelumSync.length} pelamar magang (status DITERIMA)`}

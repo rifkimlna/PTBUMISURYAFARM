@@ -213,10 +213,10 @@ export function PetugasLapanganMinimal({
         <CardContent className="p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="text-sm font-semibold tracking-tight text-slate-900">Riwayat Panen</div>
-            <div className="text-xs text-slate-400">{riwayatPanen.length} kali</div>
+            <div className="text-xs text-slate-500">{riwayatPanen.length} kali</div>
           </div>
           {riwayatPanen.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
+            <div className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
               Belum ada panen tercatat untuk pohon ini
             </div>
           ) : (
@@ -295,7 +295,7 @@ export function PetugasLapanganMinimal({
           <div className="space-y-3">
             <Textarea value={gejala} onChange={(e) => setGejala(e.target.value)} placeholder="Gejala: daun menguning..." rows={2} className="text-sm" />
             <Textarea value={tindakan} onChange={(e) => setTindakan(e.target.value)} placeholder="Tindakan: semprot..." rows={2} className="text-sm" />
-            <p className="text-xs text-slate-400">Kosongkan jika hanya update panen/pupuk</p>
+            <p className="text-xs text-slate-500">Kosongkan jika hanya update panen/pupuk</p>
           </div>
         </CardContent>
       </Card>

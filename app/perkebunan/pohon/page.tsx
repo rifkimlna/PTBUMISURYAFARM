@@ -122,7 +122,7 @@ export default async function DataPohonPage({ searchParams }: { searchParams: Pr
           </Link>
           <div className="min-w-0">
             <h1 className="text-base sm:text-xl font-semibold tracking-tight text-slate-900 truncate">Data Pohon</h1>
-            <p className="text-[11px] sm:text-sm text-slate-500">{total} pohon</p>
+            <p className="text-xs sm:text-sm text-slate-500">{total} pohon</p>
           </div>
         </div>
         <Link href="/perkebunan/pohon/tambah" className="shrink-0 ml-auto">

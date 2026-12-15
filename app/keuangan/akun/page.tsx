@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 type UserItem = {
   id: string;
@@ -24,6 +25,7 @@ const roleBadgeColor: Record<string, string> = {
 };
 
 export default function KeuanganAkunPage() {
+  const { confirm, notify } = useFeedback();
   const [users, setUsers] = useState<UserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -81,7 +83,7 @@ export default function KeuanganAkunPage() {
       const url = editingUser ? `/api/keuangan/akun/${editingUser.id}` : "/api/keuangan/akun";
       const method = editingUser ? "PATCH" : "POST";
 
-      const payload: Record<string, any> = { nama, email, role };
+      const payload: { nama: string; email: string; role: UserItem["role"]; password?: string } = { nama, email, role };
       if (!editingUser || password) {
         payload.password = password || "password123";
       }
@@ -110,7 +112,12 @@ export default function KeuanganAkunPage() {
   };
 
   const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Hapus akun ${name}?`)) return;
+    const ok = await confirm({
+      title: `Hapus akun ${name}?`,
+      description: "Akun ini tidak akan bisa dipakai untuk login lagi.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/keuangan/akun/${id}`, {
         method: "DELETE",
@@ -120,10 +127,10 @@ export default function KeuanganAkunPage() {
       if (json?.success) {
         loadUsers();
       } else {
-        alert(json?.message || "Gagal menghapus");
+        notify(json?.message || "Gagal menghapus", "error");
       }
     } catch {
-      alert("Gagal menghapus");
+      notify("Gagal menghapus", "error");
     }
   };
 
@@ -151,12 +158,12 @@ export default function KeuanganAkunPage() {
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-900">{u.nama}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${roleBadgeColor[u.role] || "bg-slate-600 text-white"}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${roleBadgeColor[u.role] || "bg-slate-600 text-white"}`}>
                       {u.role}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500">{u.email}</p>
-                  <p className="text-[10px] text-slate-400">Dibuat: {new Date(u.createdAt).toLocaleDateString("id-ID")}</p>
+                  <p className="text-xs text-slate-500">Dibuat: {new Date(u.createdAt).toLocaleDateString("id-ID")}</p>
                 </div>
                 <div className="flex gap-2 pt-2 border-t border-slate-100">
                   <Button variant="outline" size="sm" onClick={() => openEdit(u)} className="rounded-full flex-1 cursor-pointer text-xs">
@@ -197,7 +204,7 @@ export default function KeuanganAkunPage() {
                 <Label>Role Akses</Label>
                 <select
                   value={role}
-                  onChange={(e) => setRole(e.target.value as any)}
+                  onChange={(e) => setRole(e.target.value as UserItem["role"])}
                   className="flex h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm cursor-pointer"
                 >
                   <option value="SUPER_ADMIN">SUPER_ADMIN (Full Akses)</option>

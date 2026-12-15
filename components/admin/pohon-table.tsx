@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { QrCode, Eye, Pencil, Trash2, MapPin } from "lucide-react";
 import { QrModal } from "./qr-modal";
 import { isRealFotoUrl } from "@/lib/utils";
+import { useFeedback } from "@/components/ui/feedback-provider";
 import { klasifikasiUkuran, labelKategori, phLabel } from "@/lib/klasifikasi-pohon";
 import Link from "next/link";
 
@@ -43,7 +44,7 @@ function UkuranBadge({ tinggi }: { tinggi?: number | string | null }) {
     BESAR: "bg-emerald-100 text-emerald-800",
     BELUM_UKUR: "bg-slate-100 text-slate-500",
   };
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${styles[k]}`}>{labelKategori(k)}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${styles[k]}`}>{labelKategori(k)}</span>;
 }
 
 function StatusBadge({ s }: { s: string }) {
@@ -64,9 +65,15 @@ function hitungUsia(tanggalTanam: string) {
 
 function HapusButton({ id, className }: { id: string; className?: string }) {
   const router = useRouter();
+  const { confirm, notify } = useFeedback();
   const [loading, setLoading] = useState(false);
   async function hapus() {
-    if (!window.confirm(`Hapus pohon ${id}? Data dan riwayat ikut terhapus.`)) return;
+    const ok = await confirm({
+      title: `Hapus pohon ${id}?`,
+      description: "Data pohon beserta seluruh riwayat dan catatan panennya ikut terhapus dan tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
@@ -78,7 +85,7 @@ function HapusButton({ id, className }: { id: string; className?: string }) {
       if (!res.ok) throw new Error(j.message || j.error || "Gagal hapus");
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal hapus");
+      notify(e instanceof Error ? e.message : "Gagal hapus", "error");
     } finally {
       setLoading(false);
     }
@@ -106,7 +113,7 @@ function PohonCard({ p, onQr }: { p: Pohon; onQr: (id: string) => void }) {
   const hasGeotag = isRealFotoUrl(p.fotoGeotagUrl);
   const tinggiTxt = p.tinggiM != null ? `${Number(p.tinggiM).toFixed(2)}m` : "Belum ukur";
   const ph = p.phTanah != null && p.phTanah !== "" ? `${Number(p.phTanah).toFixed(1)} (${phLabel(Number(p.phTanah))})` : "-";
-  const aksi = "flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-[10px] font-medium cursor-pointer border-slate-200";
+  const aksi = "flex flex-col items-center justify-center gap-0.5 h-11 rounded-xl text-xs font-medium cursor-pointer border-slate-200";
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
       <div className="flex gap-3 min-w-0">
@@ -115,29 +122,29 @@ function PohonCard({ p, onQr }: { p: Pohon; onQr: (id: string) => void }) {
             <img src={p.fotoGeotagUrl!} alt={p.namaPohon || p.id} className="h-full w-full object-cover" loading="lazy" />
           </a>
         ) : (
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center text-[10px] font-medium text-slate-400">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-center text-xs font-medium text-slate-500">
             Tanpa<br />foto
           </div>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <div className="font-mono text-[11px] font-bold tracking-tight text-slate-500 truncate">{p.id}</div>
+            <div className="font-mono text-xs font-bold tracking-tight text-slate-500 truncate">{p.id}</div>
             <span className="ml-auto shrink-0"><StatusBadge s={p.status} /></span>
           </div>
           <div className="text-sm font-semibold tracking-tight text-slate-900 truncate leading-snug">{p.namaPohon || p.varietas}</div>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500 truncate">
+          <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 truncate">
             <span className="shrink-0 rounded-full bg-slate-100 px-2 py-px font-medium">{p.lokasiBlok}</span>
             <span className="truncate">{p.varietas} • {usia}</span>
             <UkuranBadge tinggi={p.tinggiM} />
           </div>
-          <div className="mt-1 text-[11px] text-slate-500 truncate">📏 {tinggiTxt}{p.lingkarBatangCm ? ` • Ø ${Number(p.lingkarBatangCm).toFixed(0)}cm` : ""} • 🧪 pH {ph}</div>
-          <div className="mt-1 flex items-center gap-2 text-[11px] truncate">
+          <div className="mt-1 text-xs text-slate-500 truncate">📏 {tinggiTxt}{p.lingkarBatangCm ? ` • Ø ${Number(p.lingkarBatangCm).toFixed(0)}cm` : ""} • 🧪 pH {ph}</div>
+          <div className="mt-1 flex items-center gap-2 text-xs truncate">
             <span className="font-semibold text-emerald-700 truncate">{hasil}</span>
-            <span className="text-slate-300 shrink-0">|</span>
+            <span className="text-slate-500 shrink-0">|</span>
             <span className="text-slate-500 shrink-0">{riwayatCount} riwayat</span>
             {p.koordinat && (
               <>
-                <span className="text-slate-300 shrink-0">|</span>
+                <span className="text-slate-500 shrink-0">|</span>
                 <a href={`https://maps.google.com/?q=${encodeURIComponent(p.koordinat)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-0.5 font-medium text-emerald-700">
                   <MapPin className="h-3 w-3 shrink-0" />
                   <span className="truncate">Lokasi</span>
@@ -224,8 +231,8 @@ export function PohonTable({ data }: { data: Pohon[] }) {
                       </TableCell>
                       <TableCell className="text-sm text-slate-700 whitespace-nowrap">{p.varietas || "-"}</TableCell>
                       <TableCell className="whitespace-nowrap"><UkuranBadge tinggi={p.tinggiM} /></TableCell>
-                      <TableCell className="text-xs text-slate-600 whitespace-nowrap">{p.tinggiM != null ? `${Number(p.tinggiM).toFixed(2)}m` : <span className="text-slate-400">-</span>}</TableCell>
-                      <TableCell className="text-xs text-slate-600 whitespace-nowrap">{p.phTanah != null && p.phTanah !== "" ? `${Number(p.phTanah).toFixed(1)}` : <span className="text-slate-400">-</span>}</TableCell>
+                      <TableCell className="text-xs text-slate-600 whitespace-nowrap">{p.tinggiM != null ? `${Number(p.tinggiM).toFixed(2)}m` : <span className="text-slate-500">-</span>}</TableCell>
+                      <TableCell className="text-xs text-slate-600 whitespace-nowrap">{p.phTanah != null && p.phTanah !== "" ? `${Number(p.phTanah).toFixed(1)}` : <span className="text-slate-500">-</span>}</TableCell>
                       <TableCell className="text-xs text-slate-600 whitespace-nowrap">
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium">{riwayatCount} riwayat</span>
                       </TableCell>
@@ -234,7 +241,7 @@ export function PohonTable({ data }: { data: Pohon[] }) {
                         {isRealFotoUrl(p.fotoGeotagUrl) ? (
                           <a href={p.fotoGeotagUrl} target="_blank" className="inline-flex items-center gap-1.5 cursor-pointer">
                             <img src={p.fotoGeotagUrl} alt="geotag" className="h-8 w-8 rounded object-cover border border-emerald-200" />
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${p.geotagSource === "GPS" ? "bg-green-100 text-green-700" : p.geotagSource === "EXIF" ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"}`}>{p.geotagSource || "GPS"}</span>
+                            <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${p.geotagSource === "GPS" ? "bg-green-100 text-green-700" : p.geotagSource === "EXIF" ? "bg-blue-100 text-blue-700" : "bg-amber-100 text-amber-700"}`}>{p.geotagSource || "GPS"}</span>
                           </a>
                         ) : <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">Tanpa foto</span>}
                       </TableCell>

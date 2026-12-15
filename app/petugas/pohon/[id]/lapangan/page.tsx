@@ -45,7 +45,7 @@ export default async function PetugasLapanganPage({ params }: { params: Promise<
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-mono text-[11px] font-bold tracking-widest text-slate-500 bg-slate-50 border border-slate-200 px-2 py-1 rounded-full">{pohon.id}</span>
+              <span className="font-mono text-xs font-bold tracking-widest text-slate-500 bg-slate-50 border border-slate-200 px-2 py-1 rounded-full">{pohon.id}</span>
               <Badge variant={pohon.status === "SEHAT" ? "sehat" : pohon.status === "PERLU_PERHATIAN" ? "perhatian" : pohon.status === "SAKIT" ? "sakit" : "secondary"} className="shrink-0">{pohon.status}</Badge>
             </div>
             <h1 className="mt-2 text-[18px] font-semibold tracking-tight text-slate-900 leading-tight truncate">{pohon.namaPohon || pohon.varietas}</h1>
@@ -68,7 +68,7 @@ export default async function PetugasLapanganPage({ params }: { params: Promise<
             {pohon.phTanah != null && <span className="rounded-full bg-amber-50 border border-amber-100 px-2.5 py-1 font-medium text-amber-800">🧪 pH {Number(pohon.phTanah).toFixed(1)}</span>}
           </div>
         ) : null}
-        <p className="mt-3 text-[11px] leading-relaxed text-slate-500">Fokus update di bawah — panen, ukur, pupuk & obat. Tersimpan otomatis ke data global perkebunan.</p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-500">Fokus update di bawah — panen, ukur, pupuk & obat. Tersimpan otomatis ke data global perkebunan.</p>
       </div>
 
       <PetugasLapanganMinimal

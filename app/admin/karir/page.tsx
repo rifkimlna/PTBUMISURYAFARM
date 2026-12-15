@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 type Lowongan = {
   id: string;
@@ -53,6 +54,7 @@ const statusColor: Record<string, string> = {
 };
 
 export default function AdminKarirPage() {
+  const { confirm, notify } = useFeedback();
   const [view, setView] = useState<"LOWONGAN" | "PELAMAR">("LOWONGAN");
   const [lowongan, setLowongan] = useState<Lowongan[]>([]);
   const [pelamar, setPelamar] = useState<Pelamar[]>([]);
@@ -110,10 +112,20 @@ export default function AdminKarirPage() {
   };
 
   const hapusLowongan = async (id: string) => {
-    if (!confirm("Hapus lowongan ini beserta semua pelamarnya?")) return;
-    await fetch(`/api/karir/lowongan/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
-    loadLowongan();
-    loadPelamar();
+    const ok = await confirm({
+      title: "Hapus lowongan ini?",
+      description: "Lowongan beserta semua pelamar yang melamar akan dihapus permanen.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
+    try {
+      const res = await fetch(`/api/karir/lowongan/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
+      if (!res.ok) throw new Error("Gagal menghapus lowongan");
+      loadLowongan();
+      loadPelamar();
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Gagal menghapus lowongan", "error");
+    }
   };
 
   const ubahStatus = async (id: string, status: string) => {
@@ -126,9 +138,19 @@ export default function AdminKarirPage() {
   };
 
   const hapusPelamar = async (id: string) => {
-    if (!confirm("Hapus pelamar ini?")) return;
-    await fetch(`/api/karir/pelamar/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
-    loadPelamar();
+    const ok = await confirm({
+      title: "Hapus pelamar ini?",
+      description: "Data pelamar, termasuk tautan CV-nya, akan dihapus permanen.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
+    try {
+      const res = await fetch(`/api/karir/pelamar/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
+      if (!res.ok) throw new Error("Gagal menghapus pelamar");
+      loadPelamar();
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Gagal menghapus pelamar", "error");
+    }
   };
 
   const inputCls = "rounded-lg";
@@ -226,16 +248,16 @@ export default function AdminKarirPage() {
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-slate-900">{l.judul}</span>
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold text-white ${l.tipe === "KERJA" ? "bg-green-800" : "bg-amber-500"}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-xs font-bold text-white ${l.tipe === "KERJA" ? "bg-green-800" : "bg-amber-500"}`}>
                         {l.tipe === "KERJA" ? "PEKERJAAN" : "MAGANG"}
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs text-slate-500">{l.divisi} • {l.lokasi}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold text-white ${l.isActive ? "bg-green-700" : "bg-slate-400"}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-xs font-bold text-white ${l.isActive ? "bg-green-700" : "bg-slate-400"}`}>
                         {l.isActive ? "AKTIF" : "NONAKTIF"}
                       </span>
-                      <span className="rounded-md bg-slate-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                      <span className="rounded-md bg-slate-600 px-2 py-0.5 text-xs font-bold text-white">
                         {l._count?.pelamar ?? 0} pelamar
                       </span>
                     </div>
@@ -264,7 +286,7 @@ export default function AdminKarirPage() {
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-900">{p.nama}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusColor[p.status]}`}>{p.status}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusColor[p.status]}`}>{p.status}</span>
                   </div>
                   <p className="mt-1.5 text-xs font-medium text-slate-700">{p.lowongan.judul}</p>
                   <p className="text-xs text-slate-500">{p.email}</p>

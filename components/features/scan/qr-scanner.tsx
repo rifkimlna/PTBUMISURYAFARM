@@ -166,8 +166,8 @@ export function QrScanner({
   return (
     <Card className="border-slate-200 overflow-hidden">
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm flex items-center gap-2">
-          <Camera className="h-4 w-4 text-slate-700" /> {title}
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Camera aria-hidden="true" className="h-4 w-4 text-slate-700" /> {title}
         </CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
@@ -180,48 +180,70 @@ export function QrScanner({
           `}</style>
           <div id={scannerId} className="w-full h-full" />
           {!scanning && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-50">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white border shadow-sm">
-                <ScanLine className="h-8 w-8 text-slate-400" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm">
+                <ScanLine aria-hidden="true" className="h-8 w-8 text-slate-500" />
               </div>
-              <div className="text-sm font-medium text-slate-700">Kamera siap</div>
-              <div className="text-xs text-slate-500 max-w-[280px]">Tekan Mulai Scan, izinkan kamera. QR di tengah kotak → otomatis dibuka.</div>
+              <div className="text-sm font-medium text-slate-800">Kamera siap</div>
+              <div className="max-w-[280px] text-sm leading-6 text-slate-600">
+                Tekan Mulai Scan, lalu izinkan kamera. Arahkan QR ke tengah kotak — halaman akan terbuka otomatis.
+              </div>
               {hasCamera ? (
-                <Button onClick={startScan} className={`mt-2 h-11 px-6 rounded-full ${accentButtonClass}`}>
-                  <Camera className="h-4 w-4" /> Mulai Scan
+                <Button type="button" onClick={startScan} className={`mt-2 h-11 rounded-full px-6 ${accentButtonClass}`}>
+                  <Camera aria-hidden="true" className="h-4 w-4" /> Mulai Scan
                 </Button>
               ) : (
-                <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                  <AlertCircle className="h-4 w-4" /> Kamera tidak didukung, pakai input manual
+                <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" /> Kamera tidak didukung, pakai input manual
                 </div>
               )}
             </div>
           )}
-          {scanning && <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full">Arahkan QR ke kotak</div>}
+          {scanning && (
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/75 px-3 py-1.5 text-sm text-white">
+              Arahkan QR ke kotak
+            </div>
+          )}
         </div>
         {scanning && (
-          <Button variant="outline" onClick={stopScan} className="w-full h-11 rounded-full">
+          <Button type="button" variant="outline" onClick={stopScan} className="h-11 w-full rounded-full">
             Hentikan Kamera
           </Button>
         )}
-        {error && <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700 flex gap-2"><AlertCircle className="h-4 w-4 mt-0.5 shrink-0" /> {error}</div>}
-        {success && <div className="rounded-xl bg-green-50 border border-green-200 p-3 text-sm text-green-800 flex gap-2"><CheckCircle2 className="h-4 w-4 mt-0.5" /> {success}</div>}
+        {error && (
+          <div role="alert" className="flex gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+          </div>
+        )}
+        {success && (
+          <div role="status" aria-live="polite" className="flex gap-2 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+            <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" /> {success}
+          </div>
+        )}
 
-        <div className="relative flex items-center gap-3 py-2"><div className="h-px flex-1 bg-slate-200" /><span className="text-xs text-slate-400">atau</span><div className="h-px flex-1 bg-slate-200" /></div>
+        <div className="relative flex items-center gap-3 py-2">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-sm text-slate-600">atau</span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
 
         <form onSubmit={submitManual} className="space-y-3">
-          <Label htmlFor={`${scannerId}-manual`} className="flex items-center gap-1.5"><Keyboard className="h-3.5 w-3.5" /> Input Manual ID</Label>
-          <div className="flex gap-2">
+          <Label htmlFor={`${scannerId}-manual`} className="flex items-center gap-1.5">
+            <Keyboard aria-hidden="true" className="h-3.5 w-3.5" /> Input Manual ID
+          </Label>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               id={`${scannerId}-manual`}
               value={manualId}
               onChange={(e) => setManualId(e.target.value.toUpperCase())}
               placeholder="PHN-BLK-A01"
-              className="h-11 font-mono text-sm"
+              className="h-11 font-mono text-base sm:text-sm"
               autoComplete="off"
               spellCheck={false}
             />
-            <Button type="submit" className={`h-11 px-6 rounded-full shrink-0 ${accentButtonClass}`}>{submitLabel}</Button>
+            <Button type="submit" className={`h-11 shrink-0 rounded-full px-6 ${accentButtonClass}`}>
+              {submitLabel}
+            </Button>
           </div>
         </form>
 

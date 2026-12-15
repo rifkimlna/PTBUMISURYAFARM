@@ -305,7 +305,7 @@ function SummaryCard({
         <div className={`mt-3 text-2xl font-semibold tracking-tight sm:text-3xl ${tones.text}`}>
           Rp {formatRupiah(value)}
         </div>
-        <div className="mt-1.5 text-xs text-slate-400">{note}</div>
+        <div className="mt-1.5 text-xs text-slate-500">{note}</div>
       </CardContent>
     </Card>
   );
@@ -362,7 +362,7 @@ function DokumenTable({
             ))}
           </Select>
           <div className="relative sm:max-w-xs sm:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -376,7 +376,7 @@ function DokumenTable({
                 onClick={() => setSearch("")}
                 title="Bersihkan pencarian"
                 aria-label="Bersihkan pencarian"
-                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -420,7 +420,7 @@ function DokumenTable({
                     <TableCell className="text-sm text-slate-700">{r.pelanggan}</TableCell>
                     <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                     <TableCell>
-                      <Badge variant={DOC_STATUS_VARIANT[r.status] ?? "secondary"} className="text-[11px]">
+                      <Badge variant={DOC_STATUS_VARIANT[r.status] ?? "secondary"} className="text-xs">
                         {DOC_STATUS_LABEL[r.status] ?? r.status}
                       </Badge>
                     </TableCell>
@@ -456,7 +456,7 @@ function DokumenTable({
             </TableBody>
           </Table>
         </div>
-        <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+        <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
           {filtered.length} dari {rows.length} dokumen
         </div>
       </CardContent>
@@ -468,7 +468,7 @@ function EmptyTab({ title, desc, action }: { title: string; desc: string; action
   return (
     <Card className="border-slate-200">
       <CardContent className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
           <PackageSearch className="h-5 w-5" />
         </span>
         <p className="mt-1 text-sm font-medium text-slate-900">{title}</p>
@@ -850,7 +850,7 @@ export function PenjualanContent({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Penjualan</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Penagihan, pengiriman, pesanan, dan penawaran PT Bumi Surya Farm
           </p>
         </div>
@@ -915,7 +915,7 @@ export function PenjualanContent({
                 <option value="BELUM_LUNAS">Belum Bayar</option>
               </Select>
               <div className="relative sm:max-w-xs sm:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -929,7 +929,7 @@ export function PenjualanContent({
                     onClick={() => setSearch("")}
                     title="Bersihkan pencarian"
                     aria-label="Bersihkan pencarian"
-                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -979,17 +979,17 @@ export function PenjualanContent({
                           <TableCell>
                             <div className="text-sm text-slate-700">{r.pihak}</div>
                             {r.jenis && (
-                              <div className="text-[11px] text-slate-400">{JENIS_LABEL[r.jenis] ?? r.jenis}</div>
+                              <div className="text-xs text-slate-500">{JENIS_LABEL[r.jenis] ?? r.jenis}</div>
                             )}
                           </TableCell>
                           <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                           <TableCell>
-                            <Badge variant={st.variant} className="text-[11px]">
+                            <Badge variant={st.variant} className="text-xs">
                               {st.label}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right text-sm font-medium tracking-tight">
-                            {r.sisa == null ? <span className="text-slate-300">—</span> : `Rp ${formatRupiah(r.sisa)}`}
+                            {r.sisa == null ? <span className="text-slate-500">—</span> : `Rp ${formatRupiah(r.sisa)}`}
                           </TableCell>
                           <TableCell className="text-right text-sm text-slate-500">
                             Rp {formatRupiah(r.jumlah)}
@@ -1041,7 +1041,7 @@ export function PenjualanContent({
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
               {filtered.length} dari {semuaBaris.length} penagihan
             </div>
           </CardContent>
@@ -1114,7 +1114,7 @@ export function PenjualanContent({
                   required
                 />
                 {editLockedJumlah && (
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-slate-500">
                     Total dikunci karena sudah ada pembayaran tercatat.
                   </span>
                 )}
@@ -1156,31 +1156,31 @@ export function PenjualanContent({
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="col-span-2">
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Invoice</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Invoice</div>
                   <div className="font-medium truncate max-w-full">{detailData.noInvoice || detailData.id}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
                   <div>{formatDate(detailData.tanggal)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Jatuh Tempo</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Jatuh Tempo</div>
                   <div>{formatDate(detailData.jatuhTempo)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
                   <div>
-                    <Badge variant={detailData.status === "LUNAS" ? "sehat" : detailData.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-[11px]">
+                    <Badge variant={detailData.status === "LUNAS" ? "sehat" : detailData.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-xs">
                       {detailData.status === "LUNAS" ? "Dibayar" : detailData.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}
                     </Badge>
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
                   <div className="font-medium">Rp {formatRupiah(detailData.jumlah)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Sisa</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Sisa</div>
                   <div className="font-medium">Rp {formatRupiah(detailData.sisa)}</div>
                 </div>
               </div>
@@ -1189,7 +1189,7 @@ export function PenjualanContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {detailData.items?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Produk</th>
                           <th className="px-3 py-2 text-right">Qty</th>
@@ -1211,7 +1211,7 @@ export function PenjualanContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">
+                    <p className="px-3 py-6 text-center text-slate-500">
                       {detailData.dokumenId
                         ? "Dokumen penagihan tidak memiliki rincian produk"
                         : "Penagihan lama tanpa rincian produk (dibuat sebelum modul dokumen)"}
@@ -1219,7 +1219,7 @@ export function PenjualanContent({
                   )}
                 </div>
                 {detailData.dokumenId && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span>
                       Dokumen: {detailData.dokumenNo || detailData.dokumenId}
                       {detailData.referensiIds?.length ? ` · Dari: ${detailData.referensiIds.length} dokumen asal` : ""}
@@ -1238,7 +1238,7 @@ export function PenjualanContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {detailData.pembayaran?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Tanggal</th>
                           <th className="px-3 py-2 text-left">Kas/Bank</th>
@@ -1258,7 +1258,7 @@ export function PenjualanContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Belum ada pembayaran</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Belum ada pembayaran</p>
                   )}
                 </div>
               </div>
@@ -1349,15 +1349,15 @@ export function PenjualanContent({
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
                   <div>{formatDate(dokDetailData.tanggal)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Jatuh Tempo</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Jatuh Tempo</div>
                   <div>{formatDate(dokDetailData.jatuhTempo)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
                   <div>
                     {(() => {
                       const raw = dokDetailData.status as string;
@@ -1371,7 +1371,7 @@ export function PenjualanContent({
                               : raw
                           : raw;
                       return (
-                        <Badge variant={DOC_STATUS_VARIANT[norm] ?? "secondary"} className="text-[11px]">
+                        <Badge variant={DOC_STATUS_VARIANT[norm] ?? "secondary"} className="text-xs">
                           {DOC_STATUS_LABEL[norm] ?? norm}
                         </Badge>
                       );
@@ -1379,7 +1379,7 @@ export function PenjualanContent({
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
                   <div className="font-medium">Rp {formatRupiah(dokDetailData.total)}</div>
                 </div>
               </div>
@@ -1388,7 +1388,7 @@ export function PenjualanContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {dokDetailData.items?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Produk</th>
                           <th className="px-3 py-2 text-right">Qty</th>
@@ -1410,7 +1410,7 @@ export function PenjualanContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Tidak ada rincian produk</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Tidak ada rincian produk</p>
                   )}
                 </div>
               </div>
@@ -1422,7 +1422,7 @@ export function PenjualanContent({
                   ) : dokTagihanData ? (
                     <div className="grid gap-2">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <Badge variant={dokTagihanData.status === "LUNAS" ? "sehat" : dokTagihanData.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-[11px]">
+                        <Badge variant={dokTagihanData.status === "LUNAS" ? "sehat" : dokTagihanData.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-xs">
                           {dokTagihanData.status === "LUNAS" ? "Dibayar" : dokTagihanData.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}
                         </Badge>
                         <span className="text-slate-500">Sisa Rp {formatRupiah(dokTagihanData.sisa)} dari Rp {formatRupiah(dokTagihanData.jumlah)}</span>
@@ -1430,7 +1430,7 @@ export function PenjualanContent({
                       <div className="max-h-40 overflow-auto rounded-lg border border-slate-100">
                         {dokTagihanData.pembayaran?.length ? (
                           <table className="w-full text-xs">
-                            <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                               <tr>
                                 <th className="px-3 py-2 text-left">Tanggal</th>
                                 <th className="px-3 py-2 text-left">Kas/Bank</th>
@@ -1448,7 +1448,7 @@ export function PenjualanContent({
                             </tbody>
                           </table>
                         ) : (
-                          <p className="px-3 py-4 text-center text-slate-400">Belum ada pembayaran</p>
+                          <p className="px-3 py-4 text-center text-slate-500">Belum ada pembayaran</p>
                         )}
                       </div>
                     </div>
@@ -1459,7 +1459,7 @@ export function PenjualanContent({
                   )}
                 </div>
               ) : (
-                <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+                <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
                   Belum menjadi penagihan — belum ada piutang & pembayaran. Buat penagihan dulu untuk membayar.
                 </p>
               )}
@@ -1507,31 +1507,31 @@ export function PenjualanContent({
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tgl. Pengiriman</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tgl. Pengiriman</div>
                   <div>{formatDate(kirimDetailData.tanggalPengiriman ?? kirimDetailData.createdAt)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Nomor Pesanan</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Nomor Pesanan</div>
                   <div>{kirimDetailData.pesanan?.noDokumen ?? kirimDetailRow?.pesananNo}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Transaksi</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Transaksi</div>
                   <div>{kirimDetailData.noTransaksi || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Kirim Melalui</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Kirim Melalui</div>
                   <div>{kirimDetailData.kirimMelalui || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Pelacakan</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Pelacakan</div>
                   <div>{kirimDetailData.noPelacakan || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Gudang</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
                   <div>{kirimDetailData.gudang || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Referensi Pelanggan</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Referensi Pelanggan</div>
                   <div>{kirimDetailData.noRefPelanggan || "—"}</div>
                 </div>
               </div>
@@ -1540,7 +1540,7 @@ export function PenjualanContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {kirimDetailData.items?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Produk</th>
                           <th className="px-3 py-2 text-right">Qty</th>
@@ -1558,10 +1558,10 @@ export function PenjualanContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Tidak ada rincian produk</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Tidak ada rincian produk</p>
                   )}
                 </div>
-                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
                   Pengiriman tidak mencatat pemasukan — piutang baru terbentuk saat dibuat Penagihan.
                 </p>
               </div>
@@ -1595,7 +1595,7 @@ export function PenjualanContent({
                 <option value="SELESAI">Selesai</option>
               </Select>
               <div className="relative sm:max-w-xs sm:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={kirimSearch}
                   onChange={(e) => setKirimSearch(e.target.value)}
@@ -1609,7 +1609,7 @@ export function PenjualanContent({
                     onClick={() => setKirimSearch("")}
                     title="Bersihkan pencarian"
                     aria-label="Bersihkan pencarian"
-                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1653,7 +1653,7 @@ export function PenjualanContent({
                         <TableCell className="text-xs text-slate-500">{p.pesananNo}</TableCell>
                         <TableCell className="text-sm text-slate-700">{p.pelanggan}</TableCell>
                         <TableCell>
-                          <Badge variant={DOC_STATUS_VARIANT[p.status] ?? "secondary"} className="text-[11px]">
+                          <Badge variant={DOC_STATUS_VARIANT[p.status] ?? "secondary"} className="text-xs">
                             {DOC_STATUS_LABEL[p.status] ?? p.status ?? "—"}
                           </Badge>
                         </TableCell>
@@ -1689,7 +1689,7 @@ export function PenjualanContent({
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
               {filteredKirim.length} dari {kirim.length} pengiriman · Pengiriman tidak memengaruhi Kas/Piutang
             </div>
           </CardContent>
@@ -1720,7 +1720,7 @@ export function PenjualanContent({
         />
       )}
 
-      <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
         <ClipboardList className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Alur: Penawaran → Pesanan → Pengiriman → Faktur Proforma → Tukar Faktur → Penagihan → Piutang →
         Pembayaran (Hutang & Piutang) → Kas & Bank → COA. Faktur Proforma dapat dibuat dari Pesanan/Pengiriman,

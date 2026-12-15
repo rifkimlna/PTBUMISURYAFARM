@@ -167,7 +167,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Kontak</h1>
-          <p className="mt-1 text-sm text-slate-400">Kelola pelanggan, supplier, dan karyawan.</p>
+          <p className="mt-1 text-sm text-slate-500">Kelola pelanggan, supplier, dan karyawan.</p>
           {syncMessage && <p className="mt-1 text-xs text-slate-500">{syncMessage}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
         <CardContent className="p-0">
           <div className="flex flex-col gap-2 border-b border-slate-100 p-4 sm:flex-row">
             <div className="relative sm:max-w-xs sm:flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -213,7 +213,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                   onClick={() => setSearch("")}
                   title="Bersihkan pencarian"
                   aria-label="Bersihkan pencarian"
-                  className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -241,19 +241,19 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="rounded-lg bg-slate-50 px-3 py-2">
-                      <div className="text-[11px] text-slate-400">Lokasi</div>
+                      <div className="text-xs text-slate-500">Lokasi</div>
                       <div className="font-medium truncate">{dash(k.lokasiKerja)}</div>
                     </div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2">
-                      <div className="text-[11px] text-slate-400">Masuk</div>
+                      <div className="text-xs text-slate-500">Masuk</div>
                       <div className="font-medium">{formatTanggal(k.tanggalMasuk)}</div>
                     </div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2 col-span-2">
-                      <div className="text-[11px] text-slate-400">Kontak</div>
+                      <div className="text-xs text-slate-500">Kontak</div>
                       <div className="font-medium truncate">{dash(k.noHp)} • {dash(k.email)}</div>
                     </div>
                     <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 col-span-2">
-                      <div className="text-[11px] text-emerald-700">Gaji Pokok</div>
+                      <div className="text-xs text-emerald-700">Gaji Pokok</div>
                       <div className="font-semibold text-emerald-900">{k.gajiPokok == null ? "—" : `Rp ${formatRupiah(k.gajiPokok)}`}</div>
                     </div>
                   </div>
@@ -272,11 +272,11 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                     </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="rounded-lg bg-slate-50 px-3 py-2">
-                      <div className="text-[11px] text-slate-400">No. Handphone</div>
+                      <div className="text-xs text-slate-500">No. Handphone</div>
                       <div className="font-medium">{dash(k.noHp)}</div>
                     </div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2">
-                      <div className="text-[11px] text-slate-400">Saldo</div>
+                      <div className="text-xs text-slate-500">Saldo</div>
                       <div className="font-semibold">{k.saldo === null ? "—" : `Rp ${formatRupiah(k.saldo)}`}</div>
                     </div>
                   </div>
@@ -329,7 +329,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                           <TableCell className="text-sm max-w-[180px] truncate" title={k.email ?? ""}>{dash(k.email)}</TableCell>
                           <TableCell className="text-sm whitespace-nowrap">{formatTanggal(k.tanggalMasuk)}</TableCell>
                           <TableCell className="text-right text-sm font-semibold whitespace-nowrap">
-                            {k.gajiPokok == null ? <span className="font-normal text-slate-300">—</span> : `Rp ${formatRupiah(k.gajiPokok)}`}
+                            {k.gajiPokok == null ? <span className="font-normal text-slate-500">—</span> : `Rp ${formatRupiah(k.gajiPokok)}`}
                           </TableCell>
                         </TableRow>
                       ))
@@ -407,7 +407,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                           <TableCell className="text-sm max-w-[200px] truncate" title={k.email ?? ""}>{dash(k.email)}</TableCell>
                           <TableCell className="text-sm whitespace-nowrap">{dash(k.noHp)}</TableCell>
                           <TableCell className="text-right text-sm font-semibold whitespace-nowrap">
-                            {k.saldo === null ? <span className="font-normal text-slate-300">—</span> : `Rp ${formatRupiah(k.saldo)}`}
+                            {k.saldo === null ? <span className="font-normal text-slate-500">—</span> : `Rp ${formatRupiah(k.saldo)}`}
                           </TableCell>
                         </TableRow>
                       ))
@@ -417,7 +417,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
               </div>
             )}
           </div>
-          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
             {filtered.length} dari {data.length} kontak
             {tab === "PELANGGAN" || tab === "SEMUA" ? " · Saldo pelanggan = sisa piutang terbuka" : ""}
             {tab === "SUPPLIER" || tab === "SEMUA" ? " · Saldo supplier = sisa utang terbuka" : ""}
@@ -448,13 +448,13 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
 function KontakEmpty({ hasData }: { hasData: boolean }) {
   return (
     <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
         <ContactRound className="h-5 w-5" />
       </span>
       <p className="mt-3 text-sm font-medium text-slate-500">
         {hasData ? "Tidak ada kontak yang cocok dengan filter" : "Belum ada kontak."}
       </p>
-      {!hasData && <p className="mt-1 text-xs text-slate-400">Klik “Buat Kontak” untuk menambah pelanggan, supplier, atau karyawan.</p>}
+      {!hasData && <p className="mt-1 text-xs text-slate-500">Klik “Buat Kontak” untuk menambah pelanggan, supplier, atau karyawan.</p>}
     </div>
   );
 }

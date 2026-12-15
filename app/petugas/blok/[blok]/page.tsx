@@ -51,7 +51,7 @@ export default async function PetugasBlokPage({ params }: { params: Promise<{ bl
       <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[11px] font-medium tracking-widest text-slate-400">HASIL SCAN — SEMUA POHON BLOK</div>
+            <div className="text-xs font-medium tracking-widest text-slate-500">HASIL SCAN — SEMUA POHON BLOK</div>
             <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 truncate">{blokName}</h1>
             <p className="mt-0.5 text-sm text-slate-500">{pohon.length} pohon — ketuk untuk update lapangan</p>
           </div>
@@ -64,7 +64,7 @@ export default async function PetugasBlokPage({ params }: { params: Promise<{ bl
       {pohon.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
-            <ScanLine className="h-6 w-6 text-slate-400" />
+            <ScanLine className="h-6 w-6 text-slate-500" />
           </div>
           <div className="mt-3 text-sm font-medium text-slate-700">Tidak ada pohon di {blokName}</div>
           <p className="mt-1 text-xs text-slate-500">Blok mungkin salah ketik atau data belum diinput admin.</p>
@@ -78,7 +78,7 @@ export default async function PetugasBlokPage({ params }: { params: Promise<{ bl
             <Link key={p.id} href={`/petugas/pohon/${encodeURIComponent(p.id)}/lapangan`} className="block">
               <div className="rounded-2xl border border-slate-200 bg-white p-4 transition-colors hover:border-green-600 active:bg-slate-50">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[11px] font-bold tracking-widest text-slate-500 truncate">{p.id}</span>
+                  <span className="font-mono text-xs font-bold tracking-widest text-slate-500 truncate">{p.id}</span>
                   <span className="ml-auto shrink-0">{statusBadge(p.status as string)}</span>
                 </div>
                 <div className="mt-1.5 truncate text-[15px] font-semibold tracking-tight text-slate-900">
@@ -93,7 +93,7 @@ export default async function PetugasBlokPage({ params }: { params: Promise<{ bl
                       <MapPin className="h-3 w-3" /> Ada lokasi
                     </span>
                   ) : (
-                    <span className="text-xs text-slate-400">Tanpa lokasi</span>
+                    <span className="text-xs text-slate-500">Tanpa lokasi</span>
                   )}
                   <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-medium text-white">
                     Update <ChevronRight className="h-3.5 w-3.5" />
@@ -105,7 +105,7 @@ export default async function PetugasBlokPage({ params }: { params: Promise<{ bl
         </div>
       )}
 
-      <p className="text-center text-[11px] leading-relaxed text-slate-400">
+      <p className="text-center text-xs leading-relaxed text-slate-500">
         Scan 1 pohon membuka seluruh blok — tidak perlu scan satu per satu.
       </p>
     </div>

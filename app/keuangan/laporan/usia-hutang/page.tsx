@@ -18,7 +18,7 @@ export default function UsiaHutangPage() {
         <h1 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
           Usia Hutang Pembelian
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Pengelompokan hutang pembelian berdasarkan umur jatuh tempo <span className="whitespace-nowrap">(dalam IDR)</span>
         </p>
       </div>

@@ -109,7 +109,7 @@ export function KontakFormFields({
         <>
           <div className="sm:col-span-2 mt-2 border-t border-slate-100 pt-4">
             <p className="text-xs font-semibold text-slate-700">Data Karyawan</p>
-            <p className="mt-0.5 text-[11px] text-slate-400">ID otomatis (EMP-...) bila dikosongkan.</p>
+            <p className="mt-0.5 text-xs text-slate-500">ID otomatis (EMP-...) bila dikosongkan.</p>
           </div>
           <Field label="ID Karyawan">
             <Input

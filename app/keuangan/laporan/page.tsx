@@ -24,7 +24,7 @@ export default async function LaporanPage({
     <div className="space-y-6 min-w-0">
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Laporan</h1>
-        <p className="mt-1 text-sm text-slate-400">Pilih jenis laporan keuangan dan operasional PT Bumi Surya Farm.</p>
+        <p className="mt-1 text-sm text-slate-500">Pilih jenis laporan keuangan dan operasional PT Bumi Surya Farm.</p>
       </div>
       <LaporanContent initialTab={initialTab} />
     </div>

@@ -101,7 +101,7 @@ export default async function UbahDokumenPage({
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
           Ubah Dokumen {doc.noDokumen}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           {doc.pelanggan.nama} · Total Rp {Number(doc.total).toLocaleString("id-ID")}
         </p>
       </div>

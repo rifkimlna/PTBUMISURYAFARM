@@ -37,7 +37,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
     <div className="space-y-4 sm:space-y-6 min-w-0">
       <div className="min-w-0">
         <h1 className="text-base sm:text-xl font-semibold tracking-tight text-slate-900 truncate">Cetak QR</h1>
-        <p className="text-[11px] sm:text-sm text-slate-500">
+        <p className="text-xs sm:text-sm text-slate-500">
           Tempel di batang pohon • Scan membuka halaman pohon
         </p>
       </div>
@@ -71,7 +71,7 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
             <Card key={p.id} className="border-slate-200">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-mono">{p.id}</CardTitle>
-                <div className="text-[11px] text-slate-400 break-all">{url}</div>
+                <div className="text-xs text-slate-500 break-all">{url}</div>
               </CardHeader>
               <CardContent className="flex flex-col items-center gap-3">
                 <img src={qr} alt={p.id} className="h-40 w-40 border rounded-lg p-2 bg-white" />

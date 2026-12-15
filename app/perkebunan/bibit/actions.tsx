@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Pencil, Trash2, Plus, Minus, Sprout, ImagePlus, Loader2 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 export type BibitItem = {
   id: string;
@@ -89,7 +90,7 @@ function FotoInput({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt="Foto bibit" className="h-full w-full object-cover" />
           ) : (
-            <Sprout className="h-6 w-6 text-slate-300" />
+            <Sprout className="h-6 w-6 text-slate-500" />
           )}
         </div>
         <div className="flex gap-2">
@@ -339,12 +340,18 @@ function StokDialog({ item, onClose, onSaved }: { item: BibitItem; onClose: () =
 
 export function BibitGrid({ items }: { items: BibitItem[] }) {
   const router = useRouter();
+  const { confirm, notify } = useFeedback();
   const [edit, setEdit] = useState<BibitItem | null>(null);
   const [stok, setStok] = useState<BibitItem | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
 
   async function hapus(id: string) {
-    if (!confirm(`Hapus ${id} beserta riwayat stoknya?`)) return;
+    const ok = await confirm({
+      title: `Hapus ${id}?`,
+      description: "Bibit beserta riwayat stoknya akan dihapus permanen dan tidak lagi tampil di katalog.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setDeleting(id);
     try {
       const res = await fetch(`/api/perkebunan/bibit/${encodeURIComponent(id)}`, {
@@ -355,7 +362,7 @@ export function BibitGrid({ items }: { items: BibitItem[] }) {
       if (!res.ok) throw new Error(j.message || "Gagal hapus");
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal hapus");
+      notify(e instanceof Error ? e.message : "Gagal hapus", "error");
     } finally {
       setDeleting(null);
     }
@@ -383,16 +390,16 @@ export function BibitGrid({ items }: { items: BibitItem[] }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={b.fotoUrl} alt={b.namaBarang} className="h-full w-full object-cover" loading="lazy" />
               ) : (
-                <Sprout className="h-10 w-10 text-slate-300" />
+                <Sprout className="h-10 w-10 text-slate-500" />
               )}
-              <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusClass(b.status)}`}>
+              <span className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-xs font-semibold ${statusClass(b.status)}`}>
                 {b.status}
               </span>
             </div>
             <CardContent className="p-3 sm:p-4 space-y-1">
-              <div className="font-mono text-[11px] text-slate-400">{b.id}</div>
+              <div className="font-mono text-xs text-slate-500">{b.id}</div>
               <div className="text-sm font-medium text-slate-900 truncate">{b.namaBarang}</div>
-              <div className="text-sm font-semibold text-green-800">Rp {formatRupiah(hargaTampil(b))} <span className="text-xs font-normal text-slate-400">/{b.satuan}</span></div>
+              <div className="text-sm font-semibold text-green-800">Rp {formatRupiah(hargaTampil(b))} <span className="text-xs font-normal text-slate-500">/{b.satuan}</span></div>
               <div className="text-xs text-slate-500">Stok: {b.stok} {b.satuan}</div>
               <div className="flex gap-1.5 pt-2">
                 <Button variant="outline" size="sm" className="flex-1 rounded-full h-9 text-xs" onClick={() => setStok(b)}>

@@ -130,7 +130,7 @@ export function PengirimanForm({ pesanan }: { pesanan: PengirimanPesanan }) {
                 Dari Pesanan {pesanan.noDokumen} · {pesanan.pelangganNama}. Tanpa transaksi keuangan.
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
               No. Pengiriman: otomatis (PENG-...)
             </span>
           </div>
@@ -228,10 +228,10 @@ export function PengirimanForm({ pesanan }: { pesanan: PengirimanPesanan }) {
                   {lampiran.map((item) => (
                     <li key={item.key} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2">
                       <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                        <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                         <span className="truncate">{item.fileName}</span>
                       </div>
-                      <Button type="button" variant="ghost" size="sm" className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-400 hover:text-red-600" onClick={() => setLampiran((cur) => cur.filter((l) => l.key !== item.key))} title="Hapus dari daftar">
+                      <Button type="button" variant="ghost" size="sm" className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-500 hover:text-red-600" onClick={() => setLampiran((cur) => cur.filter((l) => l.key !== item.key))} title="Hapus dari daftar">
                         <X className="h-3 w-3" />
                       </Button>
                     </li>
@@ -240,7 +240,7 @@ export function PengirimanForm({ pesanan }: { pesanan: PengirimanPesanan }) {
               )}
             </div>
           </div>
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
             Nilai barang Rp {formatRupiah(pesanan.items.reduce((s, it) => s + it.jumlah, 0))} hanya informasi — tidak
             dicatat sebagai pemasukan. Pemasukan hanya tercatat saat Penagihan dibayar.
           </p>

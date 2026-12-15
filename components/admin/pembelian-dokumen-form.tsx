@@ -25,6 +25,7 @@ import {
   type LampiranItem,
   type Lampiran,
 } from "@/components/admin/pembelian-forms";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 export type TipeDokBeli = "PERMINTAAN" | "PENAWARAN" | "PESANAN";
 
@@ -168,7 +169,7 @@ export function DokumenBeliForm({ tipe, initial }: { tipe: TipeDokBeli; initial?
                 {initial?.supplierNama ? ` · ${initial.supplierNama}` : ""}
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
               No. Dokumen: otomatis ({meta.noPrefix})
             </span>
           </div>
@@ -234,7 +235,7 @@ export function DokumenBeliForm({ tipe, initial }: { tipe: TipeDokBeli; initial?
                 ))}
               </Select>
               {!header.syarat.trim() && (
-                <span className="text-[11px] text-red-600">Syarat pembayaran wajib dipilih sebelum menyimpan.</span>
+                <span className="text-xs text-red-600">Syarat pembayaran wajib dipilih sebelum menyimpan.</span>
               )}
             </label>
             <label className="grid gap-1.5 sm:col-span-2">
@@ -256,7 +257,7 @@ export function DokumenBeliForm({ tipe, initial }: { tipe: TipeDokBeli; initial?
               <LampiranUploader value={lampiran} onAdd={tambahLampiran} onRemove={hapusLampiran} />
             </div>
           </div>
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
             Total Rp {formatRupiah(total)} hanya informasi — tidak dicatat sebagai utang. Utang baru terbentuk saat Faktur dibuat.
           </p>
         </CardContent>
@@ -282,6 +283,7 @@ export function DokumenBeliForm({ tipe, initial }: { tipe: TipeDokBeli; initial?
 
 export function DokumenBeliActions({ id, tipe, status }: { id: string; tipe: TipeDokBeli | "TUKAR_FAKTUR"; status: string }) {
   const router = useRouter();
+  const { confirm } = useFeedback();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -328,7 +330,12 @@ export function DokumenBeliActions({ id, tipe, status }: { id: string; tipe: Tip
   };
 
   const hapus = async () => {
-    if (!window.confirm("Hapus dokumen ini?")) return;
+    const ok = await confirm({
+      title: "Hapus dokumen ini?",
+      description: "Dokumen pembelian beserta lampirannya akan dihapus dan tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setBusy(true);
     setError("");
     try {
@@ -491,7 +498,7 @@ export function PengirimanBeliForm({ pesanan }: { pesanan: PengirimanBeliPesanan
                 Dari Pesanan {pesanan.noDokumen} · {pesanan.supplierNama}. Tanpa transaksi keuangan.
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
               No. Pengiriman: otomatis (PENG-B-...)
             </span>
           </div>
@@ -581,10 +588,10 @@ export function PengirimanBeliForm({ pesanan }: { pesanan: PengirimanBeliPesanan
                   {lampiran.map((item) => (
                     <li key={item.key} className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2">
                       <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                        <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                         <span className="truncate">{item.fileName}</span>
                       </div>
-                      <Button type="button" variant="ghost" size="sm" className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-400 hover:text-red-600" onClick={() => setLampiran((cur) => cur.filter((l) => l.key !== item.key))} title="Hapus dari daftar">
+                      <Button type="button" variant="ghost" size="sm" className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-500 hover:text-red-600" onClick={() => setLampiran((cur) => cur.filter((l) => l.key !== item.key))} title="Hapus dari daftar">
                         <X className="h-3 w-3" />
                       </Button>
                     </li>
@@ -593,7 +600,7 @@ export function PengirimanBeliForm({ pesanan }: { pesanan: PengirimanBeliPesanan
               )}
             </div>
           </div>
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
             Nilai barang Rp {formatRupiah(pesanan.items.reduce((s, it) => s + it.jumlah, 0))} hanya informasi — tidak
             dicatat sebagai utang. Utang baru terbentuk saat Faktur dibuat.
           </p>

@@ -110,7 +110,7 @@ function renderSingleLineChart({
       {isEmpty ? (
         <div className="flex h-full flex-col items-center justify-center gap-1 rounded-xl bg-slate-50 text-center">
           <p className="text-sm font-medium text-slate-500">Belum ada data {label.toLowerCase()}</p>
-          <p className="text-xs text-slate-400">Grafik akan muncul setelah ada transaksi kas.</p>
+          <p className="text-xs text-slate-500">Grafik akan muncul setelah ada transaksi kas.</p>
         </div>
       ) : (
         <svg
@@ -183,7 +183,7 @@ function renderSingleLineChart({
       {/* Legenda delta */}
       {delta && (
         <div className="mt-2 text-center text-xs text-slate-500">
-          <span className="font-medium text-slate-400">({delta})</span>
+          <span className="font-medium text-slate-500">({delta})</span>
         </div>
       )}
     </div>
@@ -254,7 +254,7 @@ export function KeuanganLineChartCombined({ data, periodText = "periode ini" }: 
       {isEmpty ? (
         <div className="flex h-full flex-col items-center justify-center gap-1 rounded-xl bg-slate-50 text-center">
           <p className="text-sm font-medium text-slate-500">Belum ada data arus kas</p>
-          <p className="text-xs text-slate-400">Grafik akan muncul setelah ada transaksi kas.</p>
+          <p className="text-xs text-slate-500">Grafik akan muncul setelah ada transaksi kas.</p>
         </div>
       ) : (
         <svg

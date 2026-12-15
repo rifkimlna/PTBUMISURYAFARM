@@ -66,7 +66,7 @@ function SummaryCard30({
           {Icon && (
             <Icon
               aria-hidden="true"
-              className={`h-3.5 w-3.5 ${isNeutral ? "text-slate-400" : tone === "negative" ? "text-red-500" : "text-green-600"}`}
+              className={`h-3.5 w-3.5 ${isNeutral ? "text-slate-500" : tone === "negative" ? "text-red-500" : "text-green-600"}`}
             />
           )}
           <span>{label}</span>
@@ -78,7 +78,7 @@ function SummaryCard30({
         >
           Rp {formatRupiah(value)}
         </div>
-        <div className="mt-1 text-xs text-slate-400">{note}</div>
+        <div className="mt-1 text-xs text-slate-500">{note}</div>
       </CardContent>
     </Card>
   );

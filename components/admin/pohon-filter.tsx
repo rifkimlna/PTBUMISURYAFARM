@@ -25,7 +25,7 @@ export function PohonFilter({ q, blok, status, ukuran, blokRows, statusList }: P
   return (
     <form method="get" action="/perkebunan/pohon" className="space-y-2">
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
         <Input
           name="q"
           defaultValue={q}
@@ -44,7 +44,7 @@ export function PohonFilter({ q, blok, status, ukuran, blokRows, statusList }: P
             <SlidersHorizontal className="h-3.5 w-3.5" />
             Filter
             {active > 0 && (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-green-500 px-1 text-[10px] font-bold text-white">
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-green-500 px-1 text-xs font-bold text-white">
                 {active}
               </span>
             )}

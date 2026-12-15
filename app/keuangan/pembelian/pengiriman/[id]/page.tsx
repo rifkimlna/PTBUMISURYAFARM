@@ -46,7 +46,7 @@ export default async function DetailPengirimanBeliPage({
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             Detail Pengiriman {data.noPengiriman}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Dari Pesanan{" "}
             <Link href={`/keuangan/pembelian/dokumen/pesanan/${data.pesanan.id}`} className="text-green-700 hover:underline">
               {data.pesanan.noDokumen}
@@ -68,37 +68,37 @@ export default async function DetailPengirimanBeliPage({
         </CardHeader>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-3">
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Pengiriman</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">No. Pengiriman</div>
             <div className="mt-0.5 text-sm font-medium">{data.noPengiriman}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Supplier</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Supplier</div>
             <div className="mt-0.5 text-sm font-medium">{data.supplier.nama}</div>
             {data.supplier.email && <div className="text-xs text-slate-500">{data.supplier.email}</div>}
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Tgl. Penerimaan</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Tgl. Penerimaan</div>
             <div className="mt-0.5 text-sm">{formatDate(data.tanggalPengiriman ?? data.createdAt)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Nomor Pesanan</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Nomor Pesanan</div>
             <div className="mt-0.5 text-sm">{data.pesanan.noDokumen}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Transaksi</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">No. Transaksi</div>
             <div className="mt-0.5 text-sm">{data.noTransaksi || "—"}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Referensi Supplier</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">No. Referensi Supplier</div>
             <div className="mt-0.5 text-sm">{data.noRefSupplier || "—"}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Gudang</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
             <div className="mt-0.5 text-sm">{data.gudang || "—"}</div>
           </div>
           {data.alamatPengiriman && (
             <div className="sm:col-span-3">
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">Alamat Pengiriman</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">Alamat Pengiriman</div>
               <div className="mt-0.5 text-sm text-slate-600">{data.alamatPengiriman}</div>
             </div>
           )}
@@ -130,7 +130,7 @@ export default async function DetailPengirimanBeliPage({
               </TableBody>
             </Table>
           </div>
-          <div className="border-t border-slate-100 px-5 py-3 text-[11px] text-slate-400">
+          <div className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
             Penerimaan tidak mencatat utang — utang baru terbentuk saat Faktur dibuat. Nilai barang Rp{" "}
             {formatRupiah(data.items.reduce((s, it) => s + Number(it.jumlah), 0))} hanya informasi.
           </div>

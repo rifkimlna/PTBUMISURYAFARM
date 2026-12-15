@@ -44,11 +44,11 @@ export function BarHasilBlok({ groupBy = "blok" }: { groupBy?: "blok" | "varieta
       </CardHeader>
       <CardContent>
         {loading ? (
-          <div className="flex h-[240px] items-center justify-center text-sm text-slate-400">Memuat...</div>
+          <div className="flex h-[240px] items-center justify-center text-sm text-slate-500">Memuat...</div>
         ) : error ? (
           <div className="flex h-[240px] items-center justify-center text-sm text-red-600">{error}</div>
         ) : items.length === 0 ? (
-          <div className="flex h-[240px] items-center justify-center text-sm text-slate-400">Belum ada data hasil panen</div>
+          <div className="flex h-[240px] items-center justify-center text-sm text-slate-500">Belum ada data hasil panen</div>
         ) : (
           <div className="space-y-3">
             {items.map((item) => {

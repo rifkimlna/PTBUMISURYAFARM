@@ -211,7 +211,7 @@ function KartuFilter({
                       onClick={() => onDownload("pdf")}
                       className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                     >
-                      <FileText className="h-4 w-4 text-slate-400" />
+                      <FileText className="h-4 w-4 text-slate-500" />
                       {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                     </button>
                     <button
@@ -221,7 +221,7 @@ function KartuFilter({
                       onClick={() => onDownload("xlsx")}
                       className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                     >
-                      <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                      <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                       {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                     </button>
                   </div>
@@ -388,11 +388,11 @@ export function HutangSupplierContent() {
                 <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
                 <p className="text-sm font-semibold text-slate-900">Laporan Hutang Supplier</p>
                 <p className="text-xs text-slate-500">{data?.label ?? "—"}</p>
-                <p className="text-xs text-slate-400">(dalam IDR)</p>
+                <p className="text-xs text-slate-500">(dalam IDR)</p>
               </div>
 
               {loading ? (
-                <p className="py-10 text-center text-sm text-slate-400">Memuat laporan...</p>
+                <p className="py-10 text-center text-sm text-slate-500">Memuat laporan...</p>
               ) : grup.length === 0 ? (
                 <div className="py-10 text-center">
                   <p className="text-sm font-semibold text-slate-900">Tidak ada transaksi pada periode ini</p>
@@ -434,7 +434,7 @@ export function HutangSupplierContent() {
                               >
                                 {b.transaksi}
                               </TableCell>
-                              <TableCell className="whitespace-nowrap font-mono text-[11px] text-slate-600">
+                              <TableCell className="whitespace-nowrap font-mono text-xs text-slate-600">
                                 {b.no}
                               </TableCell>
                               <TableCell
@@ -489,7 +489,7 @@ export function HutangSupplierContent() {
 
               {!loading && grup.length > 0 && (
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     Menampilkan {from}-{to} dari {total} supplier
                   </span>
                   <div className="flex items-center gap-1">
@@ -504,7 +504,7 @@ export function HutangSupplierContent() {
                     </Button>
                     {halaman.map((n, i, arr) => (
                       <span key={n} className="flex items-center gap-1">
-                        {i > 0 && n - arr[i - 1] > 1 && <span className="text-xs text-slate-300">…</span>}
+                        {i > 0 && n - arr[i - 1] > 1 && <span className="text-xs text-slate-500">…</span>}
                         <Button
                           variant={n === page ? "default" : "outline"}
                           size="sm"
@@ -531,7 +531,7 @@ export function HutangSupplierContent() {
           </CardContent>
         </Card>
 
-        <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+        <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
           <Download className="h-3.5 w-3.5 shrink-0" />
           Tabel, PDF, dan XLSX memakai sumber data Hutang Supplier yang sama sehingga angkanya identik.
         </p>

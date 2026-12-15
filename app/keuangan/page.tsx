@@ -20,7 +20,7 @@ export default async function KeuanganDashboard() {
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
             Selamat Datang, {userName} 👋
           </h1>
-          <p className="mt-1 text-sm text-slate-400">Pantau kondisi keuangan PT Bumi Surya Farm dalam satu halaman.</p>
+          <p className="mt-1 text-sm text-slate-500">Pantau kondisi keuangan PT Bumi Surya Farm dalam satu halaman.</p>
         </div>
         <div className="flex items-center justify-center sm:justify-end">
           <Building className="h-12 w-12 text-emerald-700 opacity-30" aria-hidden="true" />

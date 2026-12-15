@@ -230,7 +230,7 @@ export function PenjualanPerProdukContent() {
                         onClick={() => download("pdf")}
                         className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileText className="h-4 w-4 text-slate-400" />
+                        <FileText className="h-4 w-4 text-slate-500" />
                         {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                       </button>
                       <button
@@ -240,7 +240,7 @@ export function PenjualanPerProdukContent() {
                         onClick={() => download("xlsx")}
                         className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                        <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                         {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                       </button>
                     </div>
@@ -262,11 +262,11 @@ export function PenjualanPerProdukContent() {
               <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
               <p className="text-sm font-semibold text-slate-900">Penjualan per Produk</p>
               <p className="text-xs text-slate-500">{data?.label ?? "—"}</p>
-              <p className="text-xs text-slate-400">(dalam IDR)</p>
+              <p className="text-xs text-slate-500">(dalam IDR)</p>
             </div>
 
             {loading ? (
-              <p className="py-10 text-center text-sm text-slate-400">Memuat laporan...</p>
+              <p className="py-10 text-center text-sm text-slate-500">Memuat laporan...</p>
             ) : baris.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="text-sm font-semibold text-slate-900">Laporan akan muncul di sini</p>
@@ -334,7 +334,7 @@ export function PenjualanPerProdukContent() {
         </CardContent>
       </Card>
 
-      <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
         <Download className="h-3.5 w-3.5 shrink-0" />
         Tabel, PDF, dan XLSX memakai sumber data laporan yang sama sehingga angkanya identik.
       </p>

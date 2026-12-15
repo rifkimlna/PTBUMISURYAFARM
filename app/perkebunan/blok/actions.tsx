@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Trash2, Pencil } from "lucide-react";
+import { useFeedback } from "@/components/ui/feedback-provider";
 
 function authHeader() {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : "";
@@ -89,6 +90,7 @@ export function TambahBlokForm() {
 
 export function BlokRowActions({ id, nama, luasHa, jumlahPohon }: { id: string; nama: string; luasHa: number | null; jumlahPohon: number }) {
   const router = useRouter();
+  const { confirm, notify } = useFeedback();
   const [edit, setEdit] = useState(false);
   const [luas, setLuas] = useState(luasHa != null ? String(luasHa) : "");
   const [loading, setLoading] = useState(false);
@@ -106,7 +108,7 @@ export function BlokRowActions({ id, nama, luasHa, jumlahPohon }: { id: string; 
       setEdit(false);
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal simpan");
+      notify(e instanceof Error ? e.message : "Gagal simpan", "error");
     } finally {
       setLoading(false);
     }
@@ -114,17 +116,22 @@ export function BlokRowActions({ id, nama, luasHa, jumlahPohon }: { id: string; 
 
   async function hapus() {
     if (jumlahPohon > 0) {
-      alert(`Blok dipakai ${jumlahPohon} pohon, tidak bisa dihapus.`);
+      notify(`Blok dipakai ${jumlahPohon} pohon, tidak bisa dihapus.`, "error");
       return;
     }
-    if (!window.confirm(`Hapus ${nama}?`)) return;
+    const ok = await confirm({
+      title: `Hapus blok ${nama}?`,
+      description: "Blok yang dihapus tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     try {
       const res = await fetch(`/api/blok/${encodeURIComponent(id)}`, { method: "DELETE", headers: authHeader() });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(j.message || j.error || "Gagal hapus");
       router.refresh();
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Gagal hapus");
+      notify(e instanceof Error ? e.message : "Gagal hapus", "error");
     }
   }
 

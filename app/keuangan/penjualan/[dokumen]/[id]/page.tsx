@@ -133,7 +133,7 @@ export default async function DetailDokumenPage({
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {meta.judul} {doc.noDokumen}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             {doc.pelanggan.nama} · Total Rp {formatRupiah(Number(doc.total))}
           </p>
         </div>
@@ -151,22 +151,22 @@ export default async function DetailDokumenPage({
         </CardHeader>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-3">
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">{meta.no}</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">{meta.no}</div>
             <div className="mt-0.5 text-sm font-medium">{doc.noDokumen}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Pelanggan</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Pelanggan</div>
             <div className="mt-0.5 text-sm font-medium">{doc.pelanggan.nama}</div>
             {doc.pelanggan.telepon && <div className="text-xs text-slate-500">{doc.pelanggan.telepon}</div>}
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
             <div className="mt-0.5">
-              <Badge variant="secondary" className="text-[11px]">{statusTampil}</Badge>
+              <Badge variant="secondary" className="text-xs">{statusTampil}</Badge>
               {doc.tagihan && (
                 <Badge
                   variant={doc.tagihan.status === "LUNAS" ? "sehat" : doc.tagihan.status === "LUNAS_SEBAGIAN" ? "info" : "warning"}
-                  className="ml-1.5 text-[11px]"
+                  className="ml-1.5 text-xs"
                 >
                   {doc.tagihan.status === "LUNAS" ? "Dibayar" : doc.tagihan.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}
                 </Badge>
@@ -174,35 +174,35 @@ export default async function DetailDokumenPage({
             </div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
             <div className="mt-0.5 text-sm">{formatDate(doc.tanggal)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">
+            <div className="text-xs uppercase tracking-wide text-slate-500">
               {doc.tipe === "PESANAN" ? "Target / Jatuh Tempo" : doc.tipe === "PENAWARAN" ? "Kedaluwarsa" : "Jatuh Tempo"}
             </div>
             <div className="mt-0.5 text-sm">{formatDate(doc.jatuhTempo)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
             <div className="mt-0.5 text-sm font-semibold">Rp {formatRupiah(Number(doc.total))}</div>
             {doc.tagihan && <div className="text-xs text-slate-500">Sisa Rp {formatRupiah(Number(doc.tagihan.sisa))}</div>}
           </div>
           {doc.noRefPelanggan && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Referensi Pelanggan</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">No. Referensi Pelanggan</div>
               <div className="mt-0.5 text-sm">{doc.noRefPelanggan}</div>
             </div>
           )}
           {doc.syaratPembayaran && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">Syarat Pembayaran</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">Syarat Pembayaran</div>
               <div className="mt-0.5 text-sm">{doc.syaratPembayaran}</div>
             </div>
           )}
           {doc.alamat && (
             <div className="sm:col-span-3">
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">Alamat</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">Alamat</div>
               <div className="mt-0.5 text-sm text-slate-600">{doc.alamat}</div>
             </div>
           )}
@@ -262,7 +262,7 @@ export default async function DetailDokumenPage({
                     >
                       {s.noDokumen}
                     </Link>
-                    <span className="text-xs text-slate-400"> · {s.tipe} · Rp {formatRupiah(Number(s.total))}</span>
+                    <span className="text-xs text-slate-500"> · {s.tipe} · Rp {formatRupiah(Number(s.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -277,7 +277,7 @@ export default async function DetailDokumenPage({
                     <Link href={`/keuangan/penjualan/pengiriman/${p.id}`} className="text-green-700 hover:underline">
                       {p.noPengiriman}
                     </Link>
-                    <span className="text-xs text-slate-400"> · {formatDate(p.tanggalPengiriman ?? p.createdAt)}</span>
+                    <span className="text-xs text-slate-500"> · {formatDate(p.tanggalPengiriman ?? p.createdAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -295,7 +295,7 @@ export default async function DetailDokumenPage({
                     >
                       {t.noDokumen}
                     </Link>
-                    <span className="text-xs text-slate-400"> · {t.tipe} · Rp {formatRupiah(Number(t.total))}</span>
+                    <span className="text-xs text-slate-500"> · {t.tipe} · Rp {formatRupiah(Number(t.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -310,7 +310,7 @@ export default async function DetailDokumenPage({
             </div>
           )}
           {sumber.length === 0 && turunan.length === 0 && doc.pengiriman.length === 0 && !doc.tagihan && (
-            <p className="text-xs text-slate-400">Belum ada dokumen turunan. Gunakan tombol Tindakan untuk melanjutkan alur.</p>
+            <p className="text-xs text-slate-500">Belum ada dokumen turunan. Gunakan tombol Tindakan untuk melanjutkan alur.</p>
           )}
           {(doc.pesan || doc.memo) && (
             <div className="grid gap-3 sm:grid-cols-2">

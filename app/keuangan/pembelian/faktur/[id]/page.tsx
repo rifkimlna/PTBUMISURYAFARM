@@ -76,7 +76,7 @@ export default async function DetailFakturPage({
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             Detail Faktur {faktur.noFaktur}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             {faktur.supplier.nama} · Total Rp {formatRupiah(Number(faktur.total))}
           </p>
         </div>
@@ -96,50 +96,50 @@ export default async function DetailFakturPage({
         </CardHeader>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-3">
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Faktur</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">No. Faktur</div>
             <div className="mt-0.5 text-sm font-medium">{faktur.noFaktur}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Supplier</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Supplier</div>
             <div className="mt-0.5 text-sm font-medium">{faktur.supplier.nama}</div>
             {faktur.supplier.telepon && <div className="text-xs text-slate-500">{faktur.supplier.telepon}</div>}
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
             <div className="mt-0.5">
-              <Badge variant={st === "LUNAS" ? "sehat" : st === "LUNAS_SEBAGIAN" ? "info" : telat ? "destructive" : "warning"} className="text-[11px]">
+              <Badge variant={st === "LUNAS" ? "sehat" : st === "LUNAS_SEBAGIAN" ? "info" : telat ? "destructive" : "warning"} className="text-xs">
                 {st === "LUNAS" ? "Dibayar" : st === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : telat ? "Telat Bayar" : "Menunggu Pembayaran"}
               </Badge>
             </div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
             <div className="mt-0.5 text-sm">{formatDate(faktur.tanggal)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Jatuh Tempo</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Jatuh Tempo</div>
             <div className="mt-0.5 text-sm">{formatDate(faktur.jatuhTempo)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
             <div className="mt-0.5 text-sm font-semibold">Rp {formatRupiah(Number(faktur.total))}</div>
             {faktur.tagihan && <div className="text-xs text-slate-500">Sisa Rp {formatRupiah(Number(faktur.tagihan.sisa))}</div>}
           </div>
           {faktur.noRefSupplier && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Referensi Supplier</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">No. Referensi Supplier</div>
               <div className="mt-0.5 text-sm">{faktur.noRefSupplier}</div>
             </div>
           )}
           {faktur.syaratPembayaran && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">Syarat Pembayaran</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">Syarat Pembayaran</div>
               <div className="mt-0.5 text-sm">{faktur.syaratPembayaran}</div>
             </div>
           )}
           {faktur.gudang && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">Gudang</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
               <div className="mt-0.5 text-sm">{faktur.gudang}</div>
             </div>
           )}
@@ -225,11 +225,11 @@ export default async function DetailFakturPage({
                   </Table>
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">Belum ada pembayaran. Kas/Bank tidak berkurang sampai supplier dibayar.</p>
+                <p className="text-xs text-slate-500">Belum ada pembayaran. Kas/Bank tidak berkurang sampai supplier dibayar.</p>
               )}
             </>
           ) : (
-            <p className="text-xs text-slate-400">Tidak ada utang tertaut.</p>
+            <p className="text-xs text-slate-500">Tidak ada utang tertaut.</p>
           )}
         </CardContent>
       </Card>

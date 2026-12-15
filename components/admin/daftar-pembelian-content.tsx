@@ -311,7 +311,7 @@ export function DaftarPembelianContent() {
                         onClick={() => download("pdf")}
                         className="flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileText className="h-4 w-4 text-slate-400" />
+                        <FileText className="h-4 w-4 text-slate-500" />
                         {dl === "pdf" ? "Menyiapkan PDF..." : "Download PDF"}
                       </button>
                       <button
@@ -321,7 +321,7 @@ export function DaftarPembelianContent() {
                         onClick={() => download("xlsx")}
                         className="flex w-full cursor-pointer items-center gap-2 border-t border-slate-100 px-4 py-2.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
-                        <FileSpreadsheet className="h-4 w-4 text-slate-400" />
+                        <FileSpreadsheet className="h-4 w-4 text-slate-500" />
                         {dl === "xlsx" ? "Menyiapkan XLSX..." : "Download XLSX"}
                       </button>
                     </div>
@@ -343,11 +343,11 @@ export function DaftarPembelianContent() {
               <p className="text-sm font-semibold tracking-tight text-slate-900">PT BUMI SURYA FARM</p>
               <p className="text-sm font-semibold text-slate-900">Daftar Pembelian</p>
               <p className="text-xs text-slate-500">{data?.label ?? "—"}</p>
-              <p className="text-xs text-slate-400">(dalam IDR)</p>
+              <p className="text-xs text-slate-500">(dalam IDR)</p>
             </div>
 
             {loading ? (
-              <p className="py-10 text-center text-sm text-slate-400">Memuat laporan...</p>
+              <p className="py-10 text-center text-sm text-slate-500">Memuat laporan...</p>
             ) : baris.length === 0 ? (
               <div className="py-10 text-center">
                 <p className="text-sm font-semibold text-slate-900">Tidak ada transaksi pada periode ini</p>
@@ -379,7 +379,7 @@ export function DaftarPembelianContent() {
                         <TableCell className="whitespace-nowrap text-xs text-slate-600">
                           {b.tipeTransaksi}
                         </TableCell>
-                        <TableCell className="whitespace-nowrap font-mono text-[11px]">
+                        <TableCell className="whitespace-nowrap font-mono text-xs">
                           <Link
                             href={`/keuangan/pembelian/faktur/${b.id}`}
                             className="text-emerald-700 hover:underline"
@@ -389,7 +389,7 @@ export function DaftarPembelianContent() {
                         </TableCell>
                         <TableCell className="text-xs text-slate-700">{b.supplier}</TableCell>
                         <TableCell>
-                          <Badge variant={statusVariant(b.status)} className="whitespace-nowrap text-[11px]">
+                          <Badge variant={statusVariant(b.status)} className="whitespace-nowrap text-xs">
                             {b.status}
                           </Badge>
                         </TableCell>
@@ -420,7 +420,7 @@ export function DaftarPembelianContent() {
 
             {!loading && baris.length > 0 && (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   Menampilkan {from}-{to} dari {total} data
                 </span>
                 <div className="flex items-center gap-1">
@@ -435,7 +435,7 @@ export function DaftarPembelianContent() {
                   </Button>
                   {halaman.map((n, i, arr) => (
                     <span key={n} className="flex items-center gap-1">
-                      {i > 0 && n - arr[i - 1] > 1 && <span className="text-xs text-slate-300">…</span>}
+                      {i > 0 && n - arr[i - 1] > 1 && <span className="text-xs text-slate-500">…</span>}
                       <Button
                         variant={n === page ? "default" : "outline"}
                         size="sm"
@@ -462,7 +462,7 @@ export function DaftarPembelianContent() {
         </CardContent>
       </Card>
 
-      <p className="flex items-center gap-1.5 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-center gap-1.5 text-xs leading-relaxed text-slate-500">
         <Download className="h-3.5 w-3.5 shrink-0" />
         Tabel, PDF, dan XLSX memakai sumber data Daftar Pembelian yang sama sehingga angkanya identik.
       </p>

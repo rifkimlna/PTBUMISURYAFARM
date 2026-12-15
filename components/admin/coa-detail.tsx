@@ -67,12 +67,12 @@ type Tipe = "PEMASUKAN" | "PENGELUARAN" | "TRANSFER";
 
 function getTipeBadge(tipe: Tipe) {
   if (tipe === "TRANSFER") {
-    return <Badge variant="info" className="text-[11px]">Transfer</Badge>;
+    return <Badge variant="info" className="text-xs">Transfer</Badge>;
   }
   return tipe === "PEMASUKAN" ? (
-    <Badge variant="success" className="text-[11px]">Masuk</Badge>
+    <Badge variant="success" className="text-xs">Masuk</Badge>
   ) : (
-    <Badge variant="destructive" className="text-[11px]">Keluar</Badge>
+    <Badge variant="destructive" className="text-xs">Keluar</Badge>
   );
 }
 
@@ -165,7 +165,7 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Daftar Akun
           </Link>
-          <span className="text-slate-300">/</span>
+          <span className="text-slate-500">/</span>
         </div>
       </div>
 
@@ -182,7 +182,7 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
                   <span className={cn("text-xs font-medium px-2 py-0.5 rounded-full", colorClass)}>
                     {akun.kelompok}
                   </span>
-                  <span className="text-xs text-slate-400">{akun.golongan}</span>
+                  <span className="text-xs text-slate-500">{akun.golongan}</span>
                 </div>
                 <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                   {akun.kode} - {akun.nama}
@@ -347,12 +347,12 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
             </Table>
           </div>
           {loading && (
-            <div className="flex h-12 items-center justify-center text-sm text-slate-400">
+            <div className="flex h-12 items-center justify-center text-sm text-slate-500">
               Memuat...
             </div>
           )}
           <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-slate-500">
               Halaman {page} / {totalPages}
             </span>
             <div className="flex gap-1">

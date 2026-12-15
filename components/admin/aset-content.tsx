@@ -481,7 +481,7 @@ export function AsetContent({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Aset</h1>
-          <p className="mt-1 text-sm text-slate-400">Aset tetap PT Bumi Surya Farm: akuisisi, penyusutan, dan pelepasan.</p>
+          <p className="mt-1 text-sm text-slate-500">Aset tetap PT Bumi Surya Farm: akuisisi, penyusutan, dan pelepasan.</p>
           {message && <p className="mt-1 text-xs text-red-600">{message}</p>}
         </div>
         <Button type="button" onClick={openTambah} className="w-fit cursor-pointer">
@@ -500,16 +500,16 @@ export function AsetContent({
         <CardContent className="p-0">
           <div className="flex flex-col gap-2 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
             <div className="relative sm:max-w-xs sm:flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, nomor, akun" aria-label="Cari aset" className="pl-9 pr-9" />
               {search && (
-                <button type="button" onClick={() => setSearch("")} aria-label="Bersihkan pencarian" className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                <button type="button" onClick={() => setSearch("")} aria-label="Bersihkan pencarian" className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700">
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
             {tab === "SUSUT" && (
-              <p className="text-xs text-slate-400 sm:ml-auto">Periode {periode} · informatif, belum dijurnal otomatis</p>
+              <p className="text-xs text-slate-500 sm:ml-auto">Periode {periode} · informatif, belum dijurnal otomatis</p>
             )}
           </div>
 
@@ -526,20 +526,20 @@ export function AsetContent({
                 </div>
                 {tab === "TERTUNDA" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Tgl Akuisisi</div><div className="font-medium">{formatTanggal(r.tanggalAkuisisi)}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Biaya</div><div className="font-semibold">Rp {formatRupiah(r.biayaTampil)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Tgl Akuisisi</div><div className="font-medium">{formatTanggal(r.tanggalAkuisisi)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Biaya</div><div className="font-semibold">Rp {formatRupiah(r.biayaTampil)}</div></div>
                   </div>
                 )}
                 {tab === "AKTIF" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Biaya Akuisisi</div><div className="font-medium">Rp {formatRupiah(r.biayaTampil)}</div></div>
-                    <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2"><div className="text-[11px] text-emerald-700">Nilai Buku</div><div className="font-semibold text-emerald-900">Rp {formatRupiah(r.nilaiBuku)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Biaya Akuisisi</div><div className="font-medium">Rp {formatRupiah(r.biayaTampil)}</div></div>
+                    <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2"><div className="text-xs text-emerald-700">Nilai Buku</div><div className="font-semibold text-emerald-900">Rp {formatRupiah(r.nilaiBuku)}</div></div>
                   </div>
                 )}
                 {tab === "LEPAS" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Harga Jual</div><div className="font-medium">{r.hargaJual == null ? "—" : `Rp ${formatRupiah(r.hargaJual)}`}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Untung/Rugi</div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Harga Jual</div><div className="font-medium">{r.hargaJual == null ? "—" : `Rp ${formatRupiah(r.hargaJual)}`}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Untung/Rugi</div>
                       <div className={`font-semibold ${r.untungRugi == null ? "" : r.untungRugi >= 0 ? "text-green-700" : "text-red-600"}`}>
                         {r.untungRugi == null ? "—" : `${r.untungRugi >= 0 ? "+" : "−"}Rp ${formatRupiah(Math.abs(r.untungRugi))}`}
                       </div>
@@ -548,8 +548,8 @@ export function AsetContent({
                 )}
                 {tab === "SUSUT" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Nilai Buku</div><div className="font-medium">Rp {formatRupiah(r.nilaiBuku)}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-[11px] text-slate-400">Susut {periode}</div><div className="font-semibold">Rp {formatRupiah(r.susutBulanIni)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Nilai Buku</div><div className="font-medium">Rp {formatRupiah(r.nilaiBuku)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Susut {periode}</div><div className="font-semibold">Rp {formatRupiah(r.susutBulanIni)}</div></div>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
@@ -632,7 +632,7 @@ export function AsetContent({
                                     : "outline"
                                 : "secondary"
                             }
-                            className="text-[10px] px-2 py-1"
+                            className="text-xs px-2 py-1"
                           >
                             {r.caraLepas === "DIJUAL"
                               ? r.statusPembayaran === "SUDAH_DIBAYAR"
@@ -643,7 +643,7 @@ export function AsetContent({
                               : "Dilepas Tanpa Penjualan"}
                           </Badge>
                           {r.akunPenerima && (
-                            <span className="ml-1 text-[10px] text-slate-500">({r.akunPenerima})</span>
+                            <span className="ml-1 text-xs text-slate-500">({r.akunPenerima})</span>
                           )}
                          </TableCell>
                          <TableCell className="text-right text-sm whitespace-nowrap">{r.hargaJual == null ? "—" : `Rp ${formatRupiah(r.hargaJual)}`}</TableCell>
@@ -694,7 +694,7 @@ export function AsetContent({
               </Table></div>
             )}
           </div>
-          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+          <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
             {filtered.length} aset
             {tab === "SUSUT" && ` · Total penyusutan ${periode}: Rp ${formatRupiah(totalSusutBulan)} (beban 5408, belum dijurnal)`}
             {tab === "AKTIF" && ` · Nilai buku = biaya akuisisi − akumulasi penyusutan`}
@@ -857,7 +857,7 @@ export function AsetContent({
                   <Input value={editSusut.akunAkumulasi} onChange={(e) => setEditSusut({ ...editSusut, akunAkumulasi: e.target.value })} placeholder="Belum ada akun di COA" maxLength={100} />
                 </Field>
               </div>
-              <p className="text-[11px] text-slate-400">Perubahan biaya ikut menyesuaikan jurnal akuisisi terkait. Akun dan tanggal akuisisi dikunci setelah jurnal tercatat.</p>
+              <p className="text-xs text-slate-500">Perubahan biaya ikut menyesuaikan jurnal akuisisi terkait. Akun dan tanggal akuisisi dikunci setelah jurnal tercatat.</p>
               {message && <p className="text-sm text-red-600">{message}</p>}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Batal</Button>
@@ -1059,8 +1059,8 @@ export function AsetContent({
     return (
       <div className="min-w-0">
         <div className="text-sm font-medium text-slate-900">{r.namaAset}</div>
-        <div className="font-mono text-[11px] text-slate-400">{r.id}{r.jumlah > 1 ? ` · ×${r.jumlah}` : ""}</div>
-        <div className="text-[11px] text-slate-500 truncate max-w-[240px]">{r.kategori} • {r.kondisi}</div>
+        <div className="font-mono text-xs text-slate-500">{r.id}{r.jumlah > 1 ? ` · ×${r.jumlah}` : ""}</div>
+        <div className="text-xs text-slate-500 truncate max-w-[240px]">{r.kategori} • {r.kondisi}</div>
       </div>
     );
   }
@@ -1088,7 +1088,7 @@ export function AsetContent({
       );
     }
     return (
-      <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full text-slate-400 hover:text-red-600 cursor-pointer" title="Hapus" onClick={() => hapusAset(id)}>
+      <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full text-slate-500 hover:text-red-600 cursor-pointer" title="Hapus" onClick={() => hapusAset(id)}>
         <Trash2 className="h-3.5 w-3.5" />
       </Button>
     );
@@ -1103,11 +1103,11 @@ function AsetEmpty({ tab }: { tab: string }) {
     : "Belum ada jadwal penyusutan.";
   return (
     <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
         <PackageSearch className="h-5 w-5" />
       </span>
       <p className="mt-3 text-sm font-medium text-slate-500">{text}</p>
-      {tab === "SUSUT" && <p className="mt-1 text-xs text-slate-400">Aktifkan aset yang dapat disusutkan untuk melihat jadwalnya.</p>}
+      {tab === "SUSUT" && <p className="mt-1 text-xs text-slate-500">Aktifkan aset yang dapat disusutkan untuk melihat jadwalnya.</p>}
     </div>
   );
 }

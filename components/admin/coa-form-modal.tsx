@@ -169,7 +169,7 @@ export function CoaFormModal({ open, onClose, onSubmit, editingAkun, loading }: 
                 ))}
               </Select>
               {golonganOptions.length === 0 && (
-                <p className="text-xs text-slate-400">Pilih kelompok terlebih dahulu</p>
+                <p className="text-xs text-slate-500">Pilih kelompok terlebih dahulu</p>
               )}
             </div>
 
@@ -187,7 +187,7 @@ export function CoaFormModal({ open, onClose, onSubmit, editingAkun, loading }: 
             </div>
 
             {editingAkun && (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Kode akun <strong>{editingAkun.kode}</strong> tidak bisa diubah.
                 {editingAkun.tipe === "PEMASUKAN" && " (Tipe: Pemasukan)"}
                 {editingAkun.tipe === "PENGELUARAN" && " (Tipe: Pengeluaran)"}

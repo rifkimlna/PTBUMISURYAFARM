@@ -80,7 +80,7 @@ function SummaryCard({
         <div className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tones.text}`}>
           Rp {formatRupiah(value)}
         </div>
-        <div className="mt-1.5 text-xs text-slate-400">{note}</div>
+        <div className="mt-1.5 text-xs text-slate-500">{note}</div>
       </CardContent>
     </Card>
   );
@@ -105,7 +105,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Biaya</h1>
-          <p className="mt-1 text-sm text-slate-400">Pengeluaran PT Bumi Surya Farm</p>
+          <p className="mt-1 text-sm text-slate-500">Pengeluaran PT Bumi Surya Farm</p>
         </div>
         <Button type="button" onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" /> Buat Biaya Baru
@@ -135,7 +135,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
           Icon={Wallet}
         />
       </div>
-      <p className="text-[11px] leading-relaxed text-slate-400">
+      <p className="text-xs leading-relaxed text-slate-500">
         Saldo ditampilkan untuk semua jangka waktu, kecuali dinyatakan lain.
       </p>
 
@@ -159,7 +159,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
           <CardContent className="p-0">
             <div className="flex flex-col gap-2 border-b border-slate-100 p-4 sm:flex-row">
               <div className="relative sm:max-w-xs sm:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -173,7 +173,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                     onClick={() => setSearch("")}
                     title="Bersihkan pencarian"
                     aria-label="Bersihkan pencarian"
-                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -199,7 +199,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                     <TableRow>
                       <TableCell colSpan={8} className="py-10 text-center">
                         <div className="flex flex-col items-center gap-2">
-                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                             <PackageSearch className="h-5 w-5" />
                           </span>
                           <p className="text-sm font-medium text-slate-500">
@@ -226,7 +226,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                           <TableCell className="text-sm text-slate-700">{r.kategori}</TableCell>
                           <TableCell className="text-sm text-slate-700">{r.penerima}</TableCell>
                           <TableCell className="text-right text-sm font-medium tracking-tight">
-                            {r.sisa === 0 ? <span className="text-slate-300">—</span> : `Rp ${formatRupiah(r.sisa)}`}
+                            {r.sisa === 0 ? <span className="text-slate-500">—</span> : `Rp ${formatRupiah(r.sisa)}`}
                           </TableCell>
                           <TableCell className="text-right text-sm text-slate-500">
                             Rp {formatRupiah(r.total)}
@@ -253,7 +253,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
               {filtered.length} dari {rows.length} biaya
             </div>
           </CardContent>
@@ -281,18 +281,18 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                   <TableRow>
                     <TableCell colSpan={8} className="py-10 text-center">
                       <div className="flex flex-col items-center gap-2">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                           <FileText className="h-5 w-5" />
                         </span>
                         <p className="text-sm font-medium text-slate-500">Belum ada biaya yang membutuhkan persetujuan.</p>
-                        <p className="text-xs text-slate-400">PT BST belum menggunakan proses approval biaya.</p>
+                        <p className="text-xs text-slate-500">PT BST belum menggunakan proses approval biaya.</p>
                       </div>
                     </TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">0 dari 0 pengajuan</div>
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">0 dari 0 pengajuan</div>
           </CardContent>
         </Card>
       )}
@@ -310,36 +310,36 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
                   <div>{formatDate(detailRow.tanggal)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Kategori</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Kategori</div>
                   <div>{detailRow.kategori}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tags</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tags</div>
                   <div>{detailRow.tags ?? "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Sisa Tagihan</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Sisa Tagihan</div>
                   <div className="font-medium">
                     {detailRow.sisa === 0 ? "—" : `Rp ${formatRupiah(detailRow.sisa)}`}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
                   <div className="font-medium">Rp {formatRupiah(detailRow.total)}</div>
                 </div>
                 {detailRow.sumberDana && (
                   <div>
-                    <div className="text-[11px] uppercase tracking-wide text-slate-400">Dibayar Dari</div>
+                    <div className="text-xs uppercase tracking-wide text-slate-500">Dibayar Dari</div>
                     <div>{detailRow.sumberDana}</div>
                   </div>
                 )}
                 {detailRow.keterangan && (
                   <div className="col-span-2">
-                    <div className="text-[11px] uppercase tracking-wide text-slate-400">Keterangan</div>
+                    <div className="text-xs uppercase tracking-wide text-slate-500">Keterangan</div>
                     <div className="text-slate-600">{detailRow.keterangan}</div>
                   </div>
                 )}

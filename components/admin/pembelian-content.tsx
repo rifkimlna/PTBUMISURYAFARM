@@ -377,7 +377,7 @@ function SummaryCard({
         <div className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tones.text}`}>
           Rp {formatRupiah(value)}
         </div>
-        <div className="mt-1.5 text-xs text-slate-400">{note}</div>
+        <div className="mt-1.5 text-xs text-slate-500">{note}</div>
       </CardContent>
     </Card>
   );
@@ -400,7 +400,7 @@ function EmptyTabTable({ tabKey }: { tabKey: Exclude<TabKey, "faktur"> }) {
             ))}
           </Select>
           <div className="relative sm:max-w-xs sm:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -414,7 +414,7 @@ function EmptyTabTable({ tabKey }: { tabKey: Exclude<TabKey, "faktur"> }) {
                 onClick={() => setSearch("")}
                 title="Bersihkan pencarian"
                 aria-label="Bersihkan pencarian"
-                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -436,18 +436,18 @@ function EmptyTabTable({ tabKey }: { tabKey: Exclude<TabKey, "faktur"> }) {
               <TableRow>
                 <TableCell colSpan={meta.head.length} className="py-10 text-center">
                   <div className="flex flex-col items-center gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                       <PackageSearch className="h-5 w-5" />
                     </span>
                     <p className="text-sm font-medium text-slate-500">{meta.emptyText}</p>
-                    <p className="text-xs text-slate-400">Data akan tampil setelah fungsi pembelian dibuat.</p>
+                    <p className="text-xs text-slate-500">Data akan tampil setelah fungsi pembelian dibuat.</p>
                   </div>
                 </TableCell>
               </TableRow>
             </TableBody>
           </Table>
         </div>
-        <div className="border-t border-slate-200 px-4 py-2.5 text-xs text-slate-400">0 dari 0 dokumen</div>
+        <div className="border-t border-slate-200 px-4 py-2.5 text-xs text-slate-500">0 dari 0 dokumen</div>
       </CardContent>
     </Card>
   );
@@ -496,7 +496,7 @@ function DokumenBeliTable({
             <option value="SELESAI">Selesai</option>
           </Select>
           <div className="relative sm:max-w-xs sm:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -510,7 +510,7 @@ function DokumenBeliTable({
                 onClick={() => setSearch("")}
                 title="Bersihkan pencarian"
                 aria-label="Bersihkan pencarian"
-                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -556,7 +556,7 @@ function DokumenBeliTable({
                     <TableCell>
                       <Badge
                         variant={r.status === "SELESAI" ? "sehat" : r.status === "TERBUKA" ? "info" : "gray"}
-                        className="text-[11px]"
+                        className="text-xs"
                       >
                         {r.status === "SELESAI" ? "Selesai" : r.status === "TERBUKA" ? "Terbuka" : "Belum Ditagih"}
                       </Badge>
@@ -593,7 +593,7 @@ function DokumenBeliTable({
             </TableBody>
           </Table>
         </div>
-        <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+        <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
           {filtered.length} dari {rows.length} dokumen
         </div>
       </CardContent>
@@ -826,7 +826,7 @@ export function PembelianContent({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Pembelian</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Faktur, pengiriman, pesanan, penawaran, dan permintaan pembelian PT Bumi Surya Farm
           </p>
         </div>
@@ -886,7 +886,7 @@ export function PembelianContent({
                 ))}
               </Select>
               <div className="relative sm:max-w-xs sm:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -900,7 +900,7 @@ export function PembelianContent({
                     onClick={() => setSearch("")}
                     title="Bersihkan pencarian"
                     aria-label="Bersihkan pencarian"
-                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -929,7 +929,7 @@ export function PembelianContent({
                     <TableRow>
                       <TableCell colSpan={8} className="py-10 text-center">
                         <div className="flex flex-col items-center gap-2">
-                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                             <PackageSearch className="h-5 w-5" />
                           </span>
                           <p className="text-sm font-medium text-slate-500">
@@ -957,7 +957,7 @@ export function PembelianContent({
                           <TableCell className="text-sm text-slate-700">{r.supplier}</TableCell>
                           <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                           <TableCell>
-                            <Badge variant={st.variant} className="text-[11px]">
+                            <Badge variant={st.variant} className="text-xs">
                               {st.label}
                             </Badge>
                           </TableCell>
@@ -997,7 +997,7 @@ export function PembelianContent({
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-200 px-4 py-3 text-xs text-slate-400">
+            <div className="border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
               {filtered.length} dari {faktur.length} faktur
             </div>
           </CardContent>
@@ -1019,31 +1019,31 @@ export function PembelianContent({
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="col-span-2">
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Faktur</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Faktur</div>
                   <div className="font-medium truncate max-w-full">{detailData.noFaktur || detailData.id}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
                   <div>{formatDate(detailData.tanggal)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Jatuh Tempo</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Jatuh Tempo</div>
                   <div>{formatDate(detailData.jatuhTempo)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
                   <div>
-                    <Badge variant={detailData.tagihan?.status === "LUNAS" ? "sehat" : detailData.tagihan?.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-[11px]">
+                    <Badge variant={detailData.tagihan?.status === "LUNAS" ? "sehat" : detailData.tagihan?.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-xs">
                       {detailData.tagihan?.status === "LUNAS" ? "Dibayar" : detailData.tagihan?.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}
                     </Badge>
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
                   <div className="font-medium">Rp {formatRupiah(detailData.total)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Sisa</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Sisa</div>
                   <div className="font-medium">Rp {formatRupiah(detailData.tagihan?.sisa ?? detailData.total)}</div>
                 </div>
               </div>
@@ -1052,7 +1052,7 @@ export function PembelianContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {detailData.items?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Produk</th>
                           <th className="px-3 py-2 text-right">Qty</th>
@@ -1074,7 +1074,7 @@ export function PembelianContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Tidak ada rincian produk</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Tidak ada rincian produk</p>
                   )}
                 </div>
               </div>
@@ -1083,7 +1083,7 @@ export function PembelianContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {detailData.tagihan?.pembayaran?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Tanggal</th>
                           <th className="px-3 py-2 text-left">Kas/Bank</th>
@@ -1103,7 +1103,7 @@ export function PembelianContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Belum ada pembayaran</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Belum ada pembayaran</p>
                   )}
                 </div>
               </div>
@@ -1182,7 +1182,7 @@ export function PembelianContent({
                 <option value="SELESAI">Selesai</option>
               </Select>
               <div className="relative sm:max-w-xs sm:flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
                 <Input
                   value={kirimSearch}
                   onChange={(e) => setKirimSearch(e.target.value)}
@@ -1196,7 +1196,7 @@ export function PembelianContent({
                     onClick={() => setKirimSearch("")}
                     title="Bersihkan pencarian"
                     aria-label="Bersihkan pencarian"
-                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1243,7 +1243,7 @@ export function PembelianContent({
                         <TableCell className="text-xs text-slate-500">{p.pesananNo}</TableCell>
                         <TableCell className="text-sm text-slate-700">{p.supplier}</TableCell>
                         <TableCell>
-                          <Badge variant={p.status === "SELESAI" ? "sehat" : "gray"} className="text-[11px]">
+                          <Badge variant={p.status === "SELESAI" ? "sehat" : "gray"} className="text-xs">
                             {p.status === "SELESAI" ? "Selesai" : "Belum Ditagih"}
                           </Badge>
                         </TableCell>
@@ -1279,7 +1279,7 @@ export function PembelianContent({
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
               {filteredKirim.length} dari {kirim.length} penerimaan · Penerimaan tidak memengaruhi Kas/Utang
             </div>
           </CardContent>
@@ -1351,26 +1351,26 @@ export function PembelianContent({
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
                   <div>{formatDate(dokDetailData.tanggal)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Jatuh Tempo</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Jatuh Tempo</div>
                   <div>{formatDate(dokDetailData.jatuhTempo)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
                   <div>
                     <Badge
                       variant={dokDetailData.status === "SELESAI" ? "sehat" : dokDetailData.status === "TERBUKA" ? "info" : "gray"}
-                      className="text-[11px]"
+                      className="text-xs"
                     >
                       {dokDetailData.status === "SELESAI" ? "Selesai" : dokDetailData.status === "TERBUKA" ? "Terbuka" : "Belum Ditagih"}
                     </Badge>
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
                   <div className="font-medium">Rp {formatRupiah(dokDetailData.total)}</div>
                 </div>
               </div>
@@ -1379,7 +1379,7 @@ export function PembelianContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {dokDetailData.items?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Produk</th>
                           <th className="px-3 py-2 text-right">Qty</th>
@@ -1401,7 +1401,7 @@ export function PembelianContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Tidak ada rincian produk</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Tidak ada rincian produk</p>
                   )}
                 </div>
               </div>
@@ -1410,7 +1410,7 @@ export function PembelianContent({
                   <div className="mb-2 text-xs font-medium text-slate-600">Faktur Dirujuk</div>
                   <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">No. Faktur</th>
                           <th className="px-3 py-2 text-left">Tempo</th>
@@ -1422,7 +1422,7 @@ export function PembelianContent({
                       <tbody>
                         {dokDetailData.rujukanHutang.map((r) => (
                           <tr key={r.id} className="border-t border-slate-100">
-                            <td className="px-3 py-2 font-mono text-[11px]">{r.fakturPembelian?.noFaktur ?? `…${String(r.id).slice(-6).toUpperCase()}`}</td>
+                            <td className="px-3 py-2 font-mono text-xs">{r.fakturPembelian?.noFaktur ?? `…${String(r.id).slice(-6).toUpperCase()}`}</td>
                             <td className="px-3 py-2">{formatDate(r.jatuhTempo)}</td>
                             <td className="px-3 py-2">{r.status === "LUNAS" ? "Dibayar" : r.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}</td>
                             <td className="px-3 py-2 text-right">Rp {formatRupiah(r.jumlah)}</td>
@@ -1501,23 +1501,23 @@ export function PembelianContent({
             <div className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Tgl. Penerimaan</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Tgl. Penerimaan</div>
                   <div>{formatDate(kirimDetailData.tanggalPengiriman ?? kirimDetailData.createdAt)}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Nomor Pesanan</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Nomor Pesanan</div>
                   <div>{kirimDetailData.pesanan?.noDokumen ?? kirimDetailRow?.pesananNo}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Transaksi</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Transaksi</div>
                   <div>{kirimDetailData.noTransaksi || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Referensi Supplier</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">No. Referensi Supplier</div>
                   <div>{kirimDetailData.noRefSupplier || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-[11px] uppercase tracking-wide text-slate-400">Gudang</div>
+                  <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
                   <div>{kirimDetailData.gudang || "—"}</div>
                 </div>
               </div>
@@ -1526,7 +1526,7 @@ export function PembelianContent({
                 <div className="max-h-48 overflow-auto rounded-lg border border-slate-100">
                   {kirimDetailData.items?.length ? (
                     <table className="w-full text-xs">
-                      <thead className="bg-slate-50 text-[11px] uppercase text-slate-500">
+                      <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                         <tr>
                           <th className="px-3 py-2 text-left">Produk</th>
                           <th className="px-3 py-2 text-right">Qty</th>
@@ -1544,10 +1544,10 @@ export function PembelianContent({
                       </tbody>
                     </table>
                   ) : (
-                    <p className="px-3 py-6 text-center text-slate-400">Tidak ada rincian produk</p>
+                    <p className="px-3 py-6 text-center text-slate-500">Tidak ada rincian produk</p>
                   )}
                 </div>
-                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+                <p className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
                   Penerimaan tidak mencatat utang — utang baru terbentuk saat Faktur dibuat.
                 </p>
               </div>
@@ -1571,7 +1571,7 @@ export function PembelianContent({
         </DialogContent>
       </Dialog>
 
-      <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
+      <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
         <ClipboardList className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         Alur: Permintaan → Penawaran → Pesanan Pembelian → Pengiriman (Penerimaan) → Faktur Pembelian → Utang → Pembayaran (Hutang & Piutang) → Kas & Bank → COA.
         Faktur dapat dibuat langsung tanpa melalui pesanan.

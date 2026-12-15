@@ -84,7 +84,7 @@ export default async function UbahFakturPage({
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
           Ubah Faktur {faktur.noFaktur}
         </h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           {faktur.supplier.nama} · Total Rp {Number(faktur.total).toLocaleString("id-ID")}
         </p>
       </div>

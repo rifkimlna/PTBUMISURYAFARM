@@ -75,7 +75,7 @@ export default async function UbahDokumenBeliPage({
             <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Detail
           </Link>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Ubah {doc.noDokumen}</h1>
-          <p className="mt-1 text-sm text-slate-400">Form yang sama seperti input awal</p>
+          <p className="mt-1 text-sm text-slate-500">Form yang sama seperti input awal</p>
         </div>
         <TukarFakturBeliForm initial={tfInitial} />
       </div>
@@ -128,7 +128,7 @@ export default async function UbahDokumenBeliPage({
           <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Detail
         </Link>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Ubah {doc.noDokumen}</h1>
-        <p className="mt-1 text-sm text-slate-400">Form yang sama seperti input awal</p>
+        <p className="mt-1 text-sm text-slate-500">Form yang sama seperti input awal</p>
       </div>
       <DokumenBeliForm tipe={tipe} initial={initial} />
     </div>

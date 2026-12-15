@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatRupiah } from "@/lib/utils";
+import { useFeedback } from "@/components/ui/feedback-provider";
 import { FileText, Image as ImageIcon, Download, Trash2, Loader2, Paperclip } from "lucide-react";
 
 export type BuktiTransaksiRow = {
@@ -44,6 +45,7 @@ export function BuktiTransaksiDialog({
   onOpenChange,
   onDataChange,
 }: BuktiTransaksiDialogProps) {
+  const { confirm } = useFeedback();
   const [items, setItems] = useState<BuktiTransaksiRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -108,7 +110,12 @@ export function BuktiTransaksiDialog({
   };
 
   const handleDelete = async (row: BuktiTransaksiRow) => {
-    if (!window.confirm(`Hapus bukti "${row.fileName}"?`)) return;
+    const ok = await confirm({
+      title: `Hapus bukti "${row.fileName}"?`,
+      description: "Berkas bukti transaksi akan dihapus permanen dan tidak dapat dikembalikan.",
+      confirmLabel: "Ya, Hapus",
+    });
+    if (!ok) return;
     setDeleting(row.id);
     setErrors([]);
     try {
@@ -151,11 +158,11 @@ export function BuktiTransaksiDialog({
 
         <div className="space-y-4">
           {loading ? (
-            <div className="flex h-24 items-center justify-center gap-2 text-sm text-slate-400">
+            <div className="flex h-24 items-center justify-center gap-2 text-sm text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Memuat bukti...
             </div>
           ) : items.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-400">
+            <div className="rounded-lg border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
               Belum ada bukti transaksi.
             </div>
           ) : (
@@ -172,20 +179,20 @@ export function BuktiTransaksiDialog({
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm text-slate-700">{item.fileName}</div>
-                    <div className="text-[11px] text-slate-400">{formatFileSize(item.fileSize)}</div>
+                    <div className="text-xs text-slate-500">{formatFileSize(item.fileSize)}</div>
                   </div>
                   <div className="flex items-center gap-1">
                     <a
                       href={item.fileUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-[11px]")}
+                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-xs")}
                     >
                       Lihat
                     </a>
                     <a
                       href={`/api/keuangan/bukti/${encodeURIComponent(item.id)}/download`}
-                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-[11px]")}
+                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "h-7 px-2 text-xs")}
                       title={`Download ${item.fileName}`}
                     >
                       <Download className="h-3.5 w-3.5" />
@@ -194,7 +201,7 @@ export function BuktiTransaksiDialog({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 w-7 rounded-full p-0 text-slate-400 hover:text-red-600"
+                      className="h-7 w-7 rounded-full p-0 text-slate-500 hover:text-red-600"
                       onClick={() => handleDelete(item)}
                       disabled={deleting === item.id}
                       title="Hapus bukti"

@@ -186,7 +186,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
           <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
             Daftar Akun (COA)
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             Chart of Accounts PT Bumi Surya Farm — klik akun untuk melihat detail transaksi.
           </p>
         </div>
@@ -200,7 +200,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
       {/* Search Bar */}
       <div className="relative max-w-md">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" aria-hidden="true" />
           <Input
             type="search"
             placeholder="Cari kode atau nama akun..."
@@ -212,7 +212,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-600"
               aria-label="Hapus pencarian"
             >
               <X className="h-4 w-4" />
@@ -253,7 +253,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
               <div className="p-5 space-y-5">
                 {sortedGolongan.map(([golongan, akunList]) => (
                   <div key={golongan} className="space-y-2">
-                    <h3 className="text-xs font-medium tracking-wide text-slate-400 uppercase">{golongan}</h3>
+                    <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">{golongan}</h3>
                     <div className="space-y-1">
                       {akunList
                         .slice()
@@ -264,7 +264,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
                             className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-slate-50 transition-colors group relative"
                           >
                             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-50 group-hover:bg-slate-100 transition-colors">
-                              <FileText className="h-4 w-4 text-slate-400 group-hover:text-slate-600" aria-hidden="true" />
+                              <FileText className="h-4 w-4 text-slate-500 group-hover:text-slate-600" aria-hidden="true" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <Link
@@ -274,7 +274,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
                                 <p className="text-sm font-medium text-slate-900 truncate">
                                   {akun.kode} - {akun.nama}
                                 </p>
-                                <p className="text-xs text-slate-400">
+                                <p className="text-xs text-slate-500">
                                   Tipe: {akun.tipe === "NETRAL" ? "Saldo" : akun.tipe}
                                   {akun.deskripsi && ` • ${akun.deskripsi}`}
                                 </p>
@@ -290,7 +290,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
                                       e.stopPropagation();
                                       handleOpenEdit(akun);
                                     }}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                                    className="p-1.5 rounded-lg text-slate-500 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                                     title="Edit akun"
                                   >
                                     <Edit className="h-4 w-4" />
@@ -302,7 +302,7 @@ export function CoaList({ grouped, kelompokUrutan, userRole }: CoaListProps) {
                                       e.stopPropagation();
                                       handleOpenDelete(akun);
                                     }}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                    className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                                     title="Hapus akun"
                                   >
                                     <Trash2 className="h-4 w-4" />

@@ -147,7 +147,7 @@ export function ArusKasChart({ refreshKey = 0 }: { refreshKey?: number }) {
   const renderBody = () => {
     if (loading) {
       return (
-        <div className="flex h-[280px] items-center justify-center text-sm text-slate-400">
+        <div className="flex h-[280px] items-center justify-center text-sm text-slate-500">
           Memuat data...
         </div>
       );
@@ -159,7 +159,7 @@ export function ArusKasChart({ refreshKey = 0 }: { refreshKey?: number }) {
     }
     if (!hasData) {
       return (
-        <div className="flex h-[280px] items-center justify-center text-sm text-slate-400">
+        <div className="flex h-[280px] items-center justify-center text-sm text-slate-500">
           Belum ada transaksi pada periode ini
         </div>
       );

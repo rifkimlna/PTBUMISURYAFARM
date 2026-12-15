@@ -16,7 +16,7 @@ export default function PenyelesaianPembelianPage() {
           <ChevronLeft className="h-3.5 w-3.5" /> Kembali ke Laporan Pembelian
         </Link>
         <h1 className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Penyelesaian Pesanan Pembelian</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Daftar penyelesaian pesanan pembelian PT Bumi Surya Farm per periode <span className="whitespace-nowrap">(dalam IDR)</span>
         </p>
       </div>

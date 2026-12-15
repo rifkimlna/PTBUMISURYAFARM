@@ -176,7 +176,7 @@ export default function PetugasScanPage() {
             {!scanning && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-slate-50">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white border border-slate-200 shadow-sm">
-                  <ScanLine className="h-8 w-8 text-slate-400" />
+                  <ScanLine className="h-8 w-8 text-slate-500" />
                 </div>
                 <div className="text-sm font-medium text-slate-700">Kamera siap</div>
                 <div className="text-xs text-slate-500 max-w-[260px]">Tekan Mulai Scan, izinkan akses kamera. Posisikan QR di tengah kotak.</div>
@@ -217,7 +217,7 @@ export default function PetugasScanPage() {
 
           <div className="relative flex items-center gap-3 py-2">
             <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs text-slate-400">atau</span>
+            <span className="text-xs text-slate-500">atau</span>
             <div className="h-px flex-1 bg-slate-200" />
           </div>
 

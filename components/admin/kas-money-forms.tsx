@@ -142,14 +142,14 @@ function LampiranUploader({
               className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2"
             >
               <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 <span className="truncate">{item.fileName}</span>
               </div>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-400 hover:text-red-600"
+                className="h-6 w-6 shrink-0 rounded-full p-0 text-slate-500 hover:text-red-600"
                 onClick={() => onChange(value.filter((_, i) => i !== index))}
                 title="Hapus dari daftar"
               >
@@ -328,7 +328,7 @@ export function TransferForm() {
             required
           />
           {jumlah && Number(jumlah) >= 1000 && (
-            <span className="text-[11px] text-slate-400">Rp {formatRupiah(Number(jumlah))}</span>
+            <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
           )}
         </Field>
         <Field label="Tanggal Transaksi">
@@ -459,7 +459,7 @@ export function TerimaForm() {
               ))}
             </Select>
             {akunTerpilih && (
-              <span className="text-[11px] text-slate-400">Kode akun: {akunTerpilih.kode}</span>
+              <span className="text-xs text-slate-500">Kode akun: {akunTerpilih.kode}</span>
             )}
           </Field>
           <Field label="Deskripsi">
@@ -481,7 +481,7 @@ export function TerimaForm() {
               required
             />
             {jumlah && Number(jumlah) >= 1000 && (
-              <span className="text-[11px] text-slate-400">Rp {formatRupiah(Number(jumlah))}</span>
+              <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
             )}
           </Field>
         </div>
@@ -603,7 +603,7 @@ export function KirimForm() {
               ))}
             </Select>
             {akunTerpilih && (
-              <span className="text-[11px] text-slate-400">Kode akun: {akunTerpilih.kode}</span>
+              <span className="text-xs text-slate-500">Kode akun: {akunTerpilih.kode}</span>
             )}
           </Field>
           <Field label="Deskripsi">
@@ -625,7 +625,7 @@ export function KirimForm() {
               required
             />
             {jumlah && Number(jumlah) >= 1000 && (
-              <span className="text-[11px] text-slate-400">Rp {formatRupiah(Number(jumlah))}</span>
+              <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
             )}
           </Field>
         </div>
@@ -720,7 +720,7 @@ export function SetorModalForm() {
             ))}
           </Select>
           {akunTerpilih && (
-            <span className="text-[11px] text-slate-400">Kode akun: {akunTerpilih.kode}</span>
+            <span className="text-xs text-slate-500">Kode akun: {akunTerpilih.kode}</span>
           )}
         </Field>
         <Field label="Jumlah">
@@ -734,7 +734,7 @@ export function SetorModalForm() {
             required
           />
           {jumlah && Number(jumlah) >= 1000 && (
-            <span className="text-[11px] text-slate-400">Rp {formatRupiah(Number(jumlah))}</span>
+            <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
           )}
         </Field>
         <Field label="Tanggal Transaksi">

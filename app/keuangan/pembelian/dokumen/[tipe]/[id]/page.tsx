@@ -110,7 +110,7 @@ export default async function DetailDokumenBeliPage({
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
             {meta.judul} {doc.noDokumen}
           </h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-500">
             {doc.supplier?.nama ?? doc.departemen ?? "-"} · Total Rp {formatRupiah(Number(doc.total))}
           </p>
         </div>
@@ -131,43 +131,43 @@ export default async function DetailDokumenBeliPage({
         </CardHeader>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-3">
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">{meta.no}</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">{meta.no}</div>
             <div className="mt-0.5 text-sm font-medium">{doc.noDokumen}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">{doc.supplier ? "Supplier" : "Departemen"}</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">{doc.supplier ? "Supplier" : "Departemen"}</div>
             <div className="mt-0.5 text-sm font-medium">{doc.supplier?.nama ?? doc.departemen ?? "-"}</div>
             {doc.supplier?.telepon && <div className="text-xs text-slate-500">{doc.supplier.telepon}</div>}
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Status</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Status</div>
             <div className="mt-0.5">
-              <Badge variant={doc.status === "SELESAI" ? "sehat" : doc.status === "TERBUKA" ? "info" : "gray"} className="text-[11px]">
+              <Badge variant={doc.status === "SELESAI" ? "sehat" : doc.status === "TERBUKA" ? "info" : "gray"} className="text-xs">
                 {doc.status === "SELESAI" ? "Selesai" : doc.status === "TERBUKA" ? "Terbuka" : "Belum Ditagih"}
               </Badge>
             </div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Tanggal</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Tanggal</div>
             <div className="mt-0.5 text-sm">{formatDate(doc.tanggal)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">{meta.tempo}</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">{meta.tempo}</div>
             <div className="mt-0.5 text-sm">{formatDate(doc.jatuhTempo)}</div>
           </div>
           <div>
-            <div className="text-[11px] uppercase tracking-wide text-slate-400">Total</div>
+            <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
             <div className="mt-0.5 text-sm font-semibold">Rp {formatRupiah(Number(doc.total))}</div>
           </div>
           {doc.noRefSupplier && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">No. Referensi Supplier</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">No. Referensi Supplier</div>
               <div className="mt-0.5 text-sm">{doc.noRefSupplier}</div>
             </div>
           )}
           {doc.gudang && (
             <div>
-              <div className="text-[11px] uppercase tracking-wide text-slate-400">Gudang</div>
+              <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
               <div className="mt-0.5 text-sm">{doc.gudang}</div>
             </div>
           )}
@@ -262,7 +262,7 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/dokumen/${slugByTipe[s.tipe]}/${s.id}`} className="text-green-700 hover:underline">
                       {s.noDokumen}
                     </Link>
-                    <span className="text-xs text-slate-400"> · {s.tipe} · Rp {formatRupiah(Number(s.total))}</span>
+                    <span className="text-xs text-slate-500"> · {s.tipe} · Rp {formatRupiah(Number(s.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -277,7 +277,7 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/pengiriman/${p.id}`} className="text-green-700 hover:underline">
                       {p.noPengiriman}
                     </Link>
-                    <span className="text-xs text-slate-400"> · {formatDate(p.tanggalPengiriman ?? p.createdAt)}</span>
+                    <span className="text-xs text-slate-500"> · {formatDate(p.tanggalPengiriman ?? p.createdAt)}</span>
                   </li>
                 ))}
               </ul>
@@ -292,7 +292,7 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/dokumen/${slugByTipe[t.tipe]}/${t.id}`} className="text-green-700 hover:underline">
                       {t.noDokumen}
                     </Link>
-                    <span className="text-xs text-slate-400"> · {t.tipe} · Rp {formatRupiah(Number(t.total))}</span>
+                    <span className="text-xs text-slate-500"> · {t.tipe} · Rp {formatRupiah(Number(t.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -307,14 +307,14 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/faktur/${f.id}`} className="text-green-700 hover:underline">
                       {f.noFaktur}
                     </Link>
-                    <span className="text-xs text-slate-400"> · Rp {formatRupiah(Number(f.total))}</span>
+                    <span className="text-xs text-slate-500"> · Rp {formatRupiah(Number(f.total))}</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
           {sumber.length === 0 && turunan.length === 0 && doc.pengiriman.length === 0 && fakturTerkait.length === 0 && (
-            <p className="text-xs text-slate-400">Belum ada dokumen turunan. Gunakan tombol Tindakan untuk melanjutkan alur.</p>
+            <p className="text-xs text-slate-500">Belum ada dokumen turunan. Gunakan tombol Tindakan untuk melanjutkan alur.</p>
           )}
         </CardContent>
       </Card>

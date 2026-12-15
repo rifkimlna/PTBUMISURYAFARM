@@ -8,7 +8,7 @@ export default function DetailPengeluaranPage() {
     <div className="space-y-6 min-w-0">
       <div>
         <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Detail Pengeluaran</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Rincian setiap pengeluaran per kategori akun biaya PT Bumi Surya Farm{" "}
           <span className="whitespace-nowrap">(dalam IDR)</span>
         </p>
