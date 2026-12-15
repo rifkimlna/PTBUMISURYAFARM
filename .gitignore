@@ -59,3 +59,12 @@ deploy-ptbst.zip
 # uploaded files
 /public/uploads/
 /storage/
+
+# local agent skill caches (tidak untuk repo production)
+/.agents/
+/.claude/
+/.windsurf/
+
+# scratch/debug lokal
+tmp-*
+stderr.log

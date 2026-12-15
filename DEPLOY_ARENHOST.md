@@ -128,7 +128,7 @@ Di **Setup Node.js App** → klik **Restart** (atau **Run** jika belum jalan).
 | Endpoint | Expected |
 |---|---|
 | `https://ptbst.domain.com/api/health` | `{ success: true, db: "user_ptbst_prod", status: "connected" }` |
-| Login `super@ptbst.id` / `Admin123!` | JWT token + redirect ke dashboard |
+| Login dengan akun yang dibuat saat setup | JWT token + redirect ke dashboard (jangan tulis email/password asli di dokumen) |
 | `/api/perkebunan/chart?type=blok` | JSON items (bisa kosong) |
 | Upload foto via `/api/upload` | Return `{ url: "/uploads/...", provider: "local" }` |
 | File public accessible | `https://ptbst.domain.com/uploads/pohon-geotag/...` → image |
