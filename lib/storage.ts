@@ -308,7 +308,7 @@ export function validateBuktiFile(file: File): void {
 
   const allowedByMime = BUKTI_ALLOWED_MIME.includes(file.type);
   const allowedByExt = BUKTI_ALLOWED_EXT.includes(ext);
-  if (!allowedByMime && !allowedByExt) {
+  if (!allowedByMime || !allowedByExt) {
     const safeExt = allowedByExt ? ext : file.type;
     throw new Error(`Tipe file tidak didukung: ${safeExt}. Gunakan PDF, JPG, PNG, atau WEBP.`);
   }

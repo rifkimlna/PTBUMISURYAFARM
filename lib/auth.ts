@@ -1,12 +1,14 @@
-﻿import bcrypt from "bcryptjs";
+﻿import { randomBytes } from "crypto";
+import bcrypt from "bcryptjs";
 import * as jose from "jose";
 import type { NextRequest } from "next/server";
 
-// Secret - fallback hanya untuk dev; production wajib punya JWT_SECRET.
+// Secret - production wajib punya JWT_SECRET. Di dev tanpa env, pakai secret
+// acak per proses (token tidak berlaku lintas restart) alih-alih string tetap.
 if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET wajib diisi di production");
 }
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret-pt-bst-please-change-in-production-32chars!";
+const JWT_SECRET = process.env.JWT_SECRET || randomBytes(32).toString("hex");
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 
 const secret = new TextEncoder().encode(JWT_SECRET);
