@@ -53,6 +53,8 @@ server.err.log
 
 # local deploy artifacts
 deploy-ptbst.zip
+/pt_bst_data.sql
+/ptbst-*.tar.gz
 
 # uploaded files
 /public/uploads/

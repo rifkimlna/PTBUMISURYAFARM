@@ -50,6 +50,9 @@ jobs:
           # Hanya build ArenHost yang butuh output standalone.
           # Build Vercel tidak memakai env ini.
           BUILD_STANDALONE: "1"
+          # Nilai ini hanya dipakai saat build (page data collection).
+          # Runtime tetap memakai JWT_SECRET dari environment cPanel/.env server.
+          JWT_SECRET: "ci-build-only-not-a-real-secret-32chars-minimum"
         run: npm run build
 
       - name: Prepare standalone artifact
@@ -60,6 +63,9 @@ jobs:
           cp prisma/schema.prisma .next/standalone/prisma/schema.prisma
           cp -r prisma/migrations-mysql .next/standalone/prisma/migrations-mysql
           cp prisma.config.ts .next/standalone/prisma.config.ts
+          # Bersihkan BOM Windows yang membuat MariaDB gagal (error 1064).
+          find .next/standalone/prisma/migrations-mysql -name '*.sql' -exec sed -i '1s/^\xEF\xBB\xBF//' {} +
+          rm -rf .next/standalone/prisma/migrations-mysql/migrations-mysql
           rm -f .next/standalone/.env .next/standalone/.env.*
           rm -rf .next/standalone/storage
 
@@ -86,7 +92,7 @@ jobs:
             --exclude 'storage/' \
             --exclude 'server.log' \
             --exclude 'server.err.log' \
-            --exclude 'node_modules/.cache/' \
+            --exclude 'node_modules/' \
             .next/standalone/ \
             "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
@@ -98,9 +104,27 @@ jobs:
             "$SSH_USER@$SSH_HOST" "DEPLOY_PATH='$DEPLOY_PATH' RESTART_CMD='$RESTART_CMD' bash -s" <<'REMOTE'
           set -e
           cd "$DEPLOY_PATH"
+
+          # Aktifkan Node dari CloudLinux selector sebelum menjalankan Prisma.
+          APP_REL="${DEPLOY_PATH#$HOME/}"
+          NODE_ACTIVATE="$HOME/nodevenv/$APP_REL/24/bin/activate"
+          if [ ! -f "$NODE_ACTIVATE" ]; then
+            for candidate in "$HOME/nodevenv/$APP_REL"/*/bin/activate; do
+              if [ -f "$candidate" ]; then
+                NODE_ACTIVATE="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ -f "$NODE_ACTIVATE" ]; then
+            . "$NODE_ACTIVATE"
+          fi
+          node -v
+
           set -a
           if [ -f .env ]; then . ./.env; fi
           set +a
+          export NODE_ENV=production
           npx --yes prisma@7.10.0 migrate deploy
           mkdir -p tmp
           if [ -n "$RESTART_CMD" ]; then
@@ -124,9 +148,12 @@ jobs:
             exit 1
           fi
           for i in $(seq 1 20); do
-            if curl -fsS --max-time 10 "$HEALTHCHECK_URL"; then
+            body="$(curl -fsS --max-time 10 "$HEALTHCHECK_URL" 2>/dev/null || true)"
+            if printf '%s' "$body" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true'; then
+              echo "health check ok: $body"
               exit 0
             fi
+            echo "health check attempt $i gagal: $body"
             sleep 5
           done
           echo "health check failed"
