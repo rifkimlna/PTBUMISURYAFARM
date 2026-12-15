@@ -83,20 +83,30 @@ jobs:
             ssh-keyscan -p "${SSH_PORT:-22}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           fi
 
-      - name: Sync files to ArenHost
+      # Server ArenHost tidak menyediakan rsync, jadi deploy memakai tar + scp.
+      # node_modules sengaja tidak ikut: di server itu symlink ke venv CloudLinux.
+      - name: Pack artifact
         run: |
-          rsync -az \
-            -e "ssh -p ${SSH_PORT:-22} -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
-            --exclude '.env' \
-            --exclude '.env.*' \
-            --exclude 'storage/' \
-            --exclude 'server.log' \
-            --exclude 'server.err.log' \
-            --exclude 'node_modules/' \
-            .next/standalone/ \
-            "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          tar -czf ptbst-deploy.tar.gz \
+            --exclude='./node_modules' \
+            --exclude='./.env' \
+            --exclude='./.env.*' \
+            --exclude='./storage' \
+            --exclude='./server.log' \
+            --exclude='./server.err.log' \
+            --exclude='./stderr.log' \
+            -C .next/standalone .
+          ls -lh ptbst-deploy.tar.gz
 
-      - name: Run database migrations and restart app
+      - name: Upload artifact to ArenHost
+        run: |
+          ssh -p "${SSH_PORT:-22}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" "mkdir -p deploy-staging"
+          scp -P "${SSH_PORT:-22}" -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
+            ptbst-deploy.tar.gz \
+            "$SSH_USER@$SSH_HOST:deploy-staging/ptbst-deploy.tar.gz"
+
+      - name: Extract, migrate, and restart app
         env:
           RESTART_CMD: ${{ secrets.RESTART_CMD }}
         run: |
@@ -104,9 +114,40 @@ jobs:
             "$SSH_USER@$SSH_HOST" "DEPLOY_PATH='$DEPLOY_PATH' RESTART_CMD='$RESTART_CMD' bash -s" <<'REMOTE'
           set -e
           cd "$DEPLOY_PATH"
+          APP_REL="${DEPLOY_PATH#$HOME/}"
+
+          # Backup cepat sebelum artefak lama ditimpa.
+          mkdir -p "$HOME/backups"
+          tar -czf "$HOME/backups/ptbst-sebelum-deploy-$(date +%F-%H%M%S).tar.gz" \
+            --exclude='./node_modules' --exclude='./.env' --exclude='./storage' \
+            .next server.js package.json prisma prisma.config.ts 2>/dev/null || true
+          find "$HOME/backups" -name 'ptbst-sebelum-deploy-*.tar.gz' -mtime +14 -delete || true
+
+          # Extract artefak baru. Exclude di bawah menjaga .env server,
+          # folder storage, dan symlink node_modules -> venv CloudLinux.
+          tar -xzf "$HOME/deploy-staging/ptbst-deploy.tar.gz" \
+            --exclude='./node_modules' \
+            --exclude='./.env' \
+            --exclude='./.env.*' \
+            --exclude='./storage'
+
+          # Pastikan symlink node_modules ke venv tetap ada.
+          VENV_NM="$HOME/nodevenv/$APP_REL/24/lib/node_modules"
+          if [ ! -d "$VENV_NM" ]; then
+            for candidate in "$HOME/nodevenv/$APP_REL"/*/lib/node_modules; do
+              if [ -d "$candidate" ]; then
+                VENV_NM="$candidate"
+                break
+              fi
+            done
+          fi
+          if [ ! -L node_modules ] && [ -d "$VENV_NM" ]; then
+            rm -rf node_modules
+            ln -s "$VENV_NM" node_modules
+          fi
+          ls -ld node_modules
 
           # Aktifkan Node dari CloudLinux selector sebelum menjalankan Prisma.
-          APP_REL="${DEPLOY_PATH#$HOME/}"
           NODE_ACTIVATE="$HOME/nodevenv/$APP_REL/24/bin/activate"
           if [ ! -f "$NODE_ACTIVATE" ]; then
             for candidate in "$HOME/nodevenv/$APP_REL"/*/bin/activate; do
@@ -125,17 +166,19 @@ jobs:
           if [ -f .env ]; then . ./.env; fi
           set +a
           export NODE_ENV=production
-          npx --yes prisma@7.10.0 migrate deploy
+          if [ -x ./node_modules/.bin/prisma ]; then
+            ./node_modules/.bin/prisma migrate deploy
+          else
+            npx --yes prisma@7.10.0 migrate deploy
+          fi
+
+          # Restart Passenger lewat restart.txt (cara standar di cPanel ini).
           mkdir -p tmp
           if [ -n "$RESTART_CMD" ]; then
             eval "$RESTART_CMD" || true
-          elif command -v nodejs_app_restart >/dev/null 2>&1; then
-            nodejs_app_restart "$(basename "$DEPLOY_PATH")" || true
-          elif command -v pm2 >/dev/null 2>&1; then
-            pm2 restart all || true
-          else
-            touch tmp/restart.txt
           fi
+          touch tmp/restart.txt
+          echo "deploy selesai: $(date)"
           REMOTE
 
       - name: Health check
