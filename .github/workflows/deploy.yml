@@ -125,6 +125,9 @@ jobs:
 
           # Extract artefak baru. Exclude di bawah menjaga .env server,
           # folder storage, dan symlink node_modules -> venv CloudLinux.
+          # .next lama dibuang dulu karena tar tidak bisa menimpa symlink
+          # .next/node_modules/@prisma/client-* di atas folder yang sudah ada.
+          rm -rf .next
           tar -xzf "$HOME/deploy-staging/ptbst-deploy.tar.gz" \
             --exclude='./node_modules' \
             --exclude='./.env' \
