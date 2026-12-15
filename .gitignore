@@ -55,6 +55,7 @@ server.err.log
 deploy-ptbst.zip
 /pt_bst_data.sql
 /ptbst-*.tar.gz
+/DEPLOY_ARENHOST.md
 
 # uploaded files
 /public/uploads/
