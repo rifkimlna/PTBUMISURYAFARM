@@ -30,10 +30,8 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "dotenv": "^17.4.2",
-    "framer-motion": "^14.4.0",
     "html5-qrcode": "^2.3.8",
     "jose": "^6.2.12",
-    "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.42.0",
     "mariadb": "^3.5.5",
     "next": "16.3.4",
@@ -46,7 +44,6 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
-    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
