@@ -7,7 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatRupiah } from "@/lib/utils";
+import { Paperclip } from "lucide-react";
+import { formatRupiahDesimal, formatKuantitas } from "@/lib/format-keuangan";
 
 function formatDate(value: Date | null | undefined) {
   if (!value) return "—";
@@ -77,7 +78,7 @@ export default async function DetailFakturPage({
             Detail Faktur {faktur.noFaktur}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            {faktur.supplier.nama} · Total Rp {formatRupiah(Number(faktur.total))}
+            {faktur.supplier.nama} · Total {formatRupiahDesimal(Number(faktur.total))}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -122,8 +123,8 @@ export default async function DetailFakturPage({
           </div>
           <div>
             <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-            <div className="mt-0.5 text-sm font-semibold">Rp {formatRupiah(Number(faktur.total))}</div>
-            {faktur.tagihan && <div className="text-xs text-slate-500">Sisa Rp {formatRupiah(Number(faktur.tagihan.sisa))}</div>}
+            <div className="mt-0.5 text-sm font-semibold">{formatRupiahDesimal(Number(faktur.total))}</div>
+            {faktur.tagihan && <div className="text-xs text-slate-500">Sisa {formatRupiahDesimal(Number(faktur.tagihan.sisa))}</div>}
           </div>
           {faktur.noRefSupplier && (
             <div>
@@ -141,6 +142,38 @@ export default async function DetailFakturPage({
             <div>
               <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
               <div className="mt-0.5 text-sm">{faktur.gudang}</div>
+            </div>
+          )}
+          {faktur.pesan && (
+            <div className="sm:col-span-3">
+              <div className="text-xs uppercase tracking-wide text-slate-500">Pesan</div>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{faktur.pesan}</p>
+            </div>
+          )}
+          {faktur.memo && (
+            <div className="sm:col-span-3">
+              <div className="text-xs uppercase tracking-wide text-slate-500">Memo</div>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{faktur.memo}</p>
+            </div>
+          )}
+          {faktur.lampiran.length > 0 && (
+            <div className="sm:col-span-3">
+              <div className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">Lampiran ({faktur.lampiran.length})</div>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {faktur.lampiran.map((l) => (
+                  <li key={l.id}>
+                    <a
+                      href={l.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                    >
+                      <Paperclip className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{l.fileName}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </CardContent>
@@ -167,10 +200,10 @@ export default async function DetailFakturPage({
                 {faktur.items.map((it) => (
                   <TableRow key={it.id}>
                     <TableCell className="text-sm">{it.deskripsi}</TableCell>
-                    <TableCell className="text-right text-sm">{Number(it.kuantitas).toLocaleString("id-ID")}</TableCell>
+                    <TableCell className="text-right text-sm">{formatKuantitas(it.kuantitas)}</TableCell>
                     <TableCell className="text-sm text-slate-500">{it.unit}</TableCell>
-                    <TableCell className="text-right text-sm">Rp {formatRupiah(Number(it.harga))}</TableCell>
-                    <TableCell className="text-right text-sm font-medium">Rp {formatRupiah(Number(it.jumlah))}</TableCell>
+                    <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(it.harga))}</TableCell>
+                    <TableCell className="text-right text-sm font-medium">{formatRupiahDesimal(Number(it.jumlah))}</TableCell>
                     <TableCell className="text-xs text-slate-600">{it.kodeAkun ? `${it.kodeAkun} - ${namaAkun(it.kodeAkun)}` : "—"}</TableCell>
                   </TableRow>
                 ))}
@@ -178,7 +211,7 @@ export default async function DetailFakturPage({
             </Table>
           </div>
           <div className="border-t border-slate-100 px-5 py-3 text-right text-sm font-semibold">
-            Total: Rp {formatRupiah(Number(faktur.total))}
+            Total: {formatRupiahDesimal(Number(faktur.total))}
           </div>
         </CardContent>
       </Card>
@@ -191,7 +224,7 @@ export default async function DetailFakturPage({
           {faktur.tagihan ? (
             <>
               <p className="text-slate-600">
-                2101 - Utang Usaha · Sisa Rp {formatRupiah(Number(faktur.tagihan.sisa))} dari Rp {formatRupiah(Number(faktur.tagihan.jumlah))}
+                2101 - Utang Usaha · Sisa {formatRupiahDesimal(Number(faktur.tagihan.sisa))} dari {formatRupiahDesimal(Number(faktur.tagihan.jumlah))}
               </p>
               {faktur.tagihan.status !== "LUNAS" && (
                 <p className="text-xs text-slate-500">
@@ -218,7 +251,7 @@ export default async function DetailFakturPage({
                           <TableCell className="text-xs text-slate-500">{formatDate(p.tanggal)}</TableCell>
                           <TableCell className="text-sm">{p.sumberDana}</TableCell>
                           <TableCell className="text-xs text-slate-500">{p.kodeAkun ? `${p.kodeAkun} - ` : ""}{p.kategori}</TableCell>
-                          <TableCell className="text-right text-sm">Rp {formatRupiah(Number(p.jumlah))}</TableCell>
+                          <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(p.jumlah))}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

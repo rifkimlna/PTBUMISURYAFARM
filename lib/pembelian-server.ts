@@ -39,6 +39,6 @@ export async function generateNoDokumenBeli(tipe: TipeDokumenBeli, tanggal: Date
 export function hitungJumlahBarisBeli(kuantitas: number, harga: number, diskonPersen: number): number {
   const bruto = kuantitas * harga;
   if (diskonPersen === 0) return bruto;
-  const discAmount = Math.round((bruto * diskonPersen) / 100);
+  const discAmount = Math.round(((bruto * diskonPersen) / 100) * 100) / 100;
   return bruto - discAmount;
 }

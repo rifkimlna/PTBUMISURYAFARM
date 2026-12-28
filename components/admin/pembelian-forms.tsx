@@ -11,7 +11,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Loader2, Paperclip, Plus, Trash2, X } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { jatuhTempoDari } from "@/lib/tempo";
 import {
   isAkunBebanPembelian,
@@ -355,9 +355,9 @@ export function hitungBaris(it: ItemBaris) {
   const harga = Number(it.harga) || 0;
   const disk = Math.min(100, Math.max(0, Number(it.diskon) || 0));
   const bruto = qty * harga;
-  if (disk === 0) return bruto;
-  const discAmount = Math.round((bruto * disk) / 100);
-  return bruto - discAmount;
+  if (disk === 0) return Math.round(bruto * 100) / 100;
+  const discAmount = Math.round(((bruto * disk) / 100) * 100) / 100;
+  return Math.round((bruto - discAmount) * 100) / 100;
 }
 
 // ---------- Baris produk ----------
@@ -443,7 +443,7 @@ export function ItemsTable({
         <datalist id="pembelian-produk-list">
           {produk.map((p) => (
             <option key={p.id} value={p.namaBarang}>
-              {p.satuan} · Rp {formatRupiah(p.hargaSatuan)}
+              {p.satuan} · {formatRupiahDesimal(p.hargaSatuan)}
             </option>
           ))}
         </datalist>
@@ -520,7 +520,7 @@ export function ItemsTable({
               <Input type="number" min="0" max="100" step="any" value={it.diskon} onChange={(e) => ubah(it.key, { diskon: e.target.value })} disabled={locked} className="text-right" />
             </div>
             <div className="flex h-10 items-center justify-end text-sm font-medium tracking-tight sm:justify-end">
-              Rp {formatRupiah(hitungBaris(it))}
+              {formatRupiahDesimal(hitungBaris(it))}
             </div>
             <div className="flex h-10 items-center justify-end sm:justify-center">
               <Button
@@ -546,7 +546,7 @@ export function ItemsTable({
           <Button type="button" variant="outline" size="sm" onClick={tambahBaris} disabled={locked}>
             <Plus className="h-3.5 w-3.5" /> Tambah Baris
           </Button>
-          <p className="text-sm font-semibold tracking-tight text-slate-900">Total: Rp {formatRupiah(total)}</p>
+          <p className="text-sm font-semibold tracking-tight text-slate-900">Total: {formatRupiahDesimal(total)}</p>
         </div>
       </div>
     </div>
@@ -859,15 +859,15 @@ export function FakturForm({ initial, title, subtitle, referensiIds, asalLabel }
               <div className="ml-auto w-full max-w-sm space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm">
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Subtotal</span>
-                  <span className="font-medium tabular-nums text-slate-900">Rp {formatRupiah(subtotal)}</span>
+                  <span className="font-medium tabular-nums text-slate-900">{formatRupiahDesimal(subtotal)}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
                   <span>Pemotongan (diskon per baris)</span>
-                  <span className="font-medium tabular-nums text-slate-900">Rp {formatRupiah(pemotongan)}</span>
+                  <span className="font-medium tabular-nums text-slate-900">{formatRupiahDesimal(pemotongan)}</span>
                 </div>
                 <div className="flex items-center justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-900">
                   <span>Total</span>
-                  <span className="tabular-nums">Rp {formatRupiah(subtotal)}</span>
+                  <span className="tabular-nums">{formatRupiahDesimal(subtotal)}</span>
                 </div>
                 <p className="text-xs leading-relaxed text-slate-500">
                   Belum dibayar: debit persediaan/beban per baris, kredit 2101 - Utang Usaha. Kas/Bank berkurang saat
@@ -1277,8 +1277,8 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
                           <td className="py-2 pr-2 text-slate-600">
                             {d.status === "LUNAS_SEBAGIAN" ? "Lunas Sebagian" : "Belum Lunas"}
                           </td>
-                          <td className="py-2 pr-2 text-right tabular-nums text-slate-700">Rp {formatRupiah(d.jumlah)}</td>
-                          <td className="py-2 pr-2 text-right font-medium tabular-nums text-slate-900">Rp {formatRupiah(d.sisa)}</td>
+                          <td className="py-2 pr-2 text-right tabular-nums text-slate-700">{formatRupiahDesimal(d.jumlah)}</td>
+                          <td className="py-2 pr-2 text-right font-medium tabular-nums text-slate-900">{formatRupiahDesimal(d.sisa)}</td>
                           <td className="py-2 text-right">
                             <Button type="button" variant="outline" size="sm" onClick={() => toggle(d.id)}>
                               Hapus
@@ -1292,7 +1292,7 @@ export function TukarFakturBeliForm({ initial }: { initial?: TukarFakturBeliInit
             </div>
             {dipilih.length > 0 && (
               <div className="border-t border-slate-100 px-4 py-2.5 text-xs text-slate-600">
-                {dipilih.length} faktur dipilih · Total sisa Rp {formatRupiah(totalDipilih)}
+                {dipilih.length} faktur dipilih · Total sisa {formatRupiahDesimal(totalDipilih)}
               </div>
             )}
           </div>

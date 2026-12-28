@@ -15,7 +15,7 @@ import {
   Plus, Search, X, ChevronDown, PackageSearch,
   FileSpreadsheet, Upload, Pencil, Trash2, Scale, Check,
 } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatKuantitas, formatNominalDesimal, formatRupiahDesimal } from "@/lib/format-keuangan";
 import { useFeedback } from "@/components/ui/feedback-provider";
 
 // ================= Tipe =================
@@ -70,7 +70,7 @@ function dash(value: string | null | undefined) {
 }
 
 function rp(value: number | null | undefined) {
-  return value == null ? "—" : `Rp ${formatRupiah(value)}`;
+  return value == null ? "—" : formatRupiahDesimal(value);
 }
 
 function formatTanggal(value: string | null) {
@@ -571,7 +571,7 @@ export function ProdukContent({
             <Card className="border-slate-200"><CardContent className="p-5">
               <div className="text-xs text-slate-500">Stok Tersedia</div>
               <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{summary.tersedia} <span className="text-sm font-normal text-slate-500">jenis</span></div>
-              <div className="mt-1 text-xs text-slate-500">Total {formatRupiah(summary.totalStok)} unit</div>
+              <div className="mt-1 text-xs text-slate-500">Total {formatKuantitas(summary.totalStok)} unit</div>
             </CardContent></Card>
             <Card className="border-amber-200 bg-amber-50/50"><CardContent className="p-5">
               <div className="text-xs text-amber-700">Stok Segera Habis</div>
@@ -642,7 +642,7 @@ export function ProdukContent({
                         <StatusBadge status={p.status} />
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Total Stok</div><div className="font-semibold">{p.stok == null ? "—" : `${formatRupiah(p.stok)} ${p.satuan}`}</div></div>
+                        <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Total Stok</div><div className="font-semibold">{p.stok == null ? "—" : `${formatKuantitas(p.stok)} ${p.satuan}`}</div></div>
                         <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Harga Jual</div><div className="font-semibold">{rp(p.hargaJual)}</div></div>
                       </div>
                       <div className="flex gap-2">
@@ -685,8 +685,8 @@ export function ProdukContent({
                               </div>
                             </TableCell>
                             <TableCell className="font-mono text-xs whitespace-nowrap">{p.id}</TableCell>
-                            <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{p.stok == null ? <span className="font-normal text-slate-500">—</span> : formatRupiah(p.stok)}</TableCell>
-                            <TableCell className="text-right text-sm text-slate-500 whitespace-nowrap">{p.tipeProduk === "JASA" ? "—" : formatRupiah(p.batasMinimum)}</TableCell>
+                            <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{p.stok == null ? <span className="font-normal text-slate-500">—</span> : formatKuantitas(p.stok)}</TableCell>
+                            <TableCell className="text-right text-sm text-slate-500 whitespace-nowrap">{p.tipeProduk === "JASA" ? "—" : formatKuantitas(p.batasMinimum)}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{p.satuan}</TableCell>
                             <TableCell className="text-right text-sm whitespace-nowrap">{rp(p.hargaRataRata)}</TableCell>
                             <TableCell className="text-right text-sm whitespace-nowrap">
@@ -761,11 +761,11 @@ export function ProdukContent({
                             <TableCell className="text-xs text-slate-500 whitespace-nowrap">{formatTanggal(r.tanggal)}</TableCell>
                             <TableCell className="text-sm font-medium">{r.barangNama} <span className="font-mono text-xs text-slate-500">{r.barangId}</span></TableCell>
                             <TableCell className={`text-right text-sm font-semibold whitespace-nowrap ${r.jenis === "MASUK" ? "text-green-700" : "text-red-600"}`}>
-                              {r.jenis === "MASUK" ? "+" : "−"}{formatRupiah(r.jumlah)} {r.satuan}
+                              {r.jenis === "MASUK" ? "+" : "−"}{formatKuantitas(r.jumlah)} {r.satuan}
                             </TableCell>
-                            <TableCell className="text-right text-xs text-slate-700 whitespace-nowrap">{r.nilaiPerSatuan != null ? `Rp ${formatRupiah(r.nilaiPerSatuan)}` : "−"}</TableCell>
+                            <TableCell className="text-right text-xs text-slate-700 whitespace-nowrap">{r.nilaiPerSatuan != null ? formatRupiahDesimal(r.nilaiPerSatuan) : "−"}</TableCell>
                             <TableCell className="text-right text-xs text-slate-700 whitespace-nowrap">
-                              {r.nilaiPerSatuan != null ? `Rp ${formatRupiah(r.jumlah * r.nilaiPerSatuan)}` : "−"}
+                              {r.nilaiPerSatuan != null ? formatRupiahDesimal(r.jumlah * r.nilaiPerSatuan) : "−"}
                             </TableCell>
                             <TableCell className="text-xs text-slate-500 max-w-[320px] truncate" title={r.keterangan ?? ""}>{dash(r.keterangan)}</TableCell>
                           </TableRow>
@@ -847,7 +847,7 @@ export function ProdukContent({
                     editingId &&
                     produkDiedit?.hargaRataRataManual == null &&
                     hargaRataRataEfektif != null
-                      ? `Kosong = hitung faktur (Rp ${formatRupiah(hargaRataRataEfektif)})`
+                      ? `Kosong = hitung faktur (${formatRupiahDesimal(hargaRataRataEfektif)})`
                       : "Kosong = hitung dari faktur pembelian"
                   }
                 />
@@ -863,7 +863,7 @@ export function ProdukContent({
                     editingId &&
                     produkDiedit?.hargaBeliTerakhirManual == null &&
                     hargaBeliTerakhirEfektif != null
-                      ? `Kosong = hitung faktur (Rp ${formatRupiah(hargaBeliTerakhirEfektif)})`
+                      ? `Kosong = hitung faktur (${formatRupiahDesimal(hargaBeliTerakhirEfektif)})`
                       : "Kosong = hitung dari faktur pembelian"
                   }
                 />
@@ -908,13 +908,13 @@ export function ProdukContent({
               </Select>
             </Field>
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Sistem</div><div className="text-sm font-semibold">{sistem == null ? "—" : `${formatRupiah(sistem)} ${sesuaiProduk?.satuan ?? ""}`}</div></div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Sistem</div><div className="text-sm font-semibold">{sistem == null ? "—" : `${formatKuantitas(sistem)} ${sesuaiProduk?.satuan ?? ""}`}</div></div>
               <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Fisik *</div>
                 <Input type="number" min="0" step="1" value={fisik} onChange={(e) => setFisik(e.target.value)} className="mt-1 text-center" required />
               </div>
               <div className="rounded-lg bg-slate-50 px-2 py-2.5"><div className="text-xs text-slate-500">Selisih</div>
                 <div className={`text-sm font-semibold ${selisih == null || selisih === 0 ? "" : selisih > 0 ? "text-green-700" : "text-red-600"}`}>
-                  {selisih == null ? "—" : `${selisih > 0 ? "+" : ""}${formatRupiah(selisih)}`}
+                  {selisih == null ? "—" : `${selisih > 0 ? "+" : ""}${formatKuantitas(selisih)}`}
                 </div>
               </div>
             </div>
@@ -927,7 +927,7 @@ export function ProdukContent({
               </Field>
             )}
             {selisih != null && selisih > 0 && nilaiPerSatuanInput.trim() !== "" && (
-              <p className="text-xs text-slate-500">Pratinjau: Nilai total = {formatRupiah(Math.abs(selisih))} × Rp {formatRupiah(Number(nilaiPerSatuanInput))} = Rp {formatRupiah(Math.abs(selisih) * Number(nilaiPerSatuanInput))}</p>
+              <p className="text-xs text-slate-500">Pratinjau: Nilai total = {formatKuantitas(Math.abs(selisih))} × {formatRupiahDesimal(Number(nilaiPerSatuanInput))} = {formatRupiahDesimal(Math.abs(selisih) * Number(nilaiPerSatuanInput))}</p>
             )}
             {sesuaiMsg && <p className="text-sm text-red-600">{sesuaiMsg}</p>}
             <div className="flex justify-end gap-2">

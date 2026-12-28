@@ -201,7 +201,7 @@ const NAMA_AKUN_FALLBACK: Record<string, string> = {
 
 // ---------- Helper ----------
 
-const num = (v: unknown) => Math.round(Number(v ?? 0));
+const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
 /** Apakah kode akun merupakan akun pendapatan (kelompok Pendapatan, 4xxx). */
 function isPendapatan(kodeAkun: string | null | undefined): boolean {
@@ -412,7 +412,7 @@ export async function getNeracaSnapshot(
     const masukNilai = masukNilaiByBarang.get(b.id) ?? 0;
     if (masukQty > 0 && masukNilai > 0) {
       const avgCost = masukNilai / masukQty;
-      nilaiBarang = Math.round(qty * avgCost);
+      nilaiBarang = Math.round((qty * avgCost) * 100) / 100;
     } else {
       // fallback ke harga beli bila tidak ada opname bernilai
       let harga: number | null = null;
@@ -425,7 +425,7 @@ export async function getNeracaSnapshot(
         }
         continue;
       }
-      nilaiBarang = Math.round(qty * harga);
+      nilaiBarang = Math.round((qty * harga) * 100) / 100;
     }
     if (nilaiBarang === 0) continue;
     const mappingPersediaan = getCOAMappingByKategori(b.kategori as never);

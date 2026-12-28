@@ -55,7 +55,7 @@ const KODE_ASET_BY_KATEGORI: Record<string, string> = {
 };
 
 function rupiah(v: unknown): number {
-  return Math.round(Number(v ?? 0));
+  return Math.round(Number(v ?? 0) * 100) / 100;
 }
 
 function isWithin(d: Date | null, dari: Date, sampai: Date): boolean {
@@ -198,7 +198,7 @@ export async function getPenjualanPelepasanSnapshot(
 
     // Untung/Rugi: gunakan nilai tersimpan jika ada, hitung jika belum.
     const untungRugi =
-      a.untungRugi != null ? Number(a.untungRugi) : Math.round(hargaJual - nilaiBuku);
+      a.untungRugi != null ? Number(a.untungRugi) : Math.round((hargaJual - nilaiBuku) * 100) / 100;
 
     const kodeAkun = (a.akunAset ?? "").trim() || KODE_ASET_BY_KATEGORI[a.kategori] || "";
     const akunNama =

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 
 type DataPoint = {
   label: string;
@@ -159,7 +159,7 @@ function renderSingleLineChart({
           {data.map((d, i) => (
             <g key={`${dataKey}-pt-${i}`}>
               <circle cx={getX(i)} cy={getY(d[dataKey])} r="4" fill={color} stroke="#fff" strokeWidth="2">
-                <title>{`${d.label}: ${label} Rp ${formatRupiah(d[dataKey])}`}</title>
+                <title>{`${d.label}: ${label} ${formatRupiahDesimal(d[dataKey])}`}</title>
               </circle>
             </g>
           ))}
@@ -323,7 +323,7 @@ export function KeuanganLineChartCombined({ data, periodText = "periode ini" }: 
           {data.map((d, i) => (
             <g key={`masuk-pt-${i}`}>
               <circle cx={getX(i)} cy={getY(d.pemasukan)} r="4" fill="#16a34a" stroke="#fff" strokeWidth="2">
-                <title>{`${d.label}: Pemasukan Rp ${formatRupiah(d.pemasukan)}`}</title>
+                <title>{`${d.label}: Pemasukan ${formatRupiahDesimal(d.pemasukan)}`}</title>
               </circle>
             </g>
           ))}
@@ -332,7 +332,7 @@ export function KeuanganLineChartCombined({ data, periodText = "periode ini" }: 
           {data.map((d, i) => (
             <g key={`keluar-pt-${i}`}>
               <circle cx={getX(i)} cy={getY(d.pengeluaran)} r="4" fill="#ef4444" stroke="#fff" strokeWidth="2">
-                <title>{`${d.label}: Pengeluaran Rp ${formatRupiah(d.pengeluaran)}`}</title>
+                <title>{`${d.label}: Pengeluaran ${formatRupiahDesimal(d.pengeluaran)}`}</title>
               </circle>
             </g>
           ))}

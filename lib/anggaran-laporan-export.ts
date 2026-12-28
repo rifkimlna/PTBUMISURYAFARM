@@ -27,8 +27,8 @@ export type { XlsxSheet };
 
 /** Format angka akuntansi referensi: 1.200.000,00 / (1.200.000,00). */
 export function formatAkuntansi(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + ",00";
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(${abs})` : abs;
 }
 
@@ -131,9 +131,9 @@ export function snapshotKeSheetAnggaran(s: AnggaranDetailSnapshot, sheetName: st
     // Per bulan: [Anggaran, Realisasi, Selisih]; lalu 3 total.
     const perBulan: XlsxCell[] = [];
     for (let i = 0; i < s.bulan.length; i++) {
-      perBulan.push({ v: Math.round(b.anggaran[i]) });
-      perBulan.push({ v: Math.round(b.realisasi[i]) });
-      perBulan.push({ v: Math.round(b.selisih[i]) });
+      perBulan.push({ v: Math.round((b.anggaran[i]) * 100) / 100 });
+      perBulan.push({ v: Math.round((b.realisasi[i]) * 100) / 100 });
+      perBulan.push({ v: Math.round((b.selisih[i]) * 100) / 100 });
     }
     return perBulan;
   };

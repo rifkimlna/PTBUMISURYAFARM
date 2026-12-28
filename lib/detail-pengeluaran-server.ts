@@ -122,7 +122,7 @@ export async function getDetailPengeluaranSnapshot(
   label: string
 ): Promise<DetailPengeluaranSnapshot> {
   const dalam = { gte: start, lte: end };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const [biayaList, kasKeluar, asetKasIds, biayaKasIds, akunDb, fakturItems] = await Promise.all([
     prisma.biaya.findMany({
@@ -228,7 +228,7 @@ export async function getDetailPengeluaranSnapshot(
     .map((k) => ({
       kode: k.kode,
       nama: k.nama,
-      subtotal: Math.round(k.subtotal),
+      subtotal: Math.round((k.subtotal) * 100) / 100,
       baris: k.baris.sort((a, b) => {
         const t = new Date(a.tanggal).getTime() - new Date(b.tanggal).getTime();
         if (t !== 0) return t;

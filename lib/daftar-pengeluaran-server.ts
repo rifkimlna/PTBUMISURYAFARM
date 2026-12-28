@@ -121,7 +121,7 @@ export async function getDaftarPengeluaranSnapshot(
   label: string
 ): Promise<DaftarPengeluaranSnapshot> {
   const dalam = { gte: start, lte: end };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const [biayaList, kasKeluar, asetKasIds, biayaKasIds, akunDb, fakturItems] = await Promise.all([
     prisma.biaya.findMany({

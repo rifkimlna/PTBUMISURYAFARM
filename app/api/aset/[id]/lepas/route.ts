@@ -77,7 +77,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     const updated = await prisma.$transaction(async (tx) => {
       if (parsed.jenisPelepasan === "DIJUAL_SUDAH_DIBAYAR") {
         const hargaJual = parsed.hargaJual ?? 0;
-        untungRugi = Math.round(hargaJual - nilaiBuku);
+        untungRugi = Math.round((hargaJual - nilaiBuku) * 100) / 100;
 
         // Akun penerima: Kas/Bank/Tabungan
         const akunPenerimaKode = parsed.akunPenerima?.trim();
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest, { params }: Params) {
 
       } else if (parsed.jenisPelepasan === "DIJUAL_BELUM_DIBAYAR") {
         const hargaJual = parsed.hargaJual ?? 0;
-        untungRugi = Math.round(hargaJual - nilaiBuku);
+        untungRugi = Math.round((hargaJual - nilaiBuku) * 100) / 100;
 
         // Jurnal: Dr Piutang (1102), Cr Aset Tetap = harga jual
         // Catat sebagai Tagihan tipe PIUTANG, tidak ada TransaksiKas (belum terima kas)
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest, { params }: Params) {
 
       } else if (parsed.jenisPelepasan === "DILEPAS_TANPA_PENJUALAN") {
         // Tidak ada penerimaan uang. Rugi = nilai buku (karena harga jual = 0)
-        untungRugi = Math.round(0 - nilaiBuku);
+        untungRugi = Math.round((0 - nilaiBuku) * 100) / 100;
       }
 
       const dataUpdate: Prisma.AsetUpdateInput = {

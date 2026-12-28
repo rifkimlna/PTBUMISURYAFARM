@@ -66,6 +66,9 @@ export async function GET(req: NextRequest, { params }: Params) {
             id: true,
             tipe: true,
             noDokumen: true,
+            pesan: true,
+            memo: true,
+            lampiran: { orderBy: { createdAt: "asc" } },
             referensi: { select: { refId: true } },
             items: {
               orderBy: { id: "asc" },
@@ -101,6 +104,9 @@ export async function GET(req: NextRequest, { params }: Params) {
       dokumenId: tagihan.dokumenPenjualan?.id ?? null,
       dokumenNo: tagihan.dokumenPenjualan?.noDokumen ?? null,
       referensiIds: tagihan.dokumenPenjualan?.referensi.map((r) => r.refId) ?? [],
+      pesan: tagihan.dokumenPenjualan?.pesan ?? null,
+      memo: tagihan.dokumenPenjualan?.memo ?? null,
+      lampiran: tagihan.dokumenPenjualan?.lampiran ?? [],
       // Detail Produk nyata dari DokumenPenjualan tertaut (bukan dummy).
       items: (tagihan.dokumenPenjualan?.items ?? []).map((it) => ({
         id: it.id,
@@ -148,7 +154,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
       const sisa = Number(tagihan.sisa);
       if (parsed.jumlahBayar - sisa > 0.005) {
-        throw new Error(`Nominal melebihi sisa Rp ${Math.round(sisa).toLocaleString("id-ID")}`);
+        throw new Error(`Nominal melebihi sisa Rp ${sisa.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
       }
 
       const isHutang = tagihan.tipe === "HUTANG";

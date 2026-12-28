@@ -7,8 +7,8 @@ export const PROFIT_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -338,12 +338,12 @@ export function snapshotKeSheetProfit(s: ProfitabilitasSnapshot, sheetName: stri
       { v: b.namaProduk },
       { v: Math.round(b.qtyTerjual * 100) / 100, num: true },
       { v: b.satuan },
-      { v: Math.round(b.nilaiPenjualan), num: true },
-      b.totalHpp == null ? { v: "-" } : { v: Math.round(b.totalHpp), num: true },
-      b.profit == null ? { v: "-" } : { v: Math.round(b.profit), num: true },
+      { v: Math.round((b.nilaiPenjualan) * 100) / 100, num: true },
+      b.totalHpp == null ? { v: "-" } : { v: Math.round((b.totalHpp) * 100) / 100, num: true },
+      b.profit == null ? { v: "-" } : { v: Math.round((b.profit) * 100) / 100, num: true },
       b.marginPersen == null ? { v: "-" } : { v: Math.round(b.marginPersen * 10) / 10, num: true },
-      { v: Math.round(b.hargaJualRata), num: true },
-      b.hargaBeliRata == null ? { v: "-" } : { v: Math.round(b.hargaBeliRata), num: true },
+      { v: Math.round((b.hargaJualRata) * 100) / 100, num: true },
+      b.hargaBeliRata == null ? { v: "-" } : { v: Math.round((b.hargaBeliRata) * 100) / 100, num: true },
     ]);
   }
   rows.push([
@@ -352,9 +352,9 @@ export function snapshotKeSheetProfit(s: ProfitabilitasSnapshot, sheetName: stri
       ? { v: "-", bold: true }
       : { v: Math.round(s.totalQty * 100) / 100, bold: true, num: true },
     { v: s.totalQty == null ? "Campuran" : "", bold: true },
-    { v: Math.round(s.totalPenjualan), bold: true, num: true },
-    { v: Math.round(s.totalHpp), bold: true, num: true },
-    s.totalProfit == null ? { v: "-", bold: true } : { v: Math.round(s.totalProfit), bold: true, num: true },
+    { v: Math.round((s.totalPenjualan) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalHpp) * 100) / 100, bold: true, num: true },
+    s.totalProfit == null ? { v: "-", bold: true } : { v: Math.round((s.totalProfit) * 100) / 100, bold: true, num: true },
     s.marginTotalPersen == null
       ? { v: "-", bold: true }
       : { v: Math.round(s.marginTotalPersen * 10) / 10, bold: true, num: true },

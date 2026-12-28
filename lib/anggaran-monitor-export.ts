@@ -97,13 +97,13 @@ export function snapshotKeSheetMonitor(s: MonitorSnapshot, sheetName: string): X
     const r: XlsxCell[] = [{ v: b.kode && b.kode !== "—" ? `${b.kode} - ${b.uraian}` : b.uraian, bold: b.bold }];
     for (let i = 0; i < n; i++) {
       r.push(
-        { v: Math.round(b.anggaran[i] ?? 0), bold: b.bold, num: true },
-        { v: Math.round(b.aktual[i] ?? 0), bold: b.bold, num: true }
+        { v: Math.round((b.anggaran[i] ?? 0) * 100) / 100, bold: b.bold, num: true },
+        { v: Math.round((b.aktual[i] ?? 0) * 100) / 100, bold: b.bold, num: true }
       );
     }
     const tA = b.anggaran.reduce((x, v) => x + v, 0);
     const tK = b.aktual.reduce((x, v) => x + v, 0);
-    r.push({ v: Math.round(tA), bold: true, num: true }, { v: Math.round(tK), bold: true, num: true });
+    r.push({ v: Math.round((tA) * 100) / 100, bold: true, num: true }, { v: Math.round((tK) * 100) / 100, bold: true, num: true });
     return r;
   };
 

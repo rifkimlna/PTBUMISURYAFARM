@@ -6,21 +6,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText, Search } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatNominalDesimal, formatKuantitas } from "@/lib/format-keuangan";
 import type { DaftarProdukSnapshot } from "@/lib/daftar-produk-types";
 
 /** Rupiah: negatif dalam kurung, null -> "—". */
 function rp(v: number | null): string {
   if (v == null) return "—";
-  const n = Math.round(Number(v) || 0);
-  if (n < 0) return `(Rp ${formatRupiah(Math.abs(n))})`;
-  return `Rp ${formatRupiah(n)}`;
+  const n = Number(v) || 0;
+  if (n < 0) return `(Rp ${formatNominalDesimal(Math.abs(n))})`;
+  return `${formatRupiahDesimal(n)}`;
 }
 
 /** Stok apa adanya (boleh 0/negatif), null -> "—". */
 function stokFmt(v: number | null): string {
   if (v == null) return "—";
-  return Math.round(Number(v) || 0).toLocaleString("id-ID");
+  return formatKuantitas(Number(v) || 0);
 }
 
 export function DaftarProdukContent() {

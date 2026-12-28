@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 
 // Dashboard Keuangan PT BST — tiap section membaca API ringkasannya sendiri
 // dengan filter periode inline (dropdown langsung di section, tanpa popup).
@@ -261,7 +261,7 @@ function BarChart<T extends { label: string }>({
                 if (v <= 0) return null;
                 const h = Math.max(2, Math.round((innerH * v) / max));
                 const x = cx - (series.length * (barW + 3)) / 2 + si * (barW + 3);
-                return <rect key={s.key} x={x} y={py(v)} width={barW} height={h} rx={2.5} fill={s.color}><title>{`${it.label}: ${s.label} Rp ${formatRupiah(v)}`}</title></rect>;
+                return <rect key={s.key} x={x} y={py(v)} width={barW} height={h} rx={2.5} fill={s.color}><title>{`${it.label}: ${s.label} ${formatRupiahDesimal(v)}`}</title></rect>;
               })}
             </g>
           );
@@ -326,7 +326,7 @@ function LineChart<T extends { label: string }>({ items, get, color, height = 22
         {items.map((it, i) => (
           <g key={i}>
             <circle cx={px(i)} cy={py(get(it))} r="3.5" fill={color} stroke="#fff" strokeWidth="2">
-              <title>{`${it.label}: Rp ${formatRupiah(get(it))}`}</title>
+              <title>{`${it.label}: ${formatRupiahDesimal(get(it))}`}</title>
             </circle>
             {(items.length <= 12 || i % Math.ceil(items.length / 12) === 0 || i === items.length - 1) && (
               <text x={px(i)} y={height - 10} textAnchor="middle" fontSize="10" fill="#64748b">{it.label}</text>
@@ -356,15 +356,15 @@ function ArusKasSection() {
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-green-200 bg-green-50 p-4">
               <div className="text-xs text-slate-500">Total Kas Masuk</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">Rp {formatRupiah(data.totalMasuk)}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(data.totalMasuk)}</div>
             </div>
             <div className="rounded-xl border border-red-200 bg-red-50 p-4">
               <div className="text-xs text-slate-500">Total Kas Keluar</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-red-600">Rp {formatRupiah(data.totalKeluar)}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums text-red-600">{formatRupiahDesimal(data.totalKeluar)}</div>
             </div>
             <div className={`rounded-xl border p-4 ${data.bersih >= 0 ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
               <div className="text-xs text-slate-500">Perpindahan Kas Bersih</div>
-              <div className={`mt-1 text-xl font-semibold tabular-nums ${data.bersih >= 0 ? "text-green-700" : "text-red-600"}`}>Rp {formatRupiah(data.bersih)}</div>
+              <div className={`mt-1 text-xl font-semibold tabular-nums ${data.bersih >= 0 ? "text-green-700" : "text-red-600"}`}>{formatRupiahDesimal(data.bersih)}</div>
             </div>
           </div>
           {view === "grafik" ? (
@@ -383,9 +383,9 @@ function ArusKasSection() {
               renderRow={(it) => (
                 <TableRow key={it.label}>
                   <TableCell className="text-xs font-medium text-slate-600">{it.label}</TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">Rp {formatRupiah(it.masuk)}</TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">Rp {formatRupiah(it.keluar)}</TableCell>
-                  <TableCell className={`text-right text-xs font-medium tabular-nums ${it.bersih >= 0 ? "text-green-700" : "text-red-600"}`}>Rp {formatRupiah(it.bersih)}</TableCell>
+                  <TableCell className="text-right text-xs tabular-nums">{formatRupiahDesimal(it.masuk)}</TableCell>
+                  <TableCell className="text-right text-xs tabular-nums">{formatRupiahDesimal(it.keluar)}</TableCell>
+                  <TableCell className={`text-right text-xs font-medium tabular-nums ${it.bersih >= 0 ? "text-green-700" : "text-red-600"}`}>{formatRupiahDesimal(it.bersih)}</TableCell>
                 </TableRow>
               )}
             />
@@ -415,7 +415,7 @@ function TerhutangSection({ section, title, desc }: { section: "penjualan-terhut
             {cards.map((c) => (
               <div key={c.label} className={`flex flex-col rounded-xl border p-4 ${c.box}`}>
                 <div className="text-xs font-medium text-slate-500">{c.label}</div>
-                <div className={`mt-2 text-xl font-semibold tabular-nums ${c.value}`}>Rp {formatRupiah(c.nominal)}</div>
+                <div className={`mt-2 text-xl font-semibold tabular-nums ${c.value}`}>{formatRupiahDesimal(c.nominal)}</div>
                 <div className="mt-auto pt-2 text-xs text-slate-500">{c.count} transaksi</div>
               </div>
             ))}
@@ -423,7 +423,7 @@ function TerhutangSection({ section, title, desc }: { section: "penjualan-terhut
           <div className="flex flex-col rounded-xl border border-green-200 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <div>
               <div className="text-xs font-medium text-slate-500">Lunas</div>
-              <div className="mt-2 text-xl font-semibold tabular-nums text-green-700">Rp {formatRupiah(lunas.nominal)}</div>
+              <div className="mt-2 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(lunas.nominal)}</div>
             </div>
             <div className="mt-1 text-xs text-slate-500 sm:mt-0 sm:text-right">{lunas.count} transaksi</div>
           </div>
@@ -451,15 +451,15 @@ function LabaRugiSection() {
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-green-200 bg-green-50 p-4">
               <div className="text-xs text-slate-500">Pendapatan</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">Rp {formatRupiah(data.pendapatan)}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(data.pendapatan)}</div>
             </div>
             <div className="rounded-xl border border-red-200 bg-red-50 p-4">
               <div className="text-xs text-slate-500">Beban</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-red-600">Rp {formatRupiah(data.beban)}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums text-red-600">{formatRupiahDesimal(data.beban)}</div>
             </div>
             <div className={`rounded-xl border p-4 ${data.labaBersih >= 0 ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
               <div className="text-xs text-slate-500">Laba Bersih</div>
-              <div className={`mt-1 text-xl font-semibold tabular-nums ${data.labaBersih >= 0 ? "text-green-700" : "text-red-600"}`}>Rp {formatRupiah(data.labaBersih)}</div>
+              <div className={`mt-1 text-xl font-semibold tabular-nums ${data.labaBersih >= 0 ? "text-green-700" : "text-red-600"}`}>{formatRupiahDesimal(data.labaBersih)}</div>
             </div>
           </div>
           {view === "grafik" ? (
@@ -479,13 +479,135 @@ function LabaRugiSection() {
               renderRow={(it) => (
                 <TableRow key={it.label}>
                   <TableCell className="text-xs font-medium text-slate-600">{it.label}</TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">Rp {formatRupiah(it.pendapatan)}</TableCell>
-                  <TableCell className="text-right text-xs tabular-nums">Rp {formatRupiah(it.beban)}</TableCell>
-                  <TableCell className={`text-right text-xs font-medium tabular-nums ${it.laba >= 0 ? "text-green-700" : "text-red-600"}`}>Rp {formatRupiah(it.laba)}</TableCell>
+                  <TableCell className="text-right text-xs tabular-nums">{formatRupiahDesimal(it.pendapatan)}</TableCell>
+                  <TableCell className="text-right text-xs tabular-nums">{formatRupiahDesimal(it.beban)}</TableCell>
+                  <TableCell className={`text-right text-xs font-medium tabular-nums ${it.laba >= 0 ? "text-green-700" : "text-red-600"}`}>{formatRupiahDesimal(it.laba)}</TableCell>
                 </TableRow>
               )}
             />
           )}
+        </div>
+      )}
+    </SectionShell>
+  );
+}
+
+// ================= SECTION 4B: RINCIAN PENDAPATAN & BEBAN =================
+type RincianPendapatanBebanData = {
+  pendapatan: { total: number; items: { kode: string; nama: string; nilai: number }[] };
+  beban: { total: number; items: { golongan: string; nilai: number }[] };
+  periode: string;
+};
+
+function HorizontalBarList<T>({
+  items,
+  getLabel,
+  getValue,
+  barClass,
+  emptyText,
+}: {
+  items: T[];
+  getLabel: (item: T) => string;
+  getValue: (item: T) => number;
+  barClass: string;
+  emptyText: string;
+}) {
+  if (items.length === 0) {
+    return <p className="py-8 text-center text-sm text-slate-500">{emptyText}</p>;
+  }
+  const max = items.reduce((m, it) => Math.max(m, Math.abs(getValue(it))), 0);
+  return (
+    <div className="max-h-[340px] space-y-3 overflow-y-auto pr-1">
+      {items.map((it, i) => {
+        const value = getValue(it);
+        const width = max > 0 ? Math.max(2, (Math.abs(value) / max) * 100) : 0;
+        const label = getLabel(it);
+        return (
+          <div key={`${label}-${i}`}>
+            <div className="flex items-start justify-between gap-3 text-sm">
+              <span className="min-w-0 flex-1 truncate font-medium text-slate-700" title={label}>
+                {label}
+              </span>
+              <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                {formatRupiahDesimal(value)}
+              </span>
+            </div>
+            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className={`h-full rounded-full ${barClass}`}
+                style={{ width: `${width}%` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function RincianPendapatanBebanSection() {
+  const [periode, setPeriode] = useState("bulan-ini");
+  const { data, loading, error } = useSection<RincianPendapatanBebanData>(
+    "rincian-pendapatan-beban",
+    periode
+  );
+  const pendapatanItems = data
+    ? [...data.pendapatan.items].sort((a, b) => b.nilai - a.nilai)
+    : [];
+  const bebanItems = data
+    ? [...data.beban.items].sort((a, b) => b.nilai - a.nilai)
+    : [];
+  return (
+    <SectionShell
+      title="Rincian Pendapatan & Beban"
+      desc="Pendapatan per akun dan beban per golongan dari sumber yang sama dengan Laba Rugi."
+      filter={<PeriodeSelect value={periode} onChange={setPeriode} />}
+    >
+      <StateMsg loading={loading} error={error} />
+      {data && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 p-4">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Pendapatan per Akun (Rp)</h3>
+                <p className="mt-0.5 text-xs text-slate-500">Akun pendapatan pada periode terpilih</p>
+              </div>
+              <div className="text-right">
+                <div className="text-[11px] text-slate-500">Total Pendapatan</div>
+                <div className="text-sm font-semibold tabular-nums text-emerald-700">
+                  {formatRupiahDesimal(data.pendapatan.total)}
+                </div>
+              </div>
+            </div>
+            <HorizontalBarList
+              items={pendapatanItems}
+              getLabel={(it) => `${it.kode} - ${it.nama}`}
+              getValue={(it) => it.nilai}
+              barClass="bg-emerald-500"
+              emptyText="Belum ada pendapatan pada periode ini"
+            />
+          </div>
+          <div className="rounded-xl border border-slate-200 p-4">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-800">Beban per Golongan (Rp)</h3>
+                <p className="mt-0.5 text-xs text-slate-500">Beban dan HPP pada periode terpilih</p>
+              </div>
+              <div className="text-right">
+                <div className="text-[11px] text-slate-500">Total Beban</div>
+                <div className="text-sm font-semibold tabular-nums text-orange-700">
+                  {formatRupiahDesimal(data.beban.total)}
+                </div>
+              </div>
+            </div>
+            <HorizontalBarList
+              items={bebanItems}
+              getLabel={(it) => it.golongan}
+              getValue={(it) => it.nilai}
+              barClass="bg-orange-500"
+              emptyText="Belum ada beban pada periode ini"
+            />
+          </div>
         </div>
       )}
     </SectionShell>
@@ -508,14 +630,14 @@ function BiayaOperasionalSection() {
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="text-xs text-slate-500">Total Biaya Operasional</div>
-            <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">Rp {formatRupiah(data.total)}</div>
+            <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{formatRupiahDesimal(data.total)}</div>
           </div>
           <ul className="space-y-3">
             {data.items.map((it) => (
               <li key={it.kategori}>
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-medium text-slate-700">{it.kategori}</span>
-                  <span className="text-xs text-slate-500">Rp {formatRupiah(it.nominal)} · {it.count}x</span>
+                  <span className="text-xs text-slate-500">{formatRupiahDesimal(it.nominal)} · {it.count}x</span>
                 </div>
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
                   <div className="h-full rounded-full bg-emerald-600" style={{ width: `${data.total > 0 ? Math.max(2, (it.nominal / data.total) * 100) : 0}%` }} />
@@ -554,7 +676,7 @@ function AkunTerpantauSection() {
           renderRow={(a) => (
             <TableRow key={a.kode}>
               <TableCell className="text-sm font-medium text-slate-700">{a.kode} - {a.nama}</TableCell>
-              <TableCell className="text-right text-sm tabular-nums">Rp {formatRupiah(tahun ? a.tahunIni : a.bulanIni)}</TableCell>
+              <TableCell className="text-right text-sm tabular-nums">{formatRupiahDesimal(tahun ? a.tahunIni : a.bulanIni)}</TableCell>
             </TableRow>
           )}
         />
@@ -598,7 +720,7 @@ function ProdukTerlarisSection() {
               <TableCell className="text-xs text-slate-500">{i + 1}</TableCell>
               <TableCell className="text-sm font-medium text-slate-700">{it.deskripsi}</TableCell>
               <TableCell className="text-right text-xs tabular-nums">{it.qty.toLocaleString("id-ID")} {it.unit}</TableCell>
-              <TableCell className="text-right text-sm font-medium tabular-nums">Rp {formatRupiah(it.nilai)}</TableCell>
+              <TableCell className="text-right text-sm font-medium tabular-nums">{formatRupiahDesimal(it.nilai)}</TableCell>
               <TableCell className="text-right text-xs text-slate-500">{it.transaksi}x</TableCell>
             </TableRow>
           )}
@@ -629,7 +751,7 @@ function PiutangUsahaSection() {
         <div className="space-y-4">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
             <div className="text-xs font-medium text-slate-500">Saldo Piutang (belum lunas)</div>
-            <div className="mt-2 text-xl font-semibold tabular-nums text-amber-700">Rp {formatRupiah(data.saldo)}</div>
+            <div className="mt-2 text-xl font-semibold tabular-nums text-amber-700">{formatRupiahDesimal(data.saldo)}</div>
             <div className="mt-1 text-xs text-slate-500">{data.count} piutang terbuka</div>
           </div>
           <div>
@@ -664,11 +786,11 @@ function KasSection() {
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div className="text-xs text-slate-500">Saldo di Bank</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">Rp {formatRupiah(data.saldoBank)}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{formatRupiahDesimal(data.saldoBank)}</div>
             </div>
             <div className="rounded-xl border border-green-200 bg-green-50 p-4">
               <div className="text-xs text-slate-500">Saldo Kas & Bank (dari transaksi)</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">Rp {formatRupiah(data.saldoJurnal)}</div>
+              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(data.saldoJurnal)}</div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div className="text-xs text-slate-500">Perlu Rekonsiliasi</div>
@@ -737,6 +859,7 @@ export function DashboardKeuangan() {
         <TerhutangSection section="tagihan-belum-dibayar" title="Tagihan Belum Dibayar" desc="Status hutang usaha (belum, telat, lunas) pada periode." />
       </div>
       <LabaRugiSection />
+      <RincianPendapatanBebanSection />
       <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
         <BiayaOperasionalSection />
         <AkunTerpantauSection />

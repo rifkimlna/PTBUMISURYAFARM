@@ -2,8 +2,9 @@ export const dynamic = 'force-dynamic';
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Paperclip } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { formatKuantitas } from "@/lib/format-keuangan";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -109,6 +110,38 @@ export default async function DetailPengirimanPage({
               <div className="mt-0.5 text-sm text-slate-600">{data.alamatPengiriman}</div>
             </div>
           )}
+          {data.pesan && (
+            <div className="sm:col-span-3">
+              <div className="text-xs uppercase tracking-wide text-slate-500">Pesan</div>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{data.pesan}</p>
+            </div>
+          )}
+          {data.memo && (
+            <div className="sm:col-span-3">
+              <div className="text-xs uppercase tracking-wide text-slate-500">Memo</div>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{data.memo}</p>
+            </div>
+          )}
+          {data.lampiran.length > 0 && (
+            <div className="sm:col-span-3">
+              <div className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">Lampiran ({data.lampiran.length})</div>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {data.lampiran.map((l) => (
+                  <li key={l.id}>
+                    <a
+                      href={l.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                    >
+                      <Paperclip className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{l.fileName}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -130,7 +163,7 @@ export default async function DetailPengirimanPage({
                 {data.items.map((it) => (
                   <TableRow key={it.id}>
                     <TableCell className="text-sm">{it.deskripsi}</TableCell>
-                    <TableCell className="text-right text-sm">{Number(it.kuantitas).toLocaleString("id-ID")}</TableCell>
+                    <TableCell className="text-right text-sm">{formatKuantitas(it.kuantitas)}</TableCell>
                     <TableCell className="text-sm text-slate-500">{it.unit}</TableCell>
                   </TableRow>
                 ))}

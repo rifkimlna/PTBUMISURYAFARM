@@ -146,7 +146,7 @@ function kelompok(judul: string, map: Map<string, { nama: string; nilai: number 
   const baris: LabaRugiBaris[] = [...map.entries()]
     .sort()
     .filter(([, v]) => v.nilai !== 0)
-    .map(([kode, v]) => ({ kode, nama: v.nama, nilai: Math.round(v.nilai) }));
+    .map(([kode, v]) => ({ kode, nama: v.nama, nilai: Math.round((v.nilai) * 100) / 100 }));
   return { judul, baris, total: baris.reduce((s, b) => s + b.nilai, 0) };
 }
 
@@ -157,7 +157,7 @@ export async function getLabaRugiSnapshot(
   label: string
 ): Promise<LabaRugiSnapshot> {
   const dalam = { gte: start, lte: end };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const [penagihan, kasMasuk, stokKeluar, stokMasuk, faktur, biayaList, kasKeluar, asetKasIds, asetTagihanIds, biayaKasIds, hutangLepas, akunDb, asetLepas] =
     await Promise.all([
@@ -263,7 +263,7 @@ export async function getLabaRugiSnapshot(
       diskonPenjualan += Number(it.kuantitas) * Number(it.harga) * (Number(it.diskonPersen) / 100);
     }
   }
-  diskonPenjualan = Math.round(diskonPenjualan);
+  diskonPenjualan = Math.round((diskonPenjualan) * 100) / 100;
 
   const pendapatanLainMap = new Map<string, { nama: string; nilai: number }>();
   let piutangTertagih = 0;
@@ -323,7 +323,7 @@ export async function getLabaRugiSnapshot(
     } else {
       harga = Number(r.barang?.hargaRataRataManual ?? r.barang?.hargaSatuan ?? r.barang?.hargaBeli ?? 0);
     }
-    hppNilai += Math.round(qty * harga);
+    hppNilai += Math.round((qty * harga) * 100) / 100;
   }
   let diskonPembelian = 0;
   for (const f of faktur) {
@@ -331,7 +331,7 @@ export async function getLabaRugiSnapshot(
       diskonPembelian += Number(it.kuantitas) * Number(it.harga) * (Number(it.diskonPersen) / 100);
     }
   }
-  diskonPembelian = Math.round(diskonPembelian);
+  diskonPembelian = Math.round((diskonPembelian) * 100) / 100;
   let hpp = kelompok(
     "Harga Pokok Penjualan",
     new Map(hppNilai !== 0 ? [["HPP", { nama: "Harga Pokok Penjualan", nilai: hppNilai }]] : [])

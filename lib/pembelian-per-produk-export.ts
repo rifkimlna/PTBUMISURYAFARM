@@ -7,8 +7,8 @@ export const PEMBELIAN_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDRPembelian(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -284,9 +284,9 @@ export function snapshotKeSheetPPB(s: PembelianPerProdukSnapshot, sheetName: str
       { v: Math.round(b.qtyPembelian * 100) / 100, num: true },
       { v: Math.round(b.qtyRetur * 100) / 100, num: true },
       { v: b.unit },
-      { v: Math.round(b.nilaiPembelian), num: true },
-      { v: Math.round(b.nilaiRetur), num: true },
-      { v: Math.round(b.hargaRataRata), num: true },
+      { v: Math.round((b.nilaiPembelian) * 100) / 100, num: true },
+      { v: Math.round((b.nilaiRetur) * 100) / 100, num: true },
+      { v: Math.round((b.hargaRataRata) * 100) / 100, num: true },
     ]);
   }
   rows.push([
@@ -295,8 +295,8 @@ export function snapshotKeSheetPPB(s: PembelianPerProdukSnapshot, sheetName: str
     { v: "" },
     { v: "" },
     { v: "" },
-    { v: Math.round(s.totalNilaiPembelian), bold: true, num: true },
-    { v: Math.round(s.totalNilaiRetur), bold: true, num: true },
+    { v: Math.round((s.totalNilaiPembelian) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalNilaiRetur) * 100) / 100, bold: true, num: true },
     { v: "" },
   ]);
   return {

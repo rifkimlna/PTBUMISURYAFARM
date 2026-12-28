@@ -42,6 +42,7 @@ export function BiayaFormDialog({
   const [tags, setTags] = useState("");
   const [memo, setMemo] = useState("");
   const [transaksiKasId, setTransaksiKasId] = useState("");
+  const [butuhPersetujuan, setButuhPersetujuan] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -64,12 +65,14 @@ export function BiayaFormDialog({
         tags?: string | null;
         memo?: string | null;
         transaksiKasId?: string | null;
+        butuhPersetujuan?: boolean;
       } = {
         tipe,
         tanggal,
         kategori,
         penerima,
         jumlah: Number(jumlah),
+        butuhPersetujuan,
       };
 
       if (tipe === "TUNAI") {
@@ -122,6 +125,7 @@ export function BiayaFormDialog({
     setTags("");
     setMemo("");
     setTransaksiKasId("");
+    setButuhPersetujuan(false);
     setError("");
   };
 
@@ -208,7 +212,8 @@ export function BiayaFormDialog({
             <Input
               type="number"
               min="1000"
-              step="1000"
+              step="any"
+              inputMode="decimal"
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
               required
@@ -238,6 +243,21 @@ export function BiayaFormDialog({
           <div className="sm:col-span-2">
             <label className="text-xs font-medium text-slate-600 block mb-1">Keterangan (opsional)</label>
             <Input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Catatan tambahan" />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="flex items-start gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300"
+                checked={butuhPersetujuan}
+                onChange={(e) => setButuhPersetujuan(e.target.checked)}
+              />
+              <span>
+                <span className="block font-medium text-slate-700">Membutuhkan Persetujuan</span>
+                Perlu direview Super Admin. Keputusan persetujuan hanya penanda dan tidak mengubah pencatatan keuangan.
+              </span>
+            </label>
           </div>
 
           {error && (

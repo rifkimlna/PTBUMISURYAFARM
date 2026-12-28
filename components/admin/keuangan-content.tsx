@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { TransaksiTable } from "@/components/admin/transaksi-table";
 import type { TransaksiRow, RingkasanTransaksi } from "@/components/admin/transaksi-table";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 
 type PerSumber = {
   KAS: number;
@@ -76,7 +76,7 @@ function SummaryCard30({
             tone === "positive" ? "text-green-700" : tone === "negative" ? "text-red-600" : "text-slate-900"
           }`}
         >
-          Rp {formatRupiah(value)}
+          {formatRupiahDesimal(value)}
         </div>
         <div className="mt-1 text-xs text-slate-500">{note}</div>
       </CardContent>
@@ -120,7 +120,7 @@ function AccountCard({
         </div>
       </div>
       <p className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
-        Rp {formatRupiah(saldo)}
+        {formatRupiahDesimal(saldo)}
       </p>
       <Link href={detailHref} className={buttonVariants({ variant: "outline", size: "sm" }) + " mt-2 w-full"}>
         Detail

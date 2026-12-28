@@ -6,7 +6,7 @@ import { verifyToken } from "@/lib/auth";
 import { ExportButton } from "@/components/admin/print-button";
 import { KeuanganContent } from "@/components/admin/keuangan-content";
 import { getSaldoPerSumber } from "@/lib/keuangan-server";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import type { Prisma } from "@/generated/prisma/client";
 
 export default async function KeuanganPage() {
@@ -29,7 +29,11 @@ export default async function KeuanganPage() {
 
   let dbError = false;
   let transaksi: Prisma.TransaksiKasGetPayload<{
-    include: { admin: { select: { nama: true } }; _count: { select: { bukti: true } } };
+    include: {
+      admin: { select: { nama: true } };
+      bukti: { orderBy: { createdAt: "asc" } };
+      _count: { select: { bukti: true } };
+    };
   }>[] = [];
   let agg: AggRow[] = [];
   let totalTransaksi = 0;
@@ -47,7 +51,11 @@ export default async function KeuanganPage() {
       prisma.transaksiKas.findMany({
         orderBy: { tanggal: "desc" },
         take: 10,
-        include: { admin: { select: { nama: true } }, _count: { select: { bukti: true } } },
+        include: {
+          admin: { select: { nama: true } },
+          bukti: { orderBy: { createdAt: "asc" } },
+          _count: { select: { bukti: true } },
+        },
       }),
       prisma.transaksiKas.groupBy({
         where: bukanModal,
@@ -138,8 +146,18 @@ export default async function KeuanganPage() {
           noTransaksi: t.noTransaksi,
           jumlah: Number(t.jumlah),
           keterangan: t.keterangan,
+          deskripsi: t.deskripsi,
+          pihak: t.pihak,
+          tag: t.tag,
           admin: { nama: t.admin.nama },
           buktiCount: t._count.bukti,
+          bukti: t.bukti.map((b) => ({
+            id: b.id,
+            fileName: b.fileName,
+            fileUrl: b.fileUrl,
+            fileType: b.fileType,
+            fileSize: b.fileSize,
+          })),
         }))}
         initialTotal={totalTransaksi}
         canDelete={canDelete}

@@ -118,7 +118,7 @@ export async function getTukarFakturSnapshot(
   opts?: { page?: number; limit?: number; paginate?: boolean }
 ): Promise<TukarFakturSnapshot> {
   const dalam = { gte: start, lte: end };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
   const page = Math.max(1, opts?.page ?? 1);
   const limit = Math.min(100, Math.max(1, opts?.limit ?? 10));
   const paginate = opts?.paginate ?? true;

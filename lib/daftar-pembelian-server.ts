@@ -147,7 +147,7 @@ export async function getDaftarPembelianSnapshot(
   opts?: { page?: number; limit?: number; paginate?: boolean } & DaftarPembelianTambahanFilter
 ): Promise<DaftarPembelianSnapshot> {
   const dalam = { gte: start, lte: end };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const supplierQ = opts?.supplier?.trim() || "";
   const statusQ = opts?.status?.trim() || "";

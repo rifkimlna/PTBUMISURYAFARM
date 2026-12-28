@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { punyaMaksDuaDesimal } from "@/lib/format-keuangan";
 
 export const TipeKontakEnum = z.enum(["PELANGGAN", "SUPPLIER", "KARYAWAN"]);
 export type TipeKontak = z.infer<typeof TipeKontakEnum>;
@@ -69,6 +70,7 @@ export const createKontakSchema = z.object({
       .number({ message: "Gaji pokok harus angka" })
       .min(0, "Gaji tidak boleh negatif")
       .max(100_000_000, "Gaji terlalu besar")
+      .refine((v) => punyaMaksDuaDesimal(v), "Gaji maksimal 2 angka desimal")
       .optional()
       .nullable()
   ),

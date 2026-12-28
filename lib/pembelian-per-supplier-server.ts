@@ -156,7 +156,7 @@ export async function getPembelianPerSupplierSnapshot(
   for (const f of faktur) {
     const supplier = f.supplier?.nama?.trim() || "—";
     const g = grupMap.get(supplier) ?? { supplier, baris: [], subtotal: 0 };
-    const totalTagihan = Math.round(num(f.total));
+    const totalTagihan = Math.round((num(f.total)) * 100) / 100;
     g.subtotal += totalTagihan;
     for (const it of f.items) {
       const diskon = Number(it.diskonPersen ?? 0);
@@ -169,8 +169,8 @@ export async function getPembelianPerSupplierSnapshot(
         keterangan: diskon > 0 ? `Diskon ${diskon}%` : "—",
         qty: num(it.kuantitas),
         unit: it.unit?.trim() || "—",
-        harga: Math.round(num(it.harga)),
-        nominal: Math.round(num(it.jumlah)),
+        harga: Math.round((num(it.harga)) * 100) / 100,
+        nominal: Math.round((num(it.jumlah)) * 100) / 100,
         totalTagihan,
       });
       totalBaris += 1;

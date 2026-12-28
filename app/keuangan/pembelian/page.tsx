@@ -18,6 +18,9 @@ type FakturDbRow = {
   total: unknown;
   supplier: { nama: string };
   tagihan: { id: string; status: string; sisa: unknown } | null;
+  pesan: string | null;
+  memo: string | null;
+  _count: { lampiran: number };
 };
 
 type DokumenDbRow = {
@@ -31,7 +34,9 @@ type DokumenDbRow = {
   total: unknown;
   supplier: { nama: string } | null;
   referensi: { refId: string }[];
-  _count: { pengiriman: number };
+  pesan: string | null;
+  memo: string | null;
+  _count: { pengiriman: number; lampiran: number };
 };
 
 type KirimDbRow = {
@@ -41,7 +46,9 @@ type KirimDbRow = {
   createdAt: Date;
   supplier: { nama: string };
   pesanan: { id: string; noDokumen: string };
-  _count: { items: number };
+  pesan: string | null;
+  memo: string | null;
+  _count: { items: number; lampiran: number };
 };
 
 type ReferensiDbRow = { tipe: string; referensi: { refId: string }[] };
@@ -77,6 +84,7 @@ export default async function PembelianPage({
         include: {
           supplier: { select: { nama: true } },
           tagihan: { select: { id: true, status: true, sisa: true } },
+          _count: { select: { lampiran: true } },
         },
       }),
       prisma.dokumenPembelian.findMany({
@@ -86,7 +94,7 @@ export default async function PembelianPage({
         include: {
           supplier: { select: { nama: true } },
           referensi: { select: { refId: true } },
-          _count: { select: { pengiriman: true } },
+          _count: { select: { pengiriman: true, lampiran: true } },
         },
       }),
       prisma.pengirimanPembelian.findMany({
@@ -95,7 +103,7 @@ export default async function PembelianPage({
         include: {
           supplier: { select: { nama: true } },
           pesanan: { select: { id: true, noDokumen: true } },
-          _count: { select: { items: true } },
+          _count: { select: { items: true, lampiran: true } },
         },
       }),
       prisma.dokumenPembelian.findMany({
@@ -209,6 +217,9 @@ export default async function PembelianPage({
             sisa: f.tagihan ? Number(f.tagihan.sisa) : Number(f.total),
             total: Number(f.total),
             tagihanId: f.tagihan?.id ?? null,
+            pesan: f.pesan,
+            memo: f.memo,
+            lampiranCount: f._count.lampiran,
           };
         })}
         docs={docs.map((d) => {
@@ -230,6 +241,9 @@ export default async function PembelianPage({
               d.tipe === "TUKAR_FAKTUR"
                 ? d.referensi.reduce((s: number, r: { refId: string }) => s + (sisaRujukanMap.get(r.refId) ?? 0), 0)
                 : Number(d.total),
+            pesan: d.pesan,
+            memo: d.memo,
+            lampiranCount: d._count.lampiran,
           };
         })}
         kirim={kirim.map((p) => ({
@@ -242,6 +256,9 @@ export default async function PembelianPage({
           jumlahItem: p._count.items,
           // Penerimaan baru = Belum Ditagih; Selesai setelah pesanan asalnya difaktur.
           status: dirujukFaktur.has(p.pesanan.id) ? "SELESAI" : "BELUM_DITAGIH",
+          pesan: p.pesan,
+          memo: p.memo,
+          lampiranCount: p._count.lampiran,
         }))}
       />
     </div>

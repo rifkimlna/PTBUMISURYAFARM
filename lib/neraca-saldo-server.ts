@@ -133,8 +133,8 @@ function agregatKaki(voucher: VoucherRingkas[]) {
     for (const l of v.legs) {
       const cur = agg.get(l.kode) ?? { nama: l.nama, debit: 0, kredit: 0 };
       cur.nama = cur.nama || l.nama;
-      cur.debit += Math.round(Number(l.debit) || 0);
-      cur.kredit += Math.round(Number(l.kredit) || 0);
+      cur.debit += Math.round((Number(l.debit) || 0) * 100) / 100;
+      cur.kredit += Math.round((Number(l.kredit) || 0) * 100) / 100;
       agg.set(l.kode, cur);
     }
   }

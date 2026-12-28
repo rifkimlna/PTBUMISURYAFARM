@@ -98,7 +98,7 @@ export default async function AsetPage() {
       keteranganLepas: a.keteranganLepas,
       statusPembayaran: a.statusPembayaran ?? null,
       akunPenerima: a.akunPenerima ?? null,
-      untungRugi: a.untungRugi == null ? null : Math.round(Number(a.untungRugi)),
+      untungRugi: a.untungRugi == null ? null : Number(a.untungRugi),
       createdAt: a.createdAt.toISOString(),
     };
   });

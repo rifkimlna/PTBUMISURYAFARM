@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
 import {
   HUTANG_SUPPLIER_PERIODE_LABEL,
   type HutangSupplierPeriode,
@@ -87,9 +87,9 @@ function rentangUntuk(periode: HutangSupplierPeriode): { dari: string; sampai: s
 }
 
 function rp(v: number) {
-  const n = Math.round(Number(v) || 0);
-  if (n < 0) return `(Rp ${formatRupiah(Math.abs(n))})`;
-  return `Rp ${formatRupiah(n)}`;
+  const n = Number(v) || 0;
+  if (n < 0) return `(Rp ${formatNominalDesimal(Math.abs(n))})`;
+  return `${formatRupiahDesimal(n)}`;
 }
 function fmtTgl(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });

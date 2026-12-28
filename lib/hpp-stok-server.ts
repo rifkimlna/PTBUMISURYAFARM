@@ -150,7 +150,7 @@ export function hitungHppMutasi(
     const s = state.get(r.barangId) ?? { qtyMasuk: 0, nilaiMasuk: 0 };
     const biaya = s.qtyMasuk > 0 ? s.nilaiMasuk / s.qtyMasuk : 0;
     const valid = biaya > 0 && Number.isFinite(biaya);
-    const hpp = valid ? Math.round(qty * biaya) : 0;
+    const hpp = valid ? Math.round((qty * biaya) * 100) / 100 : 0;
     const alasan = valid ? null : alasanTidakValid(s.qtyMasuk, s.nilaiMasuk);
 
     keluaran.push({

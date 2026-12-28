@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { cn } from "@/lib/utils";
 import type { AkunCOA, KelompokCOA } from "@/lib/coa";
 
@@ -215,7 +215,7 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
               <span>Total Debit</span>
             </div>
             <div className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-green-700">
-              Rp {formatRupiah(summary.totalDebit)}
+              {formatRupiahDesimal(summary.totalDebit)}
             </div>
           </CardContent>
         </Card>
@@ -226,7 +226,7 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
               <span>Total Kredit</span>
             </div>
             <div className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight text-red-600">
-              Rp {formatRupiah(summary.totalKredit)}
+              {formatRupiahDesimal(summary.totalKredit)}
             </div>
           </CardContent>
         </Card>
@@ -247,7 +247,7 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
                 summary.saldoAkhir >= 0 ? "text-green-700" : "text-red-600"
               )}
             >
-              Rp {formatRupiah(summary.saldoAkhir)}
+              {formatRupiahDesimal(summary.saldoAkhir)}
             </div>
           </CardContent>
         </Card>
@@ -332,13 +332,13 @@ export function CoaDetail({ akun, initialData, initialTotal, initialSummary }: C
                       <TableCell className="text-sm text-slate-700">{row.transaksi}</TableCell>
                       <TableCell className="text-xs font-mono text-slate-500">{row.noTransaksi ?? "—"}</TableCell>
                       <TableCell className="text-sm text-right tabular-nums text-slate-700">
-                        {row.debit ? `Rp ${formatRupiah(row.debit)}` : "—"}
+                        {row.debit ? `${formatRupiahDesimal(row.debit)}` : "—"}
                       </TableCell>
                       <TableCell className="text-sm text-right tabular-nums text-slate-700">
-                        {row.kredit ? `Rp ${formatRupiah(row.kredit)}` : "—"}
+                        {row.kredit ? `${formatRupiahDesimal(row.kredit)}` : "—"}
                       </TableCell>
                       <TableCell className="text-sm text-right tabular-nums font-medium text-slate-900">
-                        Rp {formatRupiah(row.saldo)}
+                        {formatRupiahDesimal(row.saldo)}
                       </TableCell>
                     </TableRow>
                   ))

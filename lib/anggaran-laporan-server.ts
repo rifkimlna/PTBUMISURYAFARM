@@ -135,7 +135,7 @@ export async function getAnggaranDetailSnapshot(anggaranId: string): Promise<Ang
     const idx = bulan.findIndex((b) => b.tahun === it.tahun && b.bulan === it.bulan);
     if (idx === -1) continue;
     const arr = nilai.get(it.kodeAkun) ?? bulan.map(() => 0);
-    arr[idx] += Math.round(Number(it.nominal) || 0);
+    arr[idx] += Math.round((Number(it.nominal) || 0) * 100) / 100;
     nilai.set(it.kodeAkun, arr);
   }
 
@@ -160,7 +160,7 @@ export async function getAnggaranDetailSnapshot(anggaranId: string): Promise<Ang
     return x;
   };
   const barisAktual = (rows: { kode: string; nama: string; nilai: number }[]): AktualBaris[] =>
-    rows.map((r) => ({ kode: r.kode, nama: r.nama, nilai: Math.round(Number(r.nilai) || 0) }));
+    rows.map((r) => ({ kode: r.kode, nama: r.nama, nilai: Math.round((Number(r.nilai) || 0) * 100) / 100 }));
   const aktualPerBulan: AktualBulan[] = [];
   for (const b of bulan) {
     const start = new Date(b.tahun, b.bulan - 1, 1);
@@ -168,15 +168,15 @@ export async function getAnggaranDetailSnapshot(anggaranId: string): Promise<Ang
     const s = await getLabaRugiSnapshot(start, end, "custom", labelPendek(b.tahun, b.bulan));
     const lr = await getLabaRugi(start, end);
     const revenue = barisAktual(s.penjualan.baris);
-    if (Math.round(s.diskonPenjualan) !== 0)
-      revenue.push({ kode: "—", nama: "Diskon Penjualan", nilai: -Math.round(s.diskonPenjualan) });
-    if (Math.round(s.returPenjualan) !== 0)
-      revenue.push({ kode: "—", nama: "Retur Penjualan", nilai: -Math.round(s.returPenjualan) });
+    if (Math.round((s.diskonPenjualan) * 100) / 100 !== 0)
+      revenue.push({ kode: "—", nama: "Diskon Penjualan", nilai: -Math.round((s.diskonPenjualan) * 100) / 100 });
+    if (Math.round((s.returPenjualan) * 100) / 100 !== 0)
+      revenue.push({ kode: "—", nama: "Retur Penjualan", nilai: -Math.round((s.returPenjualan) * 100) / 100 });
     // Cost of Sales: pakai total HPP snapshot — sumber yang sama dengan monitor
     // Anggaran Laba Rugi (HPP dihitung dari mutasi persediaan).
     const cos: AktualBaris[] = [];
-    if (Math.round(s.totalHpp) !== 0) {
-      cos.push({ kode: "HPP", nama: "Harga Pokok Penjualan", nilai: Math.round(s.totalHpp) });
+    if (Math.round((s.totalHpp) * 100) / 100 !== 0) {
+      cos.push({ kode: "HPP", nama: "Harga Pokok Penjualan", nilai: Math.round((s.totalHpp) * 100) / 100 });
     }
     // Other Income: pendapatan kas di luar golongan "Pendapatan Usaha"
     // (mis. Pendapatan Lain-lain) diambil dari getLabaRugi (sumber resmi).
@@ -185,7 +185,7 @@ export async function getAnggaranDetailSnapshot(anggaranId: string): Promise<Ang
     for (const [kode, v] of lr.pendapatanDetails) {
       if (coa.get(kode)?.golongan === "Pendapatan Usaha") continue;
       if (otherIncomeMap.has(kode)) continue;
-      otherIncomeMap.set(kode, { kode, nama: v.nama, nilai: Math.round(Number(v.nilai) || 0) });
+      otherIncomeMap.set(kode, { kode, nama: v.nama, nilai: Math.round((Number(v.nilai) || 0) * 100) / 100 });
     }
     aktualPerBulan.push({
       revenue,
@@ -193,12 +193,12 @@ export async function getAnggaranDetailSnapshot(anggaranId: string): Promise<Ang
       opex: barisAktual(s.biayaOperasional.baris),
       otherIncome: [...otherIncomeMap.values()],
       otherExpense: barisAktual(s.biayaLainnya.baris),
-      labaKotor: Math.round(s.labaKotor),
-      operasionalBersih: Math.round(s.operasionalBersih),
-      labaBersih: Math.round(s.labaBersih),
-      totalBiayaOperasional: Math.round(s.totalBiayaOperasional),
-      totalPendapatanLainnya: Math.round(s.totalPendapatanLainnya),
-      totalBiayaLainnya: Math.round(s.totalBiayaLainnya),
+      labaKotor: Math.round((s.labaKotor) * 100) / 100,
+      operasionalBersih: Math.round((s.operasionalBersih) * 100) / 100,
+      labaBersih: Math.round((s.labaBersih) * 100) / 100,
+      totalBiayaOperasional: Math.round((s.totalBiayaOperasional) * 100) / 100,
+      totalPendapatanLainnya: Math.round((s.totalPendapatanLainnya) * 100) / 100,
+      totalBiayaLainnya: Math.round((s.totalBiayaLainnya) * 100) / 100,
     });
   }
 

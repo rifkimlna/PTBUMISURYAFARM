@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { verifyToken } from "@/lib/auth";
 import { KaryawanContent } from "@/components/admin/karyawan-content";
 
 export default async function KaryawanPage() {
@@ -19,7 +21,8 @@ export default async function KaryawanPage() {
   const karyawan = karyawanRaw.map((k) => ({
     ...k,
     tanggalMasuk: k.tanggalMasuk ? k.tanggalMasuk.toISOString() : null,
-    gajiPokok: k.gajiPokok ? Number(k.gajiPokok) : null,
+    tanggalLahir: k.tanggalLahir ? k.tanggalLahir.toISOString() : null,
+    gajiPokok: k.gajiPokok != null ? Number(k.gajiPokok) : null,
   }));
 
   const pelamarMagang = pelamarMagangRaw.map((p) => ({
@@ -28,9 +31,14 @@ export default async function KaryawanPage() {
     lowongan: p.lowongan ? { judul: p.lowongan.judul, divisi: p.lowongan.divisi } : null,
   }));
 
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+  const session = token ? await verifyToken(token) : null;
+  const canManage = ["SUPER_ADMIN", "ADMIN", "ADMIN_PERTANIAN"].includes(session?.role ?? "");
+
   return (
     <div className="space-y-6 min-w-0">
-      <KaryawanContent karyawan={karyawan} pelamarMagang={pelamarMagang} />
+      <KaryawanContent karyawan={karyawan} pelamarMagang={pelamarMagang} canManage={canManage} />
     </div>
   );
 }

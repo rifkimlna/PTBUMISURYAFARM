@@ -153,7 +153,7 @@ export async function getJualPerPelangganSnapshot(
   for (const d of docs) {
     const pelanggan = d.pelanggan?.nama?.trim() || "—";
     const g = grupMap.get(pelanggan) ?? { pelanggan, baris: [], subtotal: 0 };
-    const totalTagihan = Math.round(num(d.total));
+    const totalTagihan = Math.round((num(d.total)) * 100) / 100;
     g.subtotal += totalTagihan;
     for (const it of d.items) {
       const diskon = Number(it.diskonPersen ?? 0);
@@ -166,8 +166,8 @@ export async function getJualPerPelangganSnapshot(
         keterangan: diskon > 0 ? `Diskon ${diskon}%` : "—",
         qty: num(it.kuantitas),
         unit: it.unit?.trim() || "—",
-        harga: Math.round(num(it.harga)),
-        nominal: Math.round(num(it.jumlah)),
+        harga: Math.round((num(it.harga)) * 100) / 100,
+        nominal: Math.round((num(it.jumlah)) * 100) / 100,
         totalTagihan,
       });
       totalBaris += 1;

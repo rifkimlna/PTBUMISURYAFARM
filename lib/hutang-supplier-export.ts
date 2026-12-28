@@ -8,8 +8,8 @@ export const HUTANG_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDRHutang(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -286,8 +286,8 @@ export function snapshotKeSheetHS(s: HutangSupplierSnapshot, sheetName: string):
         { v: b.keterangan },
         // Baris saldo awal bukan mutasi: kolom Jumlah dikosongkan agar
         // tidak terbaca sebagai mutasi Rp 0 (sama seperti tabel web).
-        b.jenis === "saldo-awal" ? { v: "—" } : { v: Math.round(b.jumlah), num: true },
-        { v: Math.round(b.saldo), num: true },
+        b.jenis === "saldo-awal" ? { v: "—" } : { v: Math.round((b.jumlah) * 100) / 100, num: true },
+        { v: Math.round((b.saldo) * 100) / 100, num: true },
       ]);
     }
     rows.push([
@@ -297,8 +297,8 @@ export function snapshotKeSheetHS(s: HutangSupplierSnapshot, sheetName: string):
       { v: "" },
       { v: "" },
       { v: "" },
-      { v: Math.round(g.totalJumlah), bold: true, num: true },
-      { v: Math.round(g.totalSaldo), bold: true, num: true },
+      { v: Math.round((g.totalJumlah) * 100) / 100, bold: true, num: true },
+      { v: Math.round((g.totalSaldo) * 100) / 100, bold: true, num: true },
     ]);
   }
   rows.push([
@@ -308,8 +308,8 @@ export function snapshotKeSheetHS(s: HutangSupplierSnapshot, sheetName: string):
     { v: "" },
     { v: "" },
     { v: "" },
-    { v: Math.round(s.grandJumlah), bold: true, num: true },
-    { v: Math.round(s.grandSaldo), bold: true, num: true },
+    { v: Math.round((s.grandJumlah) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.grandSaldo) * 100) / 100, bold: true, num: true },
   ]);
   return { name: sheetName.slice(0, 31), rows };
 }

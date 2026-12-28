@@ -17,7 +17,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
 import type { AnggaranDetailSnapshot } from "@/lib/anggaran-laporan-server";
 import { useFeedback } from "@/components/ui/feedback-provider";
 
@@ -52,9 +52,9 @@ function fmtTgl(iso: string) {
 }
 
 function rp(v: number) {
-  const n = Math.round(Number(v) || 0);
-  if (n < 0) return `(Rp ${formatRupiah(Math.abs(n))})`;
-  return `Rp ${formatRupiah(n)}`;
+  const n = Number(v) || 0;
+  if (n < 0) return `(Rp ${formatNominalDesimal(Math.abs(n))})`;
+  return `${formatRupiahDesimal(n)}`;
 }
 
 export function ManajemenAnggaranContent() {
@@ -487,7 +487,7 @@ function ManajemenAnggaranIsi() {
 }
 
 function Sel({ v }: { v: number }) {
-  if (Math.round(Number(v) || 0) === 0) return <span className="text-slate-500">—</span>;
+  if (!Number(v)) return <span className="text-slate-500">—</span>;
   return <>{rp(v)}</>;
 }
 

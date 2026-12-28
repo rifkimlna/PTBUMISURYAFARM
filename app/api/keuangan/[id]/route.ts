@@ -89,7 +89,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
         where: { id },
         data: {
           ...(rest.tanggal !== undefined ? { tanggal: rest.tanggal } : {}),
-          ...(rest.keterangan !== undefined ? { keterangan: rest.keterangan } : {}),
+          ...(rest.keterangan !== undefined ? { keterangan: rest.keterangan?.trim() || null } : {}),
           ...(rest.jumlah !== undefined ? { jumlah: rest.jumlah } : {}),
           ...(rest.sumberDana !== undefined ? { sumberDana: rest.sumberDana } : {}),
           ...(rest.sumberDanaTujuan !== undefined ? { sumberDanaTujuan: rest.sumberDanaTujuan } : {}),

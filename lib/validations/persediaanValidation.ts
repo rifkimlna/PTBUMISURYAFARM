@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { punyaMaksDuaDesimal } from "@/lib/format-keuangan";
+
+const PESAN_DESIMAL = "Maksimal 2 angka desimal";
+const desimal2 = (v: number) => punyaMaksDuaDesimal(v);
 
 export const JenisStokEnum = z.enum(["MASUK", "KELUAR"]);
 
@@ -41,6 +45,7 @@ export const createPersediaanBarangSchema = z.object({
     .nonnegative("Harga satuan tidak boleh negatif")
     .min(0)
     .max(10_000_000_000, "Harga terlalu besar")
+    .refine(desimal2, PESAN_DESIMAL)
     .optional(),
   keterangan: z.string().max(500, "Keterangan maksimal 500 karakter").optional().nullable(),
   // Foto katalog bibit (URL hasil upload /api/upload) - dikelola admin perkebunan
@@ -62,21 +67,21 @@ export const createPersediaanBarangSchema = z.object({
   tipeProduk: z.enum(["BARANG", "JASA"]).optional().nullable(),
   hargaBeli: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative("Harga beli tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").optional().nullable()
+    z.coerce.number().nonnegative("Harga beli tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   hargaJual: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative("Harga jual tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").optional().nullable()
+    z.coerce.number().nonnegative("Harga jual tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   // Harga manual (opsional): bila diisi dipakai apa adanya; bila kosong/null
   // tabel & laporan tetap memakai hasil perhitungan faktur pembelian.
   hargaRataRataManual: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative("Harga rata-rata tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").optional().nullable()
+    z.coerce.number().nonnegative("Harga rata-rata tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   hargaBeliTerakhirManual: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative("Beli terakhir tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").optional().nullable()
+    z.coerce.number().nonnegative("Beli terakhir tidak boleh negatif").max(10_000_000_000, "Harga terlalu besar").refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   batasMinimum: z.preprocess(
     (v) => (v === "" ? undefined : v),
@@ -97,6 +102,7 @@ export const updatePersediaanBarangSchema = z
       .nonnegative()
       .min(0)
       .max(10_000_000_000)
+      .refine(desimal2, PESAN_DESIMAL)
       .optional(),
     keterangan: z.string().max(500).optional().nullable(),
     fotoUrl: z
@@ -116,19 +122,19 @@ export const updatePersediaanBarangSchema = z
     tipeProduk: z.enum(["BARANG", "JASA"]).optional().nullable(),
     hargaBeli: z.preprocess(
       (v) => (v === "" ? undefined : v),
-      z.coerce.number().nonnegative().max(10_000_000_000).optional().nullable()
+      z.coerce.number().nonnegative().max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
     ),
     hargaJual: z.preprocess(
       (v) => (v === "" ? undefined : v),
-      z.coerce.number().nonnegative().max(10_000_000_000).optional().nullable()
+      z.coerce.number().nonnegative().max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
     ),
     hargaRataRataManual: z.preprocess(
       (v) => (v === "" ? undefined : v),
-      z.coerce.number().nonnegative().max(10_000_000_000).optional().nullable()
+      z.coerce.number().nonnegative().max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
     ),
     hargaBeliTerakhirManual: z.preprocess(
       (v) => (v === "" ? undefined : v),
-      z.coerce.number().nonnegative().max(10_000_000_000).optional().nullable()
+      z.coerce.number().nonnegative().max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
     ),
     batasMinimum: z.preprocess(
       (v) => (v === "" ? undefined : v),
@@ -146,7 +152,7 @@ export const createRiwayatStokSchema = z.object({
   tanggal: z.coerce.date().optional(), // default now()
   // Asal catatan (tanpa efek Kas/Bank): PENYESUAIAN = hasil stock opname.
   sumber: z.enum(["PENYESUAIAN", "PEMBELIAN", "MANUAL"]).optional().nullable(),
-  nilaiPerSatuan: z.coerce.number().nonnegative().optional().nullable(),
+  nilaiPerSatuan: z.coerce.number().nonnegative().refine(desimal2, PESAN_DESIMAL).optional().nullable(),
 });
 
 // Schema untuk Pembelian/Barang Masuk Terintegrasi (Stok + Kas + COA)
@@ -157,7 +163,8 @@ export const createPembelianSchema = z.object({
     .number()
     .positive("Harga satuan harus positif")
     .min(1000, "Harga satuan minimal Rp 1.000")
-    .max(10_000_000_000, "Harga terlalu besar"),
+    .max(10_000_000_000, "Harga terlalu besar")
+    .refine(desimal2, PESAN_DESIMAL),
   sumberDana: SumberDanaEnum,
   tanggal: z.coerce.date().optional(), // default now()
   keterangan: z.string().max(1000, "Keterangan maksimal 1000 karakter").optional().nullable(),

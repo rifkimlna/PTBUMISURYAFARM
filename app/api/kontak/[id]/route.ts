@@ -124,3 +124,27 @@ export async function PUT(req: NextRequest, { params }: Params) {
     return errorResponse(e instanceof Error ? e.message : "Gagal ubah kontak", 400);
   }
 }
+
+// DELETE /api/kontak/[id] - hapus kontak. Dari halaman karyawan hanya
+// karyawan (KARYAWAN) yang boleh dihapus; data pelanggan/supplier ditolak.
+export async function DELETE(req: NextRequest, { params }: Params) {
+  const auth = await requireAuthAndRole(req, ["SUPER_ADMIN", "ADMIN", "ADMIN_PERTANIAN"]);
+  if (auth instanceof Response) return auth;
+  const { id } = await params;
+
+  try {
+    const existing = await prisma.kontak.findUnique({
+      where: { id },
+      select: { id: true, tipe: true, nama: true },
+    });
+    if (!existing) return errorResponse("Kontak tidak ditemukan", 404);
+    if (existing.tipe !== "KARYAWAN") {
+      return errorResponse("Hanya data karyawan yang dapat dihapus di sini", 400);
+    }
+
+    await prisma.kontak.delete({ where: { id } });
+    return successResponse(null, "Karyawan berhasil dihapus");
+  } catch (e) {
+    return errorResponse(e instanceof Error ? e.message : "Gagal hapus karyawan", 500);
+  }
+}

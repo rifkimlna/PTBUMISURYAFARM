@@ -45,7 +45,7 @@ export type {
 } from "@/lib/ringkasan-aset-detail-types";
 
 function rupiah(v: unknown): number {
-  return Math.round(Number(v ?? 0));
+  return Math.round(Number(v ?? 0) * 100) / 100;
 }
 
 function isWithin(d: Date | null, dari: Date, sampai: Date): boolean {
@@ -280,7 +280,7 @@ export async function getDetailAsetSnapshot(
         tanggalLepas
       );
       const nilaiBukuLepas = Math.max(0, biayaAkuisisi - susutLepas.akumulasi);
-      const labaRugiPelepasan = Math.round(hargaJual - nilaiBukuLepas);
+      const labaRugiPelepasan = Math.round((hargaJual - nilaiBukuLepas) * 100) / 100;
 
       if (statusPembayaran === "SUDAH_DIBAYAR" && a.transaksiKasJualId) {
         // Jual – Sudah Dibayar: tunai diterima ke akunPenerima (Kas/Bank/Tabungan).

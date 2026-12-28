@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { KATEGORI_ASET, STATUS_ASET } from "@/lib/aset";
+import { punyaMaksDuaDesimal } from "@/lib/format-keuangan";
+
+const PESAN_DESIMAL = "Maksimal 2 angka desimal";
+const desimal2 = (v: number) => punyaMaksDuaDesimal(v);
 
 export const TipeTransaksiEnum = z.enum(["PEMASUKAN", "PENGELUARAN", "TRANSFER"]);
 export const SumberDanaEnum = z.enum(["KAS", "BANK", "TABUNGAN"]);
@@ -26,7 +30,8 @@ export const createTransaksiKasSchema = z.object({
     .number({ message: "Jumlah harus angka" })
     .positive("Jumlah harus positif")
     .min(1000, "Jumlah minimal Rp 1.000")
-    .max(10_000_000_000, "Jumlah terlalu besar"),
+    .max(10_000_000_000, "Jumlah terlalu besar")
+    .refine(desimal2, PESAN_DESIMAL),
   keterangan: z.string().max(1000, "Keterangan maksimal 1000 karakter").optional().nullable(),
   tanggal: z.coerce.date().optional(), // default now()
   // Field gaya Mekari (opsional; noTransaksi auto-generate bila kosong)
@@ -49,7 +54,7 @@ export const updateTransaksiKasSchema = z.object({
   kategori: z.string().min(2).max(100).optional(),
   sumberDana: SumberDanaEnum.optional(),
   sumberDanaTujuan: SumberDanaEnum.optional().nullable(),
-  jumlah: z.number().positive().min(1000).max(10_000_000_000).optional(),
+  jumlah: z.number().positive().min(1000).max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional(),
   keterangan: z.string().max(1000).optional().nullable(),
   tanggal: z.coerce.date().optional(),
   noTransaksi: z.string().trim().max(50).optional().nullable(),
@@ -88,12 +93,12 @@ export const createAsetSchema = z.object({
   kategori: z.enum(KATEGORI_ASET, { message: "Kategori harus dari daftar COA" }),
   kondisi: z.string().min(2, "Kondisi wajib diisi").max(50).trim(),
   status: z.enum(STATUS_ASET, { message: "Status harus dari daftar yang tersedia" }).default("Aktif").optional(),
-  nilaiAset: z.coerce.number().positive("Nilai harus positif").min(1000, "Nilai minimal Rp 1.000").max(10_000_000_000, "Nilai terlalu besar").optional(),
+  nilaiAset: z.coerce.number().positive("Nilai harus positif").min(1000, "Nilai minimal Rp 1.000").max(10_000_000_000, "Nilai terlalu besar").refine(desimal2, PESAN_DESIMAL).optional(),
   tanggalPerolehan: z.coerce.date().optional().nullable(),
   // --- Aset Tetap (form Tambah Aset) ---
   deskripsi: z.string().trim().max(1000, "Deskripsi maksimal 1000 karakter").optional().nullable(),
   tanggalAkuisisi: z.coerce.date({ message: "Tanggal akuisisi tidak valid" }),
-  biayaAkuisisi: z.coerce.number().positive("Biaya harus positif").min(1000, "Biaya minimal Rp 1.000").max(10_000_000_000, "Biaya terlalu besar"),
+  biayaAkuisisi: z.coerce.number().positive("Biaya harus positif").min(1000, "Biaya minimal Rp 1.000").max(10_000_000_000, "Biaya terlalu besar").refine(desimal2, PESAN_DESIMAL),
   akunAset: z.string().trim().max(10, "Kode akun maksimal 10 karakter"),
   akunKredit: z.string().trim().max(10, "Kode akun maksimal 10 karakter"),
   tags: z.string().trim().max(200, "Tags maksimal 200 karakter").optional().nullable(),
@@ -112,7 +117,7 @@ export const createAsetSchema = z.object({
   ),
   nilaiResidu: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative("Nilai residu tidak boleh negatif").max(10_000_000_000).optional().nullable()
+    z.coerce.number().nonnegative("Nilai residu tidak boleh negatif").max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   akunBebanSusut: z.string().trim().max(10).optional().nullable(),
   akunAkumulasi: z.string().trim().max(100, "Akun akumulasi maksimal 100 karakter").optional().nullable(),
@@ -128,8 +133,8 @@ export const updateAsetSchema = z.object({
   kategori: z.enum(KATEGORI_ASET, { message: "Kategori harus dari daftar COA" }).optional(),
   kondisi: z.string().min(2).max(50).optional(),
   status: z.enum(STATUS_ASET, { message: "Status harus dari daftar yang tersedia" }).optional(),
-  nilaiAset: z.coerce.number().positive().min(1000).max(10_000_000_000).optional(),
-  biayaAkuisisi: z.coerce.number().positive("Biaya harus positif").min(1000, "Biaya minimal Rp 1.000").max(10_000_000_000, "Biaya terlalu besar").optional(),
+  nilaiAset: z.coerce.number().positive().min(1000).max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional(),
+  biayaAkuisisi: z.coerce.number().positive("Biaya harus positif").min(1000, "Biaya minimal Rp 1.000").max(10_000_000_000, "Biaya terlalu besar").refine(desimal2, PESAN_DESIMAL).optional(),
   tanggalPerolehan: z.coerce.date().optional().nullable(),
   deskripsi: z.string().trim().max(1000).optional().nullable(),
   tags: z.string().trim().max(200).optional().nullable(),
@@ -140,7 +145,7 @@ export const updateAsetSchema = z.object({
   ),
   nilaiResidu: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative().max(10_000_000_000).optional().nullable()
+    z.coerce.number().nonnegative().max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   akunBebanSusut: z.string().trim().max(10).optional().nullable(),
   akunAkumulasi: z.string().trim().max(100).optional().nullable(),
@@ -161,7 +166,7 @@ export const lepasAsetSchema = z.object({
   tanggal: z.coerce.date({ message: "Tanggal tidak valid" }).optional().nullable(),
   hargaJual: z.preprocess(
     (v) => (v === "" ? undefined : v),
-    z.coerce.number().nonnegative("Harga jual tidak boleh negatif").max(10_000_000_000).optional().nullable()
+    z.coerce.number().nonnegative("Harga jual tidak boleh negatif").max(10_000_000_000).refine(desimal2, PESAN_DESIMAL).optional().nullable()
   ),
   akunPenerima: z.string().trim().max(10, "Kode akun maksimal 10 karakter").optional().nullable(),
   noTransaksi: z.string().trim().max(50, "No. transaksi maksimal 50 karakter").optional().nullable(),
@@ -235,10 +240,12 @@ export const createBiayaSchema = z.object({
     .number({ message: "Jumlah harus angka" })
     .positive("Jumlah harus positif")
     .min(1000, "Jumlah minimal Rp 1.000")
-    .max(10_000_000_000, "Jumlah terlalu besar"),
+    .max(10_000_000_000, "Jumlah terlalu besar")
+    .refine(desimal2, PESAN_DESIMAL),
   sumberDana: z.enum(["KAS", "BANK", "TABUNGAN"]).optional().nullable(),
   tags: z.string().trim().max(200, "Tags maksimal 200 karakter").optional().nullable(),
   memo: z.string().trim().max(1000, "Keterangan maksimal 1000 karakter").optional().nullable(),
+  butuhPersetujuan: z.boolean().optional().default(false),
   // Untuk menautkan Biaya ke TransaksiKas PENGELUARAN yang sudah ada (biaya tunai dari Kas & Bank)
   transaksiKasId: z.string().cuid("ID transaksi kas tidak valid").optional().nullable(),
 }).refine(

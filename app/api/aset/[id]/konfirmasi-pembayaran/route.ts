@@ -99,7 +99,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     const sumberDana =
       akunPenerimaKode === "1101" ? "KAS" : akunPenerimaKode === "1103" ? "BANK" : "TABUNGAN";
 
-    const untungRugi = Math.round(hargaJual - nilaiBuku);
+    const untungRugi = Math.round((hargaJual - nilaiBuku) * 100) / 100;
 
     const updated = await prisma.$transaction(async (tx) => {
       // 1. Buat TransaksiKas PEMASUKAN (penerimaan kas dari penjualan)

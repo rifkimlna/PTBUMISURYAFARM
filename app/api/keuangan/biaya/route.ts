@@ -128,6 +128,8 @@ export async function POST(req: NextRequest) {
             parsed.tipe === "HUTANG" ? "BELUM_LUNAS" : "LUNAS",
           tags: parsed.tags?.trim() || null,
           memo: parsed.memo?.trim() || null,
+          butuhPersetujuan: parsed.butuhPersetujuan,
+          statusPersetujuan: parsed.butuhPersetujuan ? "MENUNGGU" : "TIDAK_DIMINTA",
           tagihanId,
           transaksiKasId,
           adminId: adminId!,
