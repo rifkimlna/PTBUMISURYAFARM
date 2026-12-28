@@ -4,7 +4,7 @@ import { requireAuthAndRole } from "@/lib/auth";
 import { getSaldoPerSumber } from "@/lib/keuangan-server";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { z } from "zod";
-import { getLabaRugi } from "@/lib/laba-rugi-common";
+import { getLabaRugi, getRincianPendapatanBeban } from "@/lib/laba-rugi-common";
 
 // Dashboard Keuangan PT BST â€” READ ONLY, merangkum data yang sudah ada.
 // Tiap section punya filter periodenya sendiri (query param), tidak saling memengaruhi.
@@ -16,6 +16,7 @@ const sectionSchema = z.enum([
   "penjualan-terhutang",
   "tagihan-belum-dibayar",
   "laba-rugi",
+  "rincian-pendapatan-beban",
   "biaya-operasional",
   "akun-terpantau",
   "produk-terlaris",
@@ -419,6 +420,8 @@ export async function GET(req: NextRequest) {
         return successResponse({ ...(await terhutang("HUTANG", start, end)), periode });
       case "laba-rugi":
         return successResponse({ ...(await labaRugi(start, end, buckets)), periode });
+      case "rincian-pendapatan-beban":
+        return successResponse({ ...(await getRincianPendapatanBeban(start, end)), periode });
       case "biaya-operasional":
         return successResponse({ ...(await biayaOperasional(start, end)), periode });
       case "akun-terpantau":

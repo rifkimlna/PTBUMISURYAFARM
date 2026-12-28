@@ -8,7 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { labelSumberDana } from "@/lib/coa";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
+import { BuktiTransaksiList } from "@/components/admin/bukti-transaksi-list";
 
 const AKUN_MAP: Record<string, { sumber: "KAS" | "BANK" | "TABUNGAN"; kode: string; nama: string }> = {
   kas: { sumber: "KAS", kode: "1101", nama: "Kas" },
@@ -29,7 +30,7 @@ type TransaksiDbRow = {
   deskripsi: string | null;
   keterangan: string | null;
   jumlah: unknown;
-  _count: { bukti: number };
+  bukti: { id: string; fileName: string; fileUrl: string; fileType: string; fileSize: number }[];
 };
 
 type AggTipe = { tipe: string; _sum: { jumlah: unknown }; _count: { id: number } };
@@ -62,7 +63,7 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
         where: whereRelasi,
         orderBy: { tanggal: "desc" },
         take: 100,
-        include: { _count: { select: { bukti: true } } },
+        include: { bukti: { orderBy: { createdAt: "asc" } } },
       }),
       prisma.transaksiKas.groupBy({
         by: ["tipe"],
@@ -134,10 +135,9 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
       <Card className="border-slate-200 bg-slate-900 text-white">
         <CardContent className="p-6">
           <p className="text-xs font-medium tracking-wide text-slate-500">SALDO {meta.nama.toUpperCase()} SAAT INI</p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight">Rp {formatRupiah(saldo)}</p>
+          <p className="mt-2 text-3xl font-semibold tracking-tight">{formatRupiahDesimal(saldo)}</p>
           <p className="mt-1 text-xs text-slate-500">
-            Masuk Rp {formatRupiah(uangMasuk + transferMasuk)} · Keluar Rp{" "}
-            {formatRupiah(uangKeluar + transferKeluar)}
+            Masuk {formatRupiahDesimal(uangMasuk + transferMasuk)} · Keluar {formatRupiahDesimal(uangKeluar + transferKeluar)}
           </p>
         </CardContent>
       </Card>
@@ -148,7 +148,7 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
             <CardContent className="p-4">
               <p className="text-xs text-slate-500">{s.label}</p>
               <p className={`mt-1 text-lg font-semibold tracking-tight ${s.tone}`}>
-                Rp {formatRupiah(s.value)}
+                {formatRupiahDesimal(s.value)}
               </p>
             </CardContent>
           </Card>
@@ -164,7 +164,7 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
                   <TableHead>Tanggal</TableHead>
                   <TableHead>No Transaksi</TableHead>
                   <TableHead>Tipe</TableHead>
-                  <TableHead>Kategori / Keterangan</TableHead>
+                  <TableHead>Kategori / Keterangan / Deskripsi</TableHead>
                   <TableHead className="text-right">Mutasi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -193,19 +193,22 @@ export default async function DetailAkunPage({ params }: { params: Promise<{ aku
                             {t.tipe}
                           </Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="max-w-[460px]">
                           <div className="text-sm text-slate-700">{t.kodeAkun ? `${t.kodeAkun} - ` : ""}{t.kategori}</div>
-                          <div className="text-xs text-slate-500">
-                            {[t.pihak, t.deskripsi || t.keterangan, arah].filter(Boolean).join(" · ")}
-                            {(t._count.bukti ?? 0) > 0 && ` · ${t._count.bukti} lampiran`}
+                          <div className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                            {t.pihak && <span>Pihak: {t.pihak}</span>}
+                            {t.keterangan && <span className="whitespace-pre-line">Keterangan: {t.keterangan}</span>}
+                            {t.deskripsi && <span className="whitespace-pre-line">Deskripsi: {t.deskripsi}</span>}
+                            <span>{arah}</span>
                           </div>
+                          {t.bukti.length > 0 && <BuktiTransaksiList items={t.bukti} compact className="mt-1.5" />}
                         </TableCell>
                         <TableCell
                           className={`text-right text-sm font-medium tracking-tight ${
                             isMasuk ? "text-green-700" : "text-red-600"
                           }`}
                         >
-                          {isMasuk ? "+" : "−"} Rp {formatRupiah(Number(t.jumlah))}
+                          {isMasuk ? "+" : "−"} {formatRupiahDesimal(Number(t.jumlah))}
                         </TableCell>
                       </TableRow>
                     );

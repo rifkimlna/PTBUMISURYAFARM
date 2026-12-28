@@ -153,7 +153,7 @@ export async function getAnggaranMonitorSnapshot(f: MonitorFilter): Promise<Moni
   const budget = new Map<string, number>();
   for (const it of anggaran.items) {
     const k = `${it.kodeAkun}|${it.tahun}-${it.bulan}`;
-    budget.set(k, (budget.get(k) ?? 0) + Math.round(Number(it.nominal) || 0));
+    budget.set(k, (budget.get(k) ?? 0) + Math.round((Number(it.nominal) || 0) * 100) / 100);
   }
   const budgetBulan = (kode: string, tahun: number, bulan: number) => budget.get(`${kode}|${tahun}-${bulan}`) ?? 0;
 
@@ -172,7 +172,7 @@ export async function getAnggaranMonitorSnapshot(f: MonitorFilter): Promise<Moni
     const s = await getLabaRugiSnapshot(start, end, "custom", b.label);
     const lr = await getLabaRugi(start, end);
     const baris = (rows: { kode: string; nama: string; nilai: number }[]): NilaiAktual[] =>
-      rows.map((r) => ({ kode: r.kode, nama: r.nama, nilai: Math.round(Number(r.nilai) || 0) }));
+      rows.map((r) => ({ kode: r.kode, nama: r.nama, nilai: Math.round((Number(r.nilai) || 0) * 100) / 100 }));
     const revenue = baris(s.penjualan.baris);
     // Diskon/Retur tidak dipakai agar Aktual sesuai getLabaRugi
     // if (Math.round(s.diskonPenjualan) !== 0) ...
@@ -180,7 +180,7 @@ export async function getAnggaranMonitorSnapshot(f: MonitorFilter): Promise<Moni
     // Cost of Sales: gunakan total HPP dari snapshot (yang disamakan dengan getLabaRugi)
     const cos = [];
     if (s.totalHpp !== 0) {
-      cos.push({ kode: "HPP", nama: "Harga Pokok Penjualan", nilai: Math.round(s.totalHpp) });
+      cos.push({ kode: "HPP", nama: "Harga Pokok Penjualan", nilai: Math.round((s.totalHpp) * 100) / 100 });
     }
     // Diskon pembelian tidak dipakai agar Aktual sesuai getLabaRugi
     // if (Math.round(s.diskonPembelian) !== 0) ...
@@ -191,7 +191,7 @@ export async function getAnggaranMonitorSnapshot(f: MonitorFilter): Promise<Moni
     for (const [kode, v] of lr.pendapatanDetails) {
       if (coa.get(kode)?.golongan === "Pendapatan Usaha") continue;
       if (otherIncomeMap.has(kode)) continue;
-      otherIncomeMap.set(kode, { kode, nama: v.nama, nilai: Math.round(Number(v.nilai) || 0) });
+      otherIncomeMap.set(kode, { kode, nama: v.nama, nilai: Math.round((Number(v.nilai) || 0) * 100) / 100 });
     }
     aktualPerBulan.push({
       revenue,

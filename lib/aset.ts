@@ -85,7 +85,7 @@ export function hitungSusut(
   tanggalMulai: Date | null | undefined,
   sekarang: Date = new Date()
 ): HasilSusut {
-  const dapatDisusutkan = Math.max(0, Math.round(biaya - Math.max(0, nilaiResidu)));
+  const dapatDisusutkan = Math.max(0, Math.round((biaya - Math.max(0, nilaiResidu)) * 100) / 100);
   if (
     !metode ||
     metode === "NON_DEP" ||
@@ -94,11 +94,11 @@ export function hitungSusut(
     Number.isNaN(new Date(tanggalMulai).getTime()) ||
     dapatDisusutkan <= 0
   ) {
-    return { perBulan: 0, akumulasi: 0, nilaiBuku: Math.round(biaya), selesai: metode === "NON_DEP" };
+    return { perBulan: 0, akumulasi: 0, nilaiBuku: Math.round((biaya) * 100) / 100, selesai: metode === "NON_DEP" };
   }
   const elapsed = bulanBerjalanSejak(new Date(tanggalMulai), sekarang);
   if (elapsed <= 0) {
-    return { perBulan: 0, akumulasi: 0, nilaiBuku: Math.round(biaya), selesai: false };
+    return { perBulan: 0, akumulasi: 0, nilaiBuku: Math.round((biaya) * 100) / 100, selesai: false };
   }
   if (metode === "SALDO_MENURUN") {
     const rate = 2 / masaBulan;
@@ -107,7 +107,7 @@ export function hitungSusut(
       let akum = 0;
       for (let i = 0; i < n; i++) {
         if (book <= nilaiResidu) break;
-        const depBulat = Math.max(0, Math.round(Math.min(book * rate, book - nilaiResidu)));
+        const depBulat = Math.max(0, Math.round((Math.min(book * rate, book - nilaiResidu)) * 100) / 100);
         if (depBulat <= 0) break;
         akum += depBulat;
         book -= depBulat;
@@ -116,15 +116,15 @@ export function hitungSusut(
     };
     const akum = akumSampai(elapsed);
     const bulanIni = akum - akumSampai(elapsed - 1);
-    return { perBulan: bulanIni, akumulasi: akum, nilaiBuku: Math.round(biaya - akum), selesai: akum >= dapatDisusutkan };
+    return { perBulan: bulanIni, akumulasi: akum, nilaiBuku: Math.round((biaya - akum) * 100) / 100, selesai: akum >= dapatDisusutkan };
   }
   // GARIS_LURUS (default)
   const perBulan = dapatDisusutkan / masaBulan;
-  const akum = Math.min(Math.round(perBulan * Math.min(elapsed, masaBulan)), dapatDisusutkan);
+  const akum = Math.min(Math.round((perBulan * Math.min(elapsed, masaBulan)) * 100) / 100, dapatDisusutkan);
   return {
-    perBulan: Math.round(perBulan),
+    perBulan: Math.round((perBulan) * 100) / 100,
     akumulasi: akum,
-    nilaiBuku: Math.round(biaya - akum),
+    nilaiBuku: Math.round((biaya - akum) * 100) / 100,
     selesai: elapsed >= masaBulan,
   };
 }

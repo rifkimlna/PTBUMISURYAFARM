@@ -19,7 +19,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatNominalDesimal, bulatkanDuaDesimal } from "@/lib/format-keuangan";
 import { isNonLabaRugiTag } from "@/lib/anggaran-tag";
 import { useFeedback } from "@/components/ui/feedback-provider";
 import {
@@ -92,9 +92,9 @@ function monthsBetween(a: Bulan, b: Bulan): Bulan[] {
   return out;
 }
 function rp(v: number) {
-  const n = Math.round(Number(v) || 0);
-  if (n < 0) return `(Rp ${formatRupiah(Math.abs(n))})`;
-  return `Rp ${formatRupiah(n)}`;
+  const n = Number(v) || 0;
+  if (n < 0) return `(Rp ${formatNominalDesimal(Math.abs(n))})`;
+  return `${formatRupiahDesimal(n)}`;
 }
 
 type MonitorFilter = {
@@ -418,7 +418,7 @@ function AnggaranLabaRugiIsi() {
         .map(([key, nominal]) => {
           const [kodeAkun, ym] = key.split("|");
           const t = parseMonth(ym);
-          return { kodeAkun, tahun: t?.tahun ?? 0, bulan: t?.bulan ?? 0, nominal: Math.round(nominal) };
+          return { kodeAkun, tahun: t?.tahun ?? 0, bulan: t?.bulan ?? 0, nominal: bulatkanDuaDesimal(nominal) };
         });
       let res: Response;
       if (editingId) {
@@ -912,6 +912,7 @@ function AnggaranLabaRugiIsi() {
                               <Input
                                 type="number"
                                 min={0}
+                                step="any"
                                 value={val(a.kode, b) || ""}
                                 onChange={(e) => {
                                   const n2 = Number(e.target.value);
@@ -978,6 +979,7 @@ function AnggaranLabaRugiIsi() {
                               <Input
                                 type="number"
                                 min={0}
+                                step="any"
                                 value={val(a.kode, b) || ""}
                                 onChange={(e) => {
                                   const n2 = Number(e.target.value);

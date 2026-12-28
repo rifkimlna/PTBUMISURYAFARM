@@ -19,7 +19,9 @@ import {
   ClipboardList,
   Clock,
   FileText,
+  MessageSquare,
   PackageSearch,
+  Paperclip,
   Pencil,
   Plus,
   ScrollText,
@@ -30,7 +32,8 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { cn, formatRupiah } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatRupiahDesimal, formatKuantitas } from "@/lib/format-keuangan";
 import { labelSumberDanaDenganKode } from "@/lib/coa";
 
 export type PenagihanRow = {
@@ -59,6 +62,9 @@ export type DokumenRow = {
   jatuhTempo: string | null;
   status: string;
   total: number;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
 };
 
 export type PengirimanRow = {
@@ -70,6 +76,15 @@ export type PengirimanRow = {
   tanggal: string;
   jumlahItem: number;
   status: string;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
+};
+
+type LampiranDetail = {
+  id?: string;
+  fileName: string;
+  fileUrl: string;
 };
 
 type DetailItem = {
@@ -101,6 +116,10 @@ type TagihanDetailData = {
   referensiIds: string[];
   items: DetailItem[];
   pembayaran: DetailPembayaran[];
+  keterangan?: string | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
 };
 
 type DokumenPenjualanDetailData = {
@@ -112,6 +131,9 @@ type DokumenPenjualanDetailData = {
   total: number;
   items: DetailItem[];
   tagihan: { id: string; status: string; sisa: number; noInvoice: string | null } | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
 };
 
 type PengirimanPenjualanDetailData = {
@@ -123,8 +145,98 @@ type PengirimanPenjualanDetailData = {
   noPelacakan: string | null;
   gudang: string | null;
   noRefPelanggan: string | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
   items: { id: string; deskripsi: string; kuantitas: number; unit: string }[];
 };
+
+function DetailMetadata({
+  keterangan,
+  pesan,
+  memo,
+  lampiran,
+}: {
+  keterangan?: string | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
+}) {
+  const files = lampiran ?? [];
+  if (!keterangan && !pesan && !memo && files.length === 0) return null;
+  return (
+    <div className="grid gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+      {keterangan && (
+        <div>
+          <div className="mb-0.5 font-medium text-slate-600">Keterangan</div>
+          <p className="whitespace-pre-wrap text-slate-700">{keterangan}</p>
+        </div>
+      )}
+      {pesan && (
+        <div>
+          <div className="mb-0.5 font-medium text-slate-600">Pesan</div>
+          <p className="whitespace-pre-wrap text-slate-700">{pesan}</p>
+        </div>
+      )}
+      {memo && (
+        <div>
+          <div className="mb-0.5 font-medium text-slate-600">Memo</div>
+          <p className="whitespace-pre-wrap text-slate-700">{memo}</p>
+        </div>
+      )}
+      {files.length > 0 && (
+        <div>
+          <div className="mb-1 flex items-center gap-1 font-medium text-slate-600">
+            <Paperclip className="h-3.5 w-3.5" /> Lampiran ({files.length})
+          </div>
+          <ul className="grid gap-1">
+            {files.map((f) => (
+              <li key={f.id ?? f.fileUrl}>
+                <a
+                  href={f.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-slate-700 hover:bg-slate-50"
+                >
+                  <Paperclip className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{f.fileName}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MetadataSummary({
+  pesan,
+  memo,
+  lampiranCount,
+}: {
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
+}) {
+  const note = pesan || memo;
+  if (!note && !lampiranCount) return null;
+  return (
+    <div className="mt-0.5 flex max-w-[240px] items-center gap-1.5 text-[11px] text-slate-500">
+      {note && (
+        <>
+          <MessageSquare className="h-3 w-3 shrink-0" />
+          <span className="truncate" title={note}>{note}</span>
+        </>
+      )}
+      {lampiranCount ? (
+        <span className="inline-flex shrink-0 items-center gap-0.5" title={`${lampiranCount} lampiran`}>
+          <Paperclip className="h-3 w-3" /> {lampiranCount}
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 const SLUG_BY_TIPE: Record<string, string> = {
   PENAGIHAN: "penagihan",
@@ -303,7 +415,7 @@ function SummaryCard({
           <span>{label}</span>
         </div>
         <div className={`mt-3 text-2xl font-semibold tracking-tight sm:text-3xl ${tones.text}`}>
-          Rp {formatRupiah(value)}
+          {formatRupiahDesimal(value)}
         </div>
         <div className="mt-1.5 text-xs text-slate-500">{note}</div>
       </CardContent>
@@ -417,7 +529,10 @@ function DokumenTable({
                         {r.noDokumen}
                       </button>
                     </TableCell>
-                    <TableCell className="text-sm text-slate-700">{r.pelanggan}</TableCell>
+                    <TableCell className="text-sm text-slate-700">
+                      {r.pelanggan}
+                      <MetadataSummary pesan={r.pesan} memo={r.memo} lampiranCount={r.lampiranCount} />
+                    </TableCell>
                     <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                     <TableCell>
                       <Badge variant={DOC_STATUS_VARIANT[r.status] ?? "secondary"} className="text-xs">
@@ -425,7 +540,7 @@ function DokumenTable({
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right text-sm font-medium tracking-tight">
-                      Rp {formatRupiah(r.total)}
+                      {formatRupiahDesimal(r.total)}
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
@@ -570,7 +685,7 @@ export function PenjualanContent({
       dokumen: row.dokumen ?? "",
       jatuhTempo: toDateInput(row.jatuhTempo),
       keterangan: row.keterangan ?? "",
-      jumlah: String(Math.round(row.jumlah)),
+      jumlah: String(row.jumlah),
     });
     setEditLockedJumlah(false);
     setEditError("");
@@ -981,6 +1096,12 @@ export function PenjualanContent({
                             {r.jenis && (
                               <div className="text-xs text-slate-500">{JENIS_LABEL[r.jenis] ?? r.jenis}</div>
                             )}
+                            {r.keterangan && (
+                              <div className="mt-0.5 flex max-w-[240px] items-center gap-1 text-[11px] text-slate-500">
+                                <MessageSquare className="h-3 w-3 shrink-0" />
+                                <span className="truncate" title={r.keterangan}>{r.keterangan}</span>
+                              </div>
+                            )}
                           </TableCell>
                           <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                           <TableCell>
@@ -989,10 +1110,10 @@ export function PenjualanContent({
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right text-sm font-medium tracking-tight">
-                            {r.sisa == null ? <span className="text-slate-500">—</span> : `Rp ${formatRupiah(r.sisa)}`}
+                            {r.sisa == null ? <span className="text-slate-500">—</span> : `${formatRupiahDesimal(r.sisa)}`}
                           </TableCell>
                           <TableCell className="text-right text-sm text-slate-500">
-                            Rp {formatRupiah(r.jumlah)}
+                            {formatRupiahDesimal(r.jumlah)}
                           </TableCell>
                           <TableCell>
                             <div className="flex justify-end gap-1">
@@ -1177,11 +1298,11 @@ export function PenjualanContent({
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-                  <div className="font-medium">Rp {formatRupiah(detailData.jumlah)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(detailData.jumlah)}</div>
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Sisa</div>
-                  <div className="font-medium">Rp {formatRupiah(detailData.sisa)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(detailData.sisa)}</div>
                 </div>
               </div>
               <div>
@@ -1202,10 +1323,10 @@ export function PenjualanContent({
                         {detailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
-                            <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
+                            <td className="px-3 py-2 text-right">{formatKuantitas(it.kuantitas)}</td>
                             <td className="px-3 py-2">{it.unit}</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(it.harga)}</td>
-                            <td className="px-3 py-2 text-right font-medium">Rp {formatRupiah(it.jumlah)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(it.harga)}</td>
+                            <td className="px-3 py-2 text-right font-medium">{formatRupiahDesimal(it.jumlah)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1252,7 +1373,7 @@ export function PenjualanContent({
                             <td className="px-3 py-2">{formatDate(p.tanggal)}</td>
                             <td className="px-3 py-2">{labelSumberDanaDenganKode(p.sumberDana)}</td>
                             <td className="px-3 py-2">1102 - Piutang Usaha</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(p.jumlah)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(p.jumlah)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1262,6 +1383,12 @@ export function PenjualanContent({
                   )}
                 </div>
               </div>
+              <DetailMetadata
+                keterangan={detailData.keterangan}
+                pesan={detailData.pesan}
+                memo={detailData.memo}
+                lampiran={detailData.lampiran}
+              />
               <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" onClick={() => setDetailRow(null)} className="w-full sm:w-auto">Tutup</Button>
                 {detailData.dokumenId && (
@@ -1380,7 +1507,7 @@ export function PenjualanContent({
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-                  <div className="font-medium">Rp {formatRupiah(dokDetailData.total)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(dokDetailData.total)}</div>
                 </div>
               </div>
               <div>
@@ -1401,10 +1528,10 @@ export function PenjualanContent({
                         {dokDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
-                            <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
+                            <td className="px-3 py-2 text-right">{formatKuantitas(it.kuantitas)}</td>
                             <td className="px-3 py-2">{it.unit}</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(it.harga)}</td>
-                            <td className="px-3 py-2 text-right font-medium">Rp {formatRupiah(it.jumlah)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(it.harga)}</td>
+                            <td className="px-3 py-2 text-right font-medium">{formatRupiahDesimal(it.jumlah)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1425,7 +1552,7 @@ export function PenjualanContent({
                         <Badge variant={dokTagihanData.status === "LUNAS" ? "sehat" : dokTagihanData.status === "LUNAS_SEBAGIAN" ? "info" : "warning"} className="text-xs">
                           {dokTagihanData.status === "LUNAS" ? "Dibayar" : dokTagihanData.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}
                         </Badge>
-                        <span className="text-slate-500">Sisa Rp {formatRupiah(dokTagihanData.sisa)} dari Rp {formatRupiah(dokTagihanData.jumlah)}</span>
+                        <span className="text-slate-500">Sisa {formatRupiahDesimal(dokTagihanData.sisa)} dari {formatRupiahDesimal(dokTagihanData.jumlah)}</span>
                       </div>
                       <div className="max-h-40 overflow-auto rounded-lg border border-slate-100">
                         {dokTagihanData.pembayaran?.length ? (
@@ -1442,7 +1569,7 @@ export function PenjualanContent({
                                 <tr key={p.id} className="border-t border-slate-100">
                                   <td className="px-3 py-2">{formatDate(p.tanggal)}</td>
                                   <td className="px-3 py-2">{labelSumberDanaDenganKode(p.sumberDana)}</td>
-                                  <td className="px-3 py-2 text-right">Rp {formatRupiah(p.jumlah)}</td>
+                                  <td className="px-3 py-2 text-right">{formatRupiahDesimal(p.jumlah)}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -1454,7 +1581,7 @@ export function PenjualanContent({
                     </div>
                   ) : (
                     <p className="text-xs text-slate-500">
-                      {dokDetailData.tagihan?.noInvoice ?? "Sudah menjadi penagihan"} · Sisa Rp {formatRupiah(dokDetailData.tagihan?.sisa ?? 0)}
+                      {dokDetailData.tagihan?.noInvoice ?? "Sudah menjadi penagihan"} · Sisa {formatRupiahDesimal(dokDetailData.tagihan?.sisa ?? 0)}
                     </p>
                   )}
                 </div>
@@ -1463,6 +1590,11 @@ export function PenjualanContent({
                   Belum menjadi penagihan — belum ada piutang & pembayaran. Buat penagihan dulu untuk membayar.
                 </p>
               )}
+              <DetailMetadata
+                pesan={dokDetailData.pesan}
+                memo={dokDetailData.memo}
+                lampiran={dokDetailData.lampiran}
+              />
               <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" onClick={() => { setDokDetailRow(null); setDokDetailData(null); setDokTagihanData(null); }} className="w-full sm:w-auto">Tutup</Button>
                 {dokDetailRow && dokDetailRow.tipe === "PESANAN" && (
@@ -1551,7 +1683,7 @@ export function PenjualanContent({
                         {kirimDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
-                            <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
+                            <td className="px-3 py-2 text-right">{formatKuantitas(it.kuantitas)}</td>
                             <td className="px-3 py-2">{it.unit}</td>
                           </tr>
                         ))}
@@ -1565,6 +1697,11 @@ export function PenjualanContent({
                   Pengiriman tidak mencatat pemasukan — piutang baru terbentuk saat dibuat Penagihan.
                 </p>
               </div>
+              <DetailMetadata
+                pesan={kirimDetailData.pesan}
+                memo={kirimDetailData.memo}
+                lampiran={kirimDetailData.lampiran}
+              />
               <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <Button variant="outline" onClick={() => { setKirimDetailRow(null); setKirimDetailData(null); }}>Tutup</Button>
                 {kirimDetailRow && (
@@ -1651,7 +1788,10 @@ export function PenjualanContent({
                           </button>
                         </TableCell>
                         <TableCell className="text-xs text-slate-500">{p.pesananNo}</TableCell>
-                        <TableCell className="text-sm text-slate-700">{p.pelanggan}</TableCell>
+                        <TableCell className="text-sm text-slate-700">
+                          {p.pelanggan}
+                          <MetadataSummary pesan={p.pesan} memo={p.memo} lampiranCount={p.lampiranCount} />
+                        </TableCell>
                         <TableCell>
                           <Badge variant={DOC_STATUS_VARIANT[p.status] ?? "secondary"} className="text-xs">
                             {DOC_STATUS_LABEL[p.status] ?? p.status ?? "—"}
@@ -1739,7 +1879,7 @@ export function PenjualanContent({
         open={Boolean(deletePenagihan)}
         onOpenChange={(v) => !v && setDeletePenagihan(null)}
         itemName={`penagihan ${deletePenagihan ? displayInvoice(deletePenagihan) : ''}`}
-        description={`Pelanggan: ${deletePenagihan?.pihak ?? ''} • Jumlah: Rp ${formatRupiah(deletePenagihan?.jumlah ?? 0)}`}
+        description={`Pelanggan: ${deletePenagihan?.pihak ?? ''} • Jumlah: ${formatRupiahDesimal(deletePenagihan?.jumlah ?? 0)}`}
         warning={deletePenagihan?.docId ? "Dokumen penjualan terkait ikut terhapus." : undefined}
         onConfirm={confirmDeletePenagihan}
       />

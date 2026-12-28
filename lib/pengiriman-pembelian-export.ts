@@ -8,8 +8,8 @@ export const PENGIRIMAN_PEMBELIAN_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -270,7 +270,7 @@ export function snapshotKeSheetPengirimanBeli(s: PengirimanPembelianSnapshot, sh
         { v: b.nama },
         { v: b.unit },
         { v: Math.round(b.qty * 100) / 100, num: true },
-        { v: Math.round(b.jumlah), num: true },
+        { v: Math.round((b.jumlah) * 100) / 100, num: true },
       ]);
     }
     rows.push([
@@ -279,7 +279,7 @@ export function snapshotKeSheetPengirimanBeli(s: PengirimanPembelianSnapshot, sh
       { v: "" },
       { v: "" },
       { v: Math.round(g.totalQty * 100) / 100, bold: true, num: true },
-      { v: Math.round(g.totalJumlah), bold: true, num: true },
+      { v: Math.round((g.totalJumlah) * 100) / 100, bold: true, num: true },
     ]);
   }
   rows.push([
@@ -288,7 +288,7 @@ export function snapshotKeSheetPengirimanBeli(s: PengirimanPembelianSnapshot, sh
     { v: "" },
     { v: "" },
     { v: Math.round(s.grandQty * 100) / 100, bold: true, num: true },
-    { v: Math.round(s.grandJumlah), bold: true, num: true },
+    { v: Math.round((s.grandJumlah) * 100) / 100, bold: true, num: true },
   ]);
   return { name: sheetName.slice(0, 31), rows };
 }

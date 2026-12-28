@@ -2,14 +2,17 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Plus, Search, Users, UserPlus, RefreshCw, AlertCircle, CheckCircle } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { Plus, Search, Users, UserPlus, RefreshCw, Pencil, Trash2 } from "lucide-react";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { KaryawanFormDialog, type KaryawanFormValue } from "@/components/admin/karyawan-form-dialog";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import { useFeedback } from "@/components/ui/feedback-provider";
@@ -25,7 +28,11 @@ type KaryawanRow = {
   gajiPokok: number | null;
   email: string | null;
   noHp: string | null;
+  noTelepon: string | null;
+  alamat: string | null;
   catatan: string | null;
+  tanggalLahir: string | null;
+  jenisKelamin: string | null;
 };
 
 type PelamarMagangRow = {
@@ -77,15 +84,41 @@ function statusKerjaLabel(value: string | null) {
 
 export function KaryawanContent({
   karyawan,
-  pelamarMagang
+  pelamarMagang,
+  canManage = false,
 }: {
   karyawan: KaryawanRow[];
   pelamarMagang: PelamarMagangRow[];
+  canManage?: boolean;
 }) {
   const { notify } = useFeedback();
+  const router = useRouter();
   const [tab, setTab] = useState<"KARYAWAN" | "PELAMAR_MAGANG">("KARYAWAN");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"nama" | "terbaru" | "kode">("nama");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<KaryawanRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<KaryawanRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/kontak/${encodeURIComponent(deleteTarget.id)}`, { method: "DELETE" });
+      const result = await res.json().catch(() => ({ message: "Gagal menghapus karyawan" }));
+      if (!res.ok) throw new Error(result.message || "Gagal menghapus karyawan");
+      notify(result.message || "Karyawan berhasil dihapus", "success");
+      setDeleteTarget(null);
+      router.refresh();
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : "Gagal menghapus karyawan");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // Filter pelamar magang yang BELUM di-sync ke Kontak (status DITERIMA tapi belum ada di Kontak)
   const pelamarBelumSync = useMemo(() => {
@@ -132,6 +165,18 @@ export function KaryawanContent({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {tab === "KARYAWAN" && canManage && (
+            <Button
+              type="button"
+              onClick={() => {
+                setEditing(null);
+                setFormOpen(true);
+              }}
+              className="w-fit"
+            >
+              <Plus className="h-4 w-4" /> Tambah Karyawan
+            </Button>
+          )}
           {tab === "PELAMAR_MAGANG" && pelamarBelumSync.length > 0 && (
             <Button
               type="button"
@@ -242,9 +287,37 @@ export function KaryawanContent({
                         </div>
                         <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 col-span-2">
                           <div className="text-xs text-emerald-700">Gaji Pokok</div>
-                          <div className="font-semibold text-emerald-900">{k.gajiPokok == null ? "—" : `Rp ${formatRupiah(k.gajiPokok)}`}</div>
+                          <div className="font-semibold text-emerald-900">{k.gajiPokok == null ? "—" : formatRupiahDesimal(k.gajiPokok)}</div>
                         </div>
                       </div>
+                      {canManage && (
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="flex-1"
+                            onClick={() => {
+                              setEditing(k);
+                              setFormOpen(true);
+                            }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" /> Edit
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="flex-1 border-red-200 text-red-700 hover:bg-red-50"
+                            onClick={() => {
+                              setDeleteError("");
+                              setDeleteTarget(k);
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Hapus
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   ))
                 )}
@@ -265,12 +338,13 @@ export function KaryawanContent({
                         <TableHead>Email</TableHead>
                         <TableHead>Tanggal Masuk</TableHead>
                         <TableHead className="text-right">Gaji Pokok</TableHead>
+                        {canManage && <TableHead className="text-right">Aksi</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {karyawanFiltered.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={9} className="py-8">
+                          <TableCell colSpan={canManage ? 10 : 9} className="py-8">
                             <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
                               <Users className="mx-auto h-11 w-11 text-slate-300" />
                               <p className="mt-3 text-sm font-medium text-slate-500">
@@ -299,8 +373,40 @@ export function KaryawanContent({
                             <TableCell className="text-sm max-w-[180px] truncate" title={k.email ?? ""}>{dash(k.email)}</TableCell>
                             <TableCell className="text-sm whitespace-nowrap">{formatTanggal(k.tanggalMasuk)}</TableCell>
                             <TableCell className="text-right text-sm font-semibold whitespace-nowrap">
-                              {k.gajiPokok == null ? <span className="font-normal text-slate-500">—</span> : `Rp ${formatRupiah(k.gajiPokok)}`}
+                              {k.gajiPokok == null ? <span className="font-normal text-slate-500">—</span> : formatRupiahDesimal(k.gajiPokok)}
                             </TableCell>
+                            {canManage && (
+                              <TableCell>
+                                <div className="flex justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 px-2"
+                                    title="Edit karyawan"
+                                    onClick={() => {
+                                      setEditing(k);
+                                      setFormOpen(true);
+                                    }}
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-8 px-2 text-red-600 hover:bg-red-50 hover:text-red-700"
+                                    title="Hapus karyawan"
+                                    onClick={() => {
+                                      setDeleteError("");
+                                      setDeleteTarget(k);
+                                    }}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            )}
                           </TableRow>
                         ))
                       )}
@@ -458,6 +564,75 @@ export function KaryawanContent({
           </div>
         </CardContent>
       </Card>
+
+      {canManage && (
+        <>
+          {formOpen && <KaryawanFormDialog
+            open={formOpen}
+            karyawan={editing as KaryawanFormValue | null}
+            onClose={() => {
+              setFormOpen(false);
+              setEditing(null);
+            }}
+            onSaved={(message) => {
+              notify(message, "success");
+              setFormOpen(false);
+              setEditing(null);
+              router.refresh();
+            }}
+          />}
+
+          <Dialog
+            open={Boolean(deleteTarget)}
+            onOpenChange={(v) => {
+              if (!v && !deleting) {
+                setDeleteTarget(null);
+                setDeleteError("");
+              }
+            }}
+          >
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Hapus Karyawan?</DialogTitle>
+                <DialogDescription>
+                  {deleteTarget
+                    ? `${deleteTarget.nama}${deleteTarget.kodeKaryawan ? ` (${deleteTarget.kodeKaryawan})` : ""} akan dihapus dari master Kontak.`
+                    : ""}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4">
+                <p className="text-sm text-slate-600">
+                  Tindakan ini tidak dapat dibatalkan. Data pelanggan dan supplier tidak dapat dihapus dari halaman ini.
+                </p>
+                {deleteError && (
+                  <p className="rounded-md bg-red-50 p-2 text-xs text-red-600">{deleteError}</p>
+                )}
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setDeleteTarget(null);
+                      setDeleteError("");
+                    }}
+                    disabled={deleting}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {deleting ? "Menghapus..." : "Ya, Hapus"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
     </div>
   );
 }

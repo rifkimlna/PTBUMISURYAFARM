@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import {
   NERACA_PERIODE_LABEL,
   type NeracaPeriode,
@@ -90,7 +90,7 @@ function rentangUntuk(periode: NeracaPeriode): { dari: string; sampai: string } 
 }
 
 function rp(v: number) {
-  return `Rp ${formatRupiah(v)}`;
+  return `${formatRupiahDesimal(v)}`;
 }
 
 function KelompokCard({
@@ -155,7 +155,7 @@ function TotalRow({ label, value, strong = false }: { label: string; value: numb
 }
 
 function SnapshotView({ s }: { s: NeracaSnapshot }) {
-  const seimbang = Math.round(s.selisih) === 0;
+  const seimbang = Math.abs(s.selisih) < 0.005;
   return (
     <div className="space-y-4">
       <div className="flex flex-col items-center gap-1 border-b border-slate-100 pb-4 text-center">
@@ -184,7 +184,7 @@ function SnapshotView({ s }: { s: NeracaSnapshot }) {
       <KelompokCard kelompok={s.modal} />
       <TotalRow label="Total Kewajiban dan Modal" value={s.totalKewajibanModal} strong />
 
-      {Math.round(s.selisih) !== 0 && (
+      {!seimbang && (
         <TotalRow
           label="Selisih (Aktiva − Kewajiban − Modal)"
           value={s.selisih}

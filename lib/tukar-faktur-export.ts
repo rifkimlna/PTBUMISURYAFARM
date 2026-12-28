@@ -7,8 +7,8 @@ export const TUKAR_FAKTUR_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -273,8 +273,8 @@ export function snapshotKeSheetTF(s: TukarFakturSnapshot, sheetName: string): Xl
       { v: b.rujukan },
       { v: fmtTglEkspor(b.jatuhTempo) },
       { v: b.status },
-      { v: Math.round(b.totalRujukan), num: true },
-      { v: Math.round(b.sisaRujukan), num: true },
+      { v: Math.round((b.totalRujukan) * 100) / 100, num: true },
+      { v: Math.round((b.sisaRujukan) * 100) / 100, num: true },
     ]);
   }
   rows.push([
@@ -284,8 +284,8 @@ export function snapshotKeSheetTF(s: TukarFakturSnapshot, sheetName: string): Xl
     { v: "" },
     { v: "" },
     { v: "" },
-    { v: Math.round(s.totalRujukan), bold: true, num: true },
-    { v: Math.round(s.totalSisaRujukan), bold: true, num: true },
+    { v: Math.round((s.totalRujukan) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalSisaRujukan) * 100) / 100, bold: true, num: true },
   ]);
   return { name: sheetName.slice(0, 31), rows };
 }

@@ -8,7 +8,7 @@ import { saldoForKontak, saldoKontakMap } from "@/lib/kontak-saldo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { TIPE_KONTAK_LABEL, STATUS_KERJA_LABEL, kontakDetailToForm } from "@/lib/kontak-form";
 import { EditKontakButton } from "@/components/admin/kontak-edit-dialog";
 
@@ -160,15 +160,15 @@ export default async function DetailKontakPage({
           { label: "Tanggal masuk", value: formatDate(kontak.tanggalMasuk) },
           {
             label: "Gaji pokok",
-            value: kontak.gajiPokok == null ? "—" : `Rp ${formatRupiah(Number(kontak.gajiPokok))}`,
+            value: kontak.gajiPokok == null ? "—" : `${formatRupiahDesimal(Number(kontak.gajiPokok))}`,
           },
           {
             label: "Gaji terakhir",
             value: gajiTerakhir
-              ? `Rp ${formatRupiah(Number(gajiTerakhir.totalGaji))} · ${gajiTerakhir.bulanTahun} · ${gajiTerakhir.status.replaceAll("_", " ")}`
+              ? `${formatRupiahDesimal(Number(gajiTerakhir.totalGaji))} · ${gajiTerakhir.bulanTahun} · ${gajiTerakhir.status.replaceAll("_", " ")}`
               : kontak.gajiPokok == null
                 ? "Belum ada riwayat gaji"
-                : `Rp ${formatRupiah(Number(kontak.gajiPokok))} (gaji pokok, belum ada riwayat)`,
+                : `${formatRupiahDesimal(Number(kontak.gajiPokok))} (gaji pokok, belum ada riwayat)`,
           },
           { label: "Tanggal lahir", value: formatDate(kontak.tanggalLahir) },
           { label: "Jenis kelamin", value: kontak.jenisKelamin ? kontak.jenisKelamin.replaceAll("_", " ") : "—" },
@@ -185,7 +185,7 @@ export default async function DetailKontakPage({
       value:
         saldo === null
           ? "—"
-          : `Rp ${formatRupiah(saldo)}${
+          : `${formatRupiahDesimal(saldo)}${
               kontak.tipe === "PELANGGAN"
                 ? " (sisa piutang terbuka)"
                 : " (sisa utang terbuka)"
@@ -264,7 +264,7 @@ export default async function DetailKontakPage({
         <Card className="border-slate-200">
           <CardContent className="p-4">
             <div className="text-xs uppercase tracking-wide text-slate-500">Total tagihan</div>
-            <div className="mt-1 text-lg font-semibold tracking-tight">Rp {formatRupiah(totalTagihan)}</div>
+            <div className="mt-1 text-lg font-semibold tracking-tight">{formatRupiahDesimal(totalTagihan)}</div>
             <div className="mt-0.5 text-xs text-slate-500">
               {kontak.tipe === "PELANGGAN" ? "Piutang" : kontak.tipe === "SUPPLIER" ? "Utang" : "Hutang & Piutang"} atas nama ini
             </div>
@@ -273,7 +273,7 @@ export default async function DetailKontakPage({
         <Card className="border-slate-200">
           <CardContent className="p-4">
             <div className="text-xs uppercase tracking-wide text-slate-500">Sisa terbuka</div>
-            <div className="mt-1 text-lg font-semibold tracking-tight">Rp {formatRupiah(sisaTerbuka)}</div>
+            <div className="mt-1 text-lg font-semibold tracking-tight">{formatRupiahDesimal(sisaTerbuka)}</div>
             <div className="mt-0.5 text-xs text-slate-500">Belum lunas + lunas sebagian</div>
           </CardContent>
         </Card>
@@ -314,8 +314,8 @@ export default async function DetailKontakPage({
                       <TableCell className="text-xs text-slate-500">{formatDate(t.tanggal)}</TableCell>
                       <TableCell className="text-xs text-slate-500">{formatDate(t.jatuhTempo)}</TableCell>
                       <TableCell>{statusBadge(t.status)}</TableCell>
-                      <TableCell className="text-right text-sm font-semibold">Rp {formatRupiah(Number(t.sisa))}</TableCell>
-                      <TableCell className="text-right text-sm text-slate-500">Rp {formatRupiah(Number(t.jumlah))}</TableCell>
+                      <TableCell className="text-right text-sm font-semibold">{formatRupiahDesimal(Number(t.sisa))}</TableCell>
+                      <TableCell className="text-right text-sm text-slate-500">{formatRupiahDesimal(Number(t.jumlah))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -354,7 +354,7 @@ export default async function DetailKontakPage({
                       <TableCell className="text-xs text-slate-500">{d.tipe.replaceAll("_", " ")}</TableCell>
                       <TableCell className="text-xs text-slate-500">{formatDate(d.tanggal)}</TableCell>
                       <TableCell>{statusBadge(d.status)}</TableCell>
-                      <TableCell className="text-right text-sm">Rp {formatRupiah(Number(d.total))}</TableCell>
+                      <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(d.total))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -393,7 +393,7 @@ export default async function DetailKontakPage({
                       <TableCell className="text-xs text-slate-500">FAKTUR</TableCell>
                       <TableCell className="text-xs text-slate-500">{formatDate(f.tanggal)}</TableCell>
                       <TableCell>{statusBadge(f.tagihan?.status ?? "BELUM_LUNAS")}</TableCell>
-                      <TableCell className="text-right text-sm">Rp {formatRupiah(Number(f.total))}</TableCell>
+                      <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(f.total))}</TableCell>
                     </TableRow>
                   ))}
                   {dokBeli.map((d) => (
@@ -402,7 +402,7 @@ export default async function DetailKontakPage({
                       <TableCell className="text-xs text-slate-500">{d.tipe}</TableCell>
                       <TableCell className="text-xs text-slate-500">{formatDate(d.tanggal)}</TableCell>
                       <TableCell>{statusBadge(d.status)}</TableCell>
-                      <TableCell className="text-right text-sm">Rp {formatRupiah(Number(d.total))}</TableCell>
+                      <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(d.total))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -466,7 +466,7 @@ export default async function DetailKontakPage({
                       <TableCell className="text-xs text-slate-500">{b.kategori}</TableCell>
                       <TableCell className="text-xs text-slate-500">{formatDate(b.tanggal)}</TableCell>
                       <TableCell>{statusBadge(b.status)}</TableCell>
-                      <TableCell className="text-right text-sm">Rp {formatRupiah(Number(b.jumlah))}</TableCell>
+                      <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(b.jumlah))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

@@ -13,7 +13,7 @@ type Params = { params: Promise<{ id: string }> };
 function hitungJumlah(kuantitas: number, harga: number, diskonPersen: number): number {
   const bruto = kuantitas * harga;
   if (diskonPersen === 0) return bruto;
-  const discAmount = Math.round((bruto * diskonPersen) / 100);
+  const discAmount = Math.round(((bruto * diskonPersen) / 100) * 100) / 100;
   return bruto - discAmount;
 }
 
@@ -157,7 +157,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
           jumlah: hitungJumlah(it.kuantitas, it.harga, it.diskonPersen ?? 0),
         });
       }
-      const newTotal = Math.round(items.reduce((s, it) => s + it.jumlah, 0));
+      const newTotal = Math.round(items.reduce((s, it) => s + it.jumlah, 0) * 100) / 100;
 
       let tagihanSync: { jumlah: number; sisa: number } | null = null;
       if (faktur.tagihanId) {

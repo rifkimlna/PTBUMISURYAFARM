@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { useFeedback } from "@/components/ui/feedback-provider";
 import { FileText, Image as ImageIcon, Download, Trash2, Loader2, Paperclip } from "lucide-react";
 
@@ -152,7 +152,7 @@ export function BuktiTransaksiDialog({
         <DialogHeader>
           <DialogTitle>Bukti Transaksi</DialogTitle>
           <DialogDescription>
-            {transaksi ? `${transaksi.kategori} — Rp ${formatRupiah(transaksi.jumlah)}` : ""}
+            {transaksi ? `${transaksi.kategori} — ${formatRupiahDesimal(transaksi.jumlah)}` : ""}
           </DialogDescription>
         </DialogHeader>
 

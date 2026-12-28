@@ -137,7 +137,7 @@ export async function getDaftarPenjualanSnapshot(
   opts?: { page?: number; limit?: number; paginate?: boolean }
 ): Promise<DaftarPenjualanSnapshot> {
   const dalam = { gte: start, lte: end };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const where = { tipe: "PENAGIHAN" as const, tanggal: dalam };
   const page = Math.max(1, opts?.page ?? 1);

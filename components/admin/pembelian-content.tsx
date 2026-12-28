@@ -18,7 +18,9 @@ import {
   ClipboardList,
   Clock,
   FileText,
+  MessageSquare,
   PackageSearch,
+  Paperclip,
   Pencil,
   Plus,
   ScrollText,
@@ -29,7 +31,8 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { cn, formatRupiah } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { formatKuantitas, formatRupiahDesimal } from "@/lib/format-keuangan";
 
 // Halaman Pembelian PT BST. Tab Faktur memakai data nyata (FakturPembelian +
 // Tagihan HUTANG); tab lain masih tahap UI (empty state, tanpa dummy).
@@ -56,6 +59,9 @@ export type FakturRow = {
   sisa: number;
   total: number;
   tagihanId: string | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
 };
 
 export type PembelianSummary = {
@@ -76,6 +82,9 @@ export type DokumenBeliRow = {
   jatuhTempo: string | null;
   status: string;
   total: number;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
 };
 
 export type PengirimanBeliRow = {
@@ -87,6 +96,15 @@ export type PengirimanBeliRow = {
   tanggal: string;
   jumlahItem: number;
   status: string;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
+};
+
+type LampiranDetail = {
+  id?: string;
+  fileName: string;
+  fileUrl: string;
 };
 
 type DetailItem = {
@@ -125,6 +143,9 @@ type FakturDetailData = {
   total: number;
   items: DetailItem[];
   tagihan: DetailTagihan | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
 };
 
 type RujukanHutang = {
@@ -149,6 +170,9 @@ type DokumenBeliDetailData = {
   turunan: DokumenRingkas[];
   pengiriman: { id: string; noPengiriman: string }[];
   faktur: { id: string; noFaktur: string }[];
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
 };
 
 type PengirimanBeliDetailData = {
@@ -158,8 +182,90 @@ type PengirimanBeliDetailData = {
   noTransaksi: string | null;
   noRefSupplier: string | null;
   gudang: string | null;
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
   items: { id: string; deskripsi: string; kuantitas: number; unit: string }[];
 };
+
+function DetailMetadata({
+  pesan,
+  memo,
+  lampiran,
+}: {
+  pesan?: string | null;
+  memo?: string | null;
+  lampiran?: LampiranDetail[];
+}) {
+  const files = lampiran ?? [];
+  if (!pesan && !memo && files.length === 0) return null;
+  return (
+    <div className="grid gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+      {pesan && (
+        <div>
+          <div className="mb-0.5 font-medium text-slate-600">Pesan</div>
+          <p className="whitespace-pre-wrap text-slate-700">{pesan}</p>
+        </div>
+      )}
+      {memo && (
+        <div>
+          <div className="mb-0.5 font-medium text-slate-600">Memo</div>
+          <p className="whitespace-pre-wrap text-slate-700">{memo}</p>
+        </div>
+      )}
+      {files.length > 0 && (
+        <div>
+          <div className="mb-1 flex items-center gap-1 font-medium text-slate-600">
+            <Paperclip className="h-3.5 w-3.5" /> Lampiran ({files.length})
+          </div>
+          <ul className="grid gap-1 sm:grid-cols-2">
+            {files.map((f) => (
+              <li key={f.id ?? f.fileUrl}>
+                <a
+                  href={f.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-slate-700 hover:bg-slate-50"
+                >
+                  <Paperclip className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{f.fileName}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MetadataSummary({
+  pesan,
+  memo,
+  lampiranCount,
+}: {
+  pesan?: string | null;
+  memo?: string | null;
+  lampiranCount?: number;
+}) {
+  const note = pesan || memo;
+  if (!note && !lampiranCount) return null;
+  return (
+    <div className="mt-0.5 flex max-w-[240px] items-center gap-1.5 text-[11px] text-slate-500">
+      {note && (
+        <>
+          <MessageSquare className="h-3 w-3 shrink-0" />
+          <span className="truncate" title={note}>{note}</span>
+        </>
+      )}
+      {lampiranCount ? (
+        <span className="inline-flex shrink-0 items-center gap-0.5" title={`${lampiranCount} lampiran`}>
+          <Paperclip className="h-3 w-3" /> {lampiranCount}
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 const SLUG_DOK_BELI: Record<string, string> = {
   PERMINTAAN: "permintaan",
@@ -375,7 +481,7 @@ function SummaryCard({
           <span>{label}</span>
         </div>
         <div className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tones.text}`}>
-          Rp {formatRupiah(value)}
+          {formatRupiahDesimal(value)}
         </div>
         <div className="mt-1.5 text-xs text-slate-500">{note}</div>
       </CardContent>
@@ -551,7 +657,10 @@ function DokumenBeliTable({
                         {r.noDokumen}
                       </button>
                     </TableCell>
-                    <TableCell className="text-sm text-slate-700">{r.pihak}</TableCell>
+                    <TableCell className="text-sm text-slate-700">
+                      {r.pihak}
+                      <MetadataSummary pesan={r.pesan} memo={r.memo} lampiranCount={r.lampiranCount} />
+                    </TableCell>
                     <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                     <TableCell>
                       <Badge
@@ -562,7 +671,7 @@ function DokumenBeliTable({
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right text-sm font-medium tracking-tight">
-                      Rp {formatRupiah(r.total)}
+                      {formatRupiahDesimal(r.total)}
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
@@ -954,7 +1063,10 @@ export function PembelianContent({
                               {r.noFaktur}
                             </button>
                           </TableCell>
-                          <TableCell className="text-sm text-slate-700">{r.supplier}</TableCell>
+                          <TableCell className="text-sm text-slate-700">
+                            {r.supplier}
+                            <MetadataSummary pesan={r.pesan} memo={r.memo} lampiranCount={r.lampiranCount} />
+                          </TableCell>
                           <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                           <TableCell>
                             <Badge variant={st.variant} className="text-xs">
@@ -962,10 +1074,10 @@ export function PembelianContent({
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right text-sm font-medium tracking-tight">
-                            Rp {formatRupiah(r.sisa)}
+                            {formatRupiahDesimal(r.sisa)}
                           </TableCell>
                           <TableCell className="text-right text-sm text-slate-500">
-                            Rp {formatRupiah(r.total)}
+                            {formatRupiahDesimal(r.total)}
                           </TableCell>
                           <TableCell>
                             <div className="flex justify-end gap-1">
@@ -1040,11 +1152,11 @@ export function PembelianContent({
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-                  <div className="font-medium">Rp {formatRupiah(detailData.total)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(detailData.total)}</div>
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Sisa</div>
-                  <div className="font-medium">Rp {formatRupiah(detailData.tagihan?.sisa ?? detailData.total)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(detailData.tagihan?.sisa ?? detailData.total)}</div>
                 </div>
               </div>
               <div>
@@ -1065,10 +1177,10 @@ export function PembelianContent({
                         {detailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
-                            <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
+                            <td className="px-3 py-2 text-right">{formatKuantitas(it.kuantitas)}</td>
                             <td className="px-3 py-2">{it.unit}</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(it.harga)}</td>
-                            <td className="px-3 py-2 text-right font-medium">Rp {formatRupiah(it.jumlah)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(it.harga)}</td>
+                            <td className="px-3 py-2 text-right font-medium">{formatRupiahDesimal(it.jumlah)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1097,7 +1209,7 @@ export function PembelianContent({
                             <td className="px-3 py-2">{formatDate(p.tanggal)}</td>
                             <td className="px-3 py-2">{p.sumberDana}</td>
                             <td className="px-3 py-2">{p.kodeAkun ? `${p.kodeAkun} - ` : ""}{p.kategori ?? p.kodeAkun ?? "—"}</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(p.jumlah)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(p.jumlah)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1107,6 +1219,7 @@ export function PembelianContent({
                   )}
                 </div>
               </div>
+              <DetailMetadata pesan={detailData.pesan} memo={detailData.memo} lampiran={detailData.lampiran} />
               <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" onClick={() => { setDetailRow(null); setDetailData(null); setPaymentTargetId(null); }} className="w-full sm:w-auto">Tutup</Button>
                 {detailRow && (
@@ -1241,7 +1354,10 @@ export function PembelianContent({
                           </button>
                         </TableCell>
                         <TableCell className="text-xs text-slate-500">{p.pesananNo}</TableCell>
-                        <TableCell className="text-sm text-slate-700">{p.supplier}</TableCell>
+                        <TableCell className="text-sm text-slate-700">
+                          {p.supplier}
+                          <MetadataSummary pesan={p.pesan} memo={p.memo} lampiranCount={p.lampiranCount} />
+                        </TableCell>
                         <TableCell>
                           <Badge variant={p.status === "SELESAI" ? "sehat" : "gray"} className="text-xs">
                             {p.status === "SELESAI" ? "Selesai" : "Belum Ditagih"}
@@ -1371,7 +1487,7 @@ export function PembelianContent({
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-                  <div className="font-medium">Rp {formatRupiah(dokDetailData.total)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(dokDetailData.total)}</div>
                 </div>
               </div>
               <div>
@@ -1392,10 +1508,10 @@ export function PembelianContent({
                         {dokDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
-                            <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
+                            <td className="px-3 py-2 text-right">{formatKuantitas(it.kuantitas)}</td>
                             <td className="px-3 py-2">{it.unit}</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(it.harga)}</td>
-                            <td className="px-3 py-2 text-right font-medium">Rp {formatRupiah(it.jumlah)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(it.harga)}</td>
+                            <td className="px-3 py-2 text-right font-medium">{formatRupiahDesimal(it.jumlah)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1425,8 +1541,8 @@ export function PembelianContent({
                             <td className="px-3 py-2 font-mono text-xs">{r.fakturPembelian?.noFaktur ?? `…${String(r.id).slice(-6).toUpperCase()}`}</td>
                             <td className="px-3 py-2">{formatDate(r.jatuhTempo)}</td>
                             <td className="px-3 py-2">{r.status === "LUNAS" ? "Dibayar" : r.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}</td>
-                            <td className="px-3 py-2 text-right">Rp {formatRupiah(r.jumlah)}</td>
-                            <td className="px-3 py-2 text-right font-medium">Rp {formatRupiah(r.sisa)}</td>
+                            <td className="px-3 py-2 text-right">{formatRupiahDesimal(r.jumlah)}</td>
+                            <td className="px-3 py-2 text-right font-medium">{formatRupiahDesimal(r.sisa)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1450,6 +1566,7 @@ export function PembelianContent({
                   )}
                 </div>
               )}
+              <DetailMetadata pesan={dokDetailData.pesan} memo={dokDetailData.memo} lampiran={dokDetailData.lampiran} />
               {dokError && <p className="text-sm text-red-600">{dokError}</p>}
               <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" onClick={() => { setDokDetailRow(null); setDokDetailData(null); setDokError(""); }} className="w-full sm:w-auto">Tutup</Button>
@@ -1537,7 +1654,7 @@ export function PembelianContent({
                         {kirimDetailData.items.map((it) => (
                           <tr key={it.id} className="border-t border-slate-100">
                             <td className="px-3 py-2">{it.deskripsi}</td>
-                            <td className="px-3 py-2 text-right">{Number(it.kuantitas).toLocaleString("id-ID")}</td>
+                            <td className="px-3 py-2 text-right">{formatKuantitas(it.kuantitas)}</td>
                             <td className="px-3 py-2">{it.unit}</td>
                           </tr>
                         ))}
@@ -1551,6 +1668,7 @@ export function PembelianContent({
                   Penerimaan tidak mencatat utang — utang baru terbentuk saat Faktur dibuat.
                 </p>
               </div>
+              <DetailMetadata pesan={kirimDetailData.pesan} memo={kirimDetailData.memo} lampiran={kirimDetailData.lampiran} />
               <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                 <Button variant="outline" onClick={() => { setKirimDetailRow(null); setKirimDetailData(null); }} className="w-full sm:w-auto">Tutup</Button>
                 {kirimDetailRow && (
@@ -1581,7 +1699,7 @@ export function PembelianContent({
         open={!!deleteFaktur}
         onOpenChange={(v) => { if (!v) setDeleteFaktur(null); }}
         itemName={`faktur ${deleteFaktur?.noFaktur ?? ''}`}
-        description={`Anda akan menghapus faktur ${deleteFaktur?.noFaktur ?? ''} dari ${deleteFaktur?.supplier ?? ''} sebesar Rp ${formatRupiah(deleteFaktur?.total ?? 0)}.`}
+        description={`Anda akan menghapus faktur ${deleteFaktur?.noFaktur ?? ''} dari ${deleteFaktur?.supplier ?? ''} sebesar ${formatRupiahDesimal(deleteFaktur?.total ?? 0)}.`}
         onConfirm={confirmDeleteFaktur}
       />
       <ConfirmDeleteDialog

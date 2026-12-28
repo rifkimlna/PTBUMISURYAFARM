@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import {
   RINGKASAN_ASET_PERIODE_LABEL,
   awalUntukRingkasanAset,
@@ -345,13 +345,13 @@ export function RingkasanAsetContent() {
                         TOTAL ({totalAset} aset)
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(data.totalBiayaAwal)}
+                        {formatRupiahDesimal(data.totalBiayaAwal)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(data.totalAkumulasiPenyusutan)}
+                        {formatRupiahDesimal(data.totalAkumulasiPenyusutan)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(data.totalNilaiBuku)}
+                        {formatRupiahDesimal(data.totalNilaiBuku)}
                       </TableCell>
                     </TableRow>
                   </TableBody>
@@ -411,13 +411,13 @@ function FragmentGroup({
             {formatTanggal(b.tanggalAkuisisi)}
           </TableCell>
           <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-slate-700">
-            {formatRupiah(b.biayaAwal)}
+            {formatRupiahDesimal(b.biayaAwal)}
           </TableCell>
           <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-slate-700">
-            {formatRupiah(b.akumulasiPenyusutan)}
+            {formatRupiahDesimal(b.akumulasiPenyusutan)}
           </TableCell>
           <TableCell className="whitespace-nowrap text-right text-xs font-medium tabular-nums text-slate-900">
-            {formatRupiah(b.nilaiBuku)}
+            {formatRupiahDesimal(b.nilaiBuku)}
           </TableCell>
         </TableRow>
       ))}
@@ -426,13 +426,13 @@ function FragmentGroup({
           Subtotal {grup.kode === "(tanpa akun)" ? "tanpa akun" : grup.kode}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700">
-          {formatRupiah(grup.subtotalBiayaAwal)}
+          {formatRupiahDesimal(grup.subtotalBiayaAwal)}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700">
-          {formatRupiah(grup.subtotalAkumulasiPenyusutan)}
+          {formatRupiahDesimal(grup.subtotalAkumulasiPenyusutan)}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700">
-          {formatRupiah(grup.subtotalNilaiBuku)}
+          {formatRupiahDesimal(grup.subtotalNilaiBuku)}
         </TableCell>
       </TableRow>
     </>

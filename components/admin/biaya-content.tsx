@@ -1,18 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { CalendarDays, Clock, FileText, PackageSearch, Plus, Search, Wallet, X } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { CalendarDays, Check, Clock, FileText, PackageSearch, Plus, Search, Wallet, X, XCircle } from "lucide-react";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { BiayaFormDialog } from "@/components/admin/biaya-form-dialog";
 
-// Halaman Biaya PT BST (tahap UI, baca saja).
-// Data gabungan pengeluaran tunai + utang yang sudah ada di database.
-// Tanpa form buat, tanpa pembayaran, tanpa pajak, tanpa approval.
+export type StatusPersetujuanBiaya =
+  | "TIDAK_DIMINTA"
+  | "MENUNGGU"
+  | "DISETUJUI"
+  | "DITOLAK";
 
 export type BiayaRow = {
   id: string;
@@ -27,6 +31,10 @@ export type BiayaRow = {
   sumber: "TUNAI" | "HUTANG" | "KAS";
   keterangan: string | null;
   sumberDana: string | null;
+  butuhPersetujuan?: boolean;
+  statusPersetujuan?: StatusPersetujuanBiaya;
+  diputuskanPada?: string | null;
+  diputuskanOlehNama?: string | null;
 };
 
 export type BiayaSummary = {
@@ -45,11 +53,49 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "persetujuan", label: "Membutuhkan Persetujuan" },
 ];
 
+const STATUS_PERSETUJUAN_LABEL: Record<StatusPersetujuanBiaya, string> = {
+  TIDAK_DIMINTA: "Tidak perlu persetujuan",
+  MENUNGGU: "Menunggu persetujuan",
+  DISETUJUI: "Disetujui",
+  DITOLAK: "Ditolak",
+};
+
+const STATUS_PERSETUJUAN_VARIANT: Record<
+  Exclude<StatusPersetujuanBiaya, "TIDAK_DIMINTA">,
+  "warning" | "sehat" | "destructive"
+> = {
+  MENUNGGU: "warning",
+  DISETUJUI: "sehat",
+  DITOLAK: "destructive",
+};
+
 function formatDate(value: string | null) {
-  if (!value) return "—";
+  if (!value) return "-";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function formatDateTime(value: string | null | undefined) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function ApprovalBadge({ status }: { status?: StatusPersetujuanBiaya }) {
+  if (!status || status === "TIDAK_DIMINTA") return null;
+  return (
+    <Badge variant={STATUS_PERSETUJUAN_VARIANT[status]} className="text-[10px]">
+      {STATUS_PERSETUJUAN_LABEL[status]}
+    </Badge>
+  );
 }
 
 function SummaryCard({
@@ -78,7 +124,7 @@ function SummaryCard({
           <span>{label}</span>
         </div>
         <div className={`mt-3 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${tones.text}`}>
-          Rp {formatRupiah(value)}
+          {formatRupiahDesimal(value)}
         </div>
         <div className="mt-1.5 text-xs text-slate-500">{note}</div>
       </CardContent>
@@ -86,19 +132,64 @@ function SummaryCard({
   );
 }
 
-export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: BiayaRow[] }) {
+export function BiayaContent({
+  summary,
+  rows,
+  pendingApprovals = [],
+  canApprove = false,
+}: {
+  summary: BiayaSummary;
+  rows: BiayaRow[];
+  pendingApprovals?: BiayaRow[];
+  canApprove?: boolean;
+}) {
+  const router = useRouter();
   const [tab, setTab] = useState<TabKey>("biaya");
   const [search, setSearch] = useState("");
   const [detailRow, setDetailRow] = useState<BiayaRow | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [decisionTarget, setDecisionTarget] = useState<{
+    row: BiayaRow;
+    keputusan: "SETUJUI" | "TOLAK";
+  } | null>(null);
+  const [deciding, setDeciding] = useState(false);
+  const [decisionError, setDecisionError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
-      if (q && !`${r.nomor} ${r.kategori} ${r.penerima}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.nomor} ${r.kategori} ${r.penerima} ${r.keterangan ?? ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [rows, search]);
+
+  const handleDecision = async () => {
+    if (!decisionTarget) return;
+    setDeciding(true);
+    setDecisionError("");
+    setNotice("");
+    try {
+      const res = await fetch(
+        `/api/keuangan/biaya/${encodeURIComponent(decisionTarget.row.id)}/persetujuan`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ keputusan: decisionTarget.keputusan }),
+        }
+      );
+      const result = await res.json().catch(() => ({ message: "Gagal memproses persetujuan biaya" }));
+      if (!res.ok) throw new Error(result.message || "Gagal memproses persetujuan biaya");
+      setNotice(result.message || "Persetujuan biaya disimpan");
+      setDecisionTarget(null);
+      setDetailRow(null);
+      router.refresh();
+    } catch (e) {
+      setDecisionError(e instanceof Error ? e.message : "Gagal memproses persetujuan biaya");
+    } finally {
+      setDeciding(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -111,6 +202,20 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
           <Plus className="h-4 w-4" /> Buat Biaya Baru
         </Button>
       </div>
+
+      {notice && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice("")}
+            className="rounded-full p-1 text-green-700 hover:bg-green-100"
+            aria-label="Tutup pemberitahuan"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
       <div className="grid gap-3 md:grid-cols-3">
         <SummaryCard
@@ -136,7 +241,8 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
         />
       </div>
       <p className="text-xs leading-relaxed text-slate-500">
-        Saldo ditampilkan untuk semua jangka waktu, kecuali dinyatakan lain.
+        Saldo ditampilkan untuk semua jangka waktu, kecuali dinyatakan lain. Persetujuan biaya hanya penanda
+        internal dan tidak mengubah jurnal, kas, atau laporan keuangan.
       </p>
 
       <div className="inline-flex w-fit items-center gap-1 rounded-full bg-slate-100 p-1 text-xs font-medium">
@@ -150,6 +256,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
             }`}
           >
             {t.label}
+            {t.key === "persetujuan" && pendingApprovals.length > 0 ? ` (${pendingApprovals.length})` : ""}
           </button>
         ))}
       </div>
@@ -163,9 +270,9 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari nomor, kategori, atau penerima..."
+                  placeholder="Cari nomor, kategori, penerima, atau keterangan..."
                   className="pl-9 pr-9"
-                  aria-label="Cari nomor, kategori, atau penerima"
+                  aria-label="Cari nomor, kategori, penerima, atau keterangan"
                 />
                 {search && (
                   <button
@@ -188,6 +295,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                     <TableHead>Nomor</TableHead>
                     <TableHead>Kategori</TableHead>
                     <TableHead>Penerima</TableHead>
+                    <TableHead>Keterangan</TableHead>
                     <TableHead className="text-right">Sisa Tagihan</TableHead>
                     <TableHead className="text-right">Total</TableHead>
                     <TableHead>Tags</TableHead>
@@ -197,7 +305,7 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                 <TableBody>
                   {filtered.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={8} className="py-10 text-center">
+                      <TableCell colSpan={9} className="py-10 text-center">
                         <div className="flex flex-col items-center gap-2">
                           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                             <PackageSearch className="h-5 w-5" />
@@ -214,24 +322,36 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                         <TableRow key={r.id}>
                           <TableCell className="text-xs text-slate-500">{formatDate(r.tanggal)}</TableCell>
                           <TableCell>
-                            <button
-                              type="button"
-                              onClick={() => setDetailRow(r)}
-                              className="text-left text-xs font-medium text-slate-700 underline decoration-dotted hover:text-slate-900"
-                              title={r.nomor}
-                            >
-                              {r.nomor}
-                            </button>
+                            <div className="flex flex-col items-start gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setDetailRow(r)}
+                                className="text-left text-xs font-medium text-slate-700 underline decoration-dotted hover:text-slate-900"
+                                title={r.nomor}
+                              >
+                                {r.nomor}
+                              </button>
+                              <ApprovalBadge status={r.statusPersetujuan} />
+                            </div>
                           </TableCell>
                           <TableCell className="text-sm text-slate-700">{r.kategori}</TableCell>
                           <TableCell className="text-sm text-slate-700">{r.penerima}</TableCell>
+                          <TableCell className="max-w-[180px] text-xs text-slate-500">
+                            {r.keterangan ? (
+                              <span className="block truncate" title={r.keterangan}>
+                                {r.keterangan}
+                              </span>
+                            ) : (
+                              "-"
+                            )}
+                          </TableCell>
                           <TableCell className="text-right text-sm font-medium tracking-tight">
-                            {r.sisa === 0 ? <span className="text-slate-500">—</span> : `Rp ${formatRupiah(r.sisa)}`}
+                            {r.sisa === 0 ? <span className="text-slate-500">-</span> : formatRupiahDesimal(r.sisa)}
                           </TableCell>
                           <TableCell className="text-right text-sm text-slate-500">
-                            Rp {formatRupiah(r.total)}
+                            {formatRupiahDesimal(r.total)}
                           </TableCell>
-                          <TableCell className="text-xs text-slate-500">{r.tags ?? "—"}</TableCell>
+                          <TableCell className="text-xs text-slate-500">{r.tags ?? "-"}</TableCell>
                           <TableCell>
                             <div className="flex justify-end gap-1">
                               <Button
@@ -263,6 +383,11 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
       {tab === "persetujuan" && (
         <Card className="border-slate-200">
           <CardContent className="p-0">
+            {!canApprove && pendingApprovals.length > 0 && (
+              <div className="border-b border-slate-100 px-4 py-3 text-xs text-slate-500">
+                Hanya Super Admin yang dapat menyetujui atau menolak biaya.
+              </div>
+            )}
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
@@ -271,39 +396,104 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                     <TableHead>Nomor</TableHead>
                     <TableHead>Kategori</TableHead>
                     <TableHead>Penerima</TableHead>
-                    <TableHead className="text-right">Sisa Tagihan</TableHead>
+                    <TableHead>Keterangan</TableHead>
                     <TableHead className="text-right">Total</TableHead>
-                    <TableHead>Tags</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  <TableRow>
-                    <TableCell colSpan={8} className="py-10 text-center">
-                      <div className="flex flex-col items-center gap-2">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                          <FileText className="h-5 w-5" />
-                        </span>
-                        <p className="text-sm font-medium text-slate-500">Belum ada biaya yang membutuhkan persetujuan.</p>
-                        <p className="text-xs text-slate-500">PT BST belum menggunakan proses approval biaya.</p>
-                      </div>
-                    </TableCell>
-                  </TableRow>
+                  {pendingApprovals.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="py-10 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                            <FileText className="h-5 w-5" />
+                          </span>
+                          <p className="text-sm font-medium text-slate-500">
+                            Belum ada biaya yang membutuhkan persetujuan.
+                          </p>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    pendingApprovals.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="text-xs text-slate-500">{formatDate(r.tanggal)}</TableCell>
+                        <TableCell>
+                          <button
+                            type="button"
+                            onClick={() => setDetailRow(r)}
+                            className="text-left text-xs font-medium text-slate-700 underline decoration-dotted hover:text-slate-900"
+                            title={r.nomor}
+                          >
+                            {r.nomor}
+                          </button>
+                        </TableCell>
+                        <TableCell className="text-sm text-slate-700">{r.kategori}</TableCell>
+                        <TableCell className="text-sm text-slate-700">{r.penerima}</TableCell>
+                        <TableCell className="max-w-[200px] text-xs text-slate-500">
+                          {r.keterangan ? (
+                            <span className="block truncate" title={r.keterangan}>
+                              {r.keterangan}
+                            </span>
+                          ) : (
+                            "-"
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm text-slate-500">
+                          {formatRupiahDesimal(r.total)}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex justify-end gap-1.5">
+                            {canApprove ? (
+                              <>
+                                <Button
+                                  size="sm"
+                                  className="h-7 bg-green-700 px-2.5 text-xs hover:bg-green-800"
+                                  onClick={() => {
+                                    setDecisionError("");
+                                    setDecisionTarget({ row: r, keputusan: "SETUJUI" });
+                                  }}
+                                >
+                                  <Check className="h-3.5 w-3.5" /> Setujui
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-7 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50"
+                                  onClick={() => {
+                                    setDecisionError("");
+                                    setDecisionTarget({ row: r, keputusan: "TOLAK" });
+                                  }}
+                                >
+                                  <XCircle className="h-3.5 w-3.5" /> Tolak
+                                </Button>
+                              </>
+                            ) : (
+                              <span className="text-xs text-slate-400">Hanya Super Admin</span>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">0 dari 0 pengajuan</div>
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+              {pendingApprovals.length} pengajuan menunggu persetujuan
+            </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Detail Biaya — baca saja, tanpa pembayaran */}
+      {/* Detail Biaya - baca saja, tanpa pembayaran */}
       <Dialog open={Boolean(detailRow)} onOpenChange={(v) => { if (!v) setDetailRow(null); }}>
         <DialogContent onClose={() => setDetailRow(null)} className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Detail Biaya</DialogTitle>
             <DialogDescription>
-              {detailRow ? `${detailRow.nomor} — ${detailRow.penerima}` : ""}
+              {detailRow ? `${detailRow.nomor} - ${detailRow.penerima}` : ""}
             </DialogDescription>
           </DialogHeader>
           {detailRow && (
@@ -319,17 +509,17 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Tags</div>
-                  <div>{detailRow.tags ?? "—"}</div>
+                  <div>{detailRow.tags ?? "-"}</div>
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Sisa Tagihan</div>
                   <div className="font-medium">
-                    {detailRow.sisa === 0 ? "—" : `Rp ${formatRupiah(detailRow.sisa)}`}
+                    {detailRow.sisa === 0 ? "-" : formatRupiahDesimal(detailRow.sisa)}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-                  <div className="font-medium">Rp {formatRupiah(detailRow.total)}</div>
+                  <div className="font-medium">{formatRupiahDesimal(detailRow.total)}</div>
                 </div>
                 {detailRow.sumberDana && (
                   <div>
@@ -337,10 +527,30 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
                     <div>{detailRow.sumberDana}</div>
                   </div>
                 )}
+                {detailRow.butuhPersetujuan && (
+                  <>
+                    <div>
+                      <div className="text-xs uppercase tracking-wide text-slate-500">Status Persetujuan</div>
+                      <div className="mt-1">
+                        <ApprovalBadge status={detailRow.statusPersetujuan} />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs uppercase tracking-wide text-slate-500">Diputuskan</div>
+                      <div className="text-xs text-slate-600">
+                        {detailRow.diputuskanPada
+                          ? `${formatDateTime(detailRow.diputuskanPada)}${
+                              detailRow.diputuskanOlehNama ? ` oleh ${detailRow.diputuskanOlehNama}` : ""
+                            }`
+                          : "-"}
+                      </div>
+                    </div>
+                  </>
+                )}
                 {detailRow.keterangan && (
                   <div className="col-span-2">
                     <div className="text-xs uppercase tracking-wide text-slate-500">Keterangan</div>
-                    <div className="text-slate-600">{detailRow.keterangan}</div>
+                    <div className="whitespace-pre-line text-slate-600">{detailRow.keterangan}</div>
                   </div>
                 )}
               </div>
@@ -352,12 +562,72 @@ export function BiayaContent({ summary, rows }: { summary: BiayaSummary; rows: B
         </DialogContent>
       </Dialog>
 
+      {/* Konfirmasi keputusan persetujuan */}
+      <Dialog
+        open={Boolean(decisionTarget)}
+        onOpenChange={(v) => {
+          if (!v && !deciding) {
+            setDecisionTarget(null);
+            setDecisionError("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {decisionTarget?.keputusan === "SETUJUI" ? "Setujui Biaya?" : "Tolak Biaya?"}
+            </DialogTitle>
+            <DialogDescription>
+              {decisionTarget
+                ? `${decisionTarget.row.nomor} - ${decisionTarget.row.penerima} (${formatRupiahDesimal(decisionTarget.row.total)})`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-slate-600">
+              {decisionTarget?.keputusan === "SETUJUI"
+                ? "Biaya ditandai disetujui. Keputusan ini tidak membuat atau mengubah transaksi kas, jurnal, maupun laporan."
+                : "Biaya ditandai ditolak. Biaya tetap tercatat dan dihitung seperti sebelumnya; keputusan ini hanya penanda internal."}
+            </p>
+            {decisionError && (
+              <p className="rounded-md bg-red-50 p-2 text-xs text-red-600">{decisionError}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDecisionTarget(null);
+                  setDecisionError("");
+                }}
+                disabled={deciding}
+              >
+                Batal
+              </Button>
+              <Button
+                onClick={handleDecision}
+                disabled={deciding}
+                className={
+                  decisionTarget?.keputusan === "SETUJUI"
+                    ? "bg-green-700 hover:bg-green-800"
+                    : "bg-red-600 hover:bg-red-700"
+                }
+              >
+                {deciding
+                  ? "Memproses..."
+                  : decisionTarget?.keputusan === "SETUJUI"
+                    ? "Ya, Setujui"
+                    : "Ya, Tolak"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <BiayaFormDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onSuccess={() => {
           setCreateOpen(false);
-          // Biaya baru akan muncul setelah halaman direfresh oleh parent (server component)
         }}
       />
     </div>

@@ -46,7 +46,7 @@ export function resolveRingkasanRange(
   return resolveArusKasRange(periode, dari, sampai);
 }
 
-const num = (v: unknown) => Math.round(Number(v ?? 0));
+const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
 function rasio(nama: string, pembilang: number, penyebut: number, satuan: "%" | "x"): RasioBaris {
   if (!Number.isFinite(penyebut) || penyebut === 0) return { nama, nilai: null, satuan };

@@ -12,10 +12,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, ChevronDown, Paperclip, X, Loader2, ArrowLeftRight, ArrowDownToLine, ArrowUpFromLine, Wallet } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, ChevronDown, Paperclip, X, Loader2, ArrowLeftRight, ArrowDownToLine, ArrowUpFromLine, Wallet, Eye } from "lucide-react";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { kategoriByTipe, labelSumberDana, SUMBER_DANA_KEYS } from "@/lib/coa";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { BuktiTransaksiList, formatUkuranBukti, isGambarBukti } from "@/components/admin/bukti-transaksi-list";
 
 type CoaOption = { kode: string; nama: string };
 
@@ -75,8 +76,20 @@ export type TransaksiRow = {
   noTransaksi?: string | null;
   jumlah: number;
   keterangan: string | null;
+  deskripsi?: string | null;
+  pihak?: string | null;
+  tag?: string | null;
   admin: { nama: string };
+  bukti?: BuktiItem[];
   buktiCount?: number;
+};
+
+type BuktiItem = {
+  id: string;
+  fileName: string;
+  fileUrl: string;
+  fileType: string;
+  fileSize: number;
 };
 
 type PendingBukti = {
@@ -93,6 +106,7 @@ type FormValues = {
   sumberDanaTujuan: string;
   jumlah: string;
   keterangan: string;
+  deskripsi: string;
   tanggal: string;
 };
 
@@ -103,6 +117,7 @@ const emptyForm: FormValues = {
   sumberDanaTujuan: "BANK",
   jumlah: "",
   keterangan: "",
+  deskripsi: "",
   tanggal: "",
 };
 
@@ -201,6 +216,13 @@ export function TransaksiTable({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteRow, setDeleteRow] = useState<TransaksiRow | null>(null);
+  const [detailRow, setDetailRow] = useState<TransaksiRow | null>(null);
+  const [detailBukti, setDetailBukti] = useState<BuktiItem[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
+  const [editBukti, setEditBukti] = useState<BuktiItem[]>([]);
+  const [editBuktiLoading, setEditBuktiLoading] = useState(false);
+  const editBuktiRequestRef = useRef(0);
   const [form, setForm] = useState<FormValues>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -313,12 +335,28 @@ export function TransaksiTable({
         : "BANK",
       jumlah: String(row.jumlah),
       keterangan: row.keterangan ?? "",
+      deskripsi: row.deskripsi ?? "",
       tanggal: formatDateInput(row.tanggal),
     });
     setMessage("");
     setPendingBukti([]);
     setPendingBuktiErrors([]);
+    setEditBukti(row.bukti ?? []);
+    setEditBuktiLoading(true);
+    const requestId = ++editBuktiRequestRef.current;
     setDialogOpen(true);
+    fetch(`/api/keuangan/${encodeURIComponent(row.id)}`, { credentials: "include" })
+      .then((res) => res.json())
+      .then((result) => {
+        if (requestId !== editBuktiRequestRef.current) return;
+        if (result.success) setEditBukti((result.data?.bukti ?? []) as BuktiItem[]);
+      })
+      .catch(() => {
+        // tetap pakai bukti dari daftar bila detail gagal dimuat
+      })
+      .finally(() => {
+        if (requestId === editBuktiRequestRef.current) setEditBuktiLoading(false);
+      });
   };
 
   const handleBuktiFiles = async (files: FileList | null) => {
@@ -372,7 +410,8 @@ export function TransaksiTable({
         ? { sumberDanaTujuan: form.sumberDanaTujuan }
         : {}),
       jumlah: Number(form.jumlah),
-      keterangan: form.keterangan.trim() || undefined,
+      keterangan: form.keterangan.trim(),
+      deskripsi: form.deskripsi.trim(),
       tanggal: form.tanggal || undefined,
       ...(pendingBukti.length > 0 ? { bukti: pendingBukti } : {}),
     };
@@ -397,6 +436,23 @@ export function TransaksiTable({
       setMessage(error instanceof Error ? error.message : "Gagal menyimpan transaksi");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const openDetail = async (row: TransaksiRow) => {
+    setDetailRow(row);
+    setDetailBukti([]);
+    setDetailError("");
+    setDetailLoading(true);
+    try {
+      const res = await fetch(`/api/keuangan/${encodeURIComponent(row.id)}`, { credentials: "include" });
+      const result = await res.json().catch(() => ({ message: "Gagal memuat detail transaksi" }));
+      if (!res.ok) throw new Error(result.message || "Gagal memuat detail transaksi");
+      setDetailBukti((result.data?.bukti ?? []) as BuktiItem[]);
+    } catch (e) {
+      setDetailError(e instanceof Error ? e.message : "Gagal memuat detail transaksi");
+    } finally {
+      setDetailLoading(false);
     }
   };
 
@@ -484,11 +540,26 @@ export function TransaksiTable({
                     <Badge variant={row.tipe === "PEMASUKAN" ? "sehat" : row.tipe === "PENGELUARAN" ? "destructive" : "info"} className="text-xs shrink-0">{row.tipe}</Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Jumlah</div><div className="font-semibold">Rp {formatRupiah(row.jumlah)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Jumlah</div><div className="font-semibold">{formatRupiahDesimal(row.jumlah)}</div></div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Sumber Dana</div><div className="font-medium truncate">{row.tipe === "TRANSFER" && row.sumberDanaTujuan ? `${labelSumberDana(row.sumberDana)} → ${labelSumberDana(row.sumberDanaTujuan)}` : labelSumberDana(row.sumberDana)}</div></div>
                   </div>
                   <div className="text-xs text-slate-500 truncate">{row.admin.nama}</div>
+                  {(row.pihak || row.tag || row.keterangan || row.deskripsi) && (
+                    <div className="space-y-1 text-xs text-slate-500">
+                      {row.pihak && <div className="truncate"><span className="text-slate-400">Pihak:</span> {row.pihak}</div>}
+                      {row.tag && <div className="truncate"><span className="text-slate-400">Tag:</span> {row.tag}</div>}
+                      {row.keterangan && <div className="line-clamp-2"><span className="text-slate-400">Keterangan:</span> {row.keterangan}</div>}
+                      {row.deskripsi && <div className="line-clamp-2"><span className="text-slate-400">Deskripsi:</span> {row.deskripsi}</div>}
+                    </div>
+                  )}
+                  {row.bukti && row.bukti.length > 0 && (
+                    <div>
+                      <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Bukti</div>
+                      <BuktiTransaksiList items={row.bukti} compact />
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2">
+                    <Button variant="ghost" size="sm" className="flex-1 rounded-full h-9 cursor-pointer" onClick={() => openDetail(row)}><Eye className="h-3.5 w-3.5" /> Detail</Button>
                     <Button variant="ghost" size="sm" className="flex-1 rounded-full h-9 cursor-pointer" onClick={() => openEdit(row)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
                     {canDelete && (
                       <Button variant="destructive" size="sm" className="flex-1 rounded-full h-9 cursor-pointer" onClick={() => deleteTransaksi(row)}><Trash2 className="h-3.5 w-3.5" /> Hapus</Button>
@@ -510,6 +581,7 @@ export function TransaksiTable({
                   <TableHead>Kategori</TableHead>
                   <TableHead>Jumlah</TableHead>
                   <TableHead>Sumber Dana</TableHead>
+                  <TableHead>Keterangan</TableHead>
                   <TableHead>Admin</TableHead>
                   <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
@@ -517,7 +589,7 @@ export function TransaksiTable({
               <TableBody>
                 {rows.length === 0 && !loading ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-8 text-center text-slate-500">
+                    <TableCell colSpan={9} className="py-8 text-center text-slate-500">
                       {isFiltered ? "Tidak ada transaksi pada periode ini" : "Belum ada transaksi"}
                     </TableCell>
                   </TableRow>
@@ -533,17 +605,49 @@ export function TransaksiTable({
                       </TableCell>
                       <TableCell className="text-sm text-slate-700">{row.kodeAkun ? `${row.kodeAkun} - ` : ""}{row.kategori}</TableCell>
                       <TableCell className="text-sm font-medium tracking-tight">
-                        Rp {formatRupiah(row.jumlah)}
+                        {formatRupiahDesimal(row.jumlah)}
                       </TableCell>
                       <TableCell className="text-xs text-slate-500">
                         {row.tipe === "TRANSFER" && row.sumberDanaTujuan
                           ? `${labelSumberDana(row.sumberDana)} → ${labelSumberDana(row.sumberDanaTujuan)}`
                           : labelSumberDana(row.sumberDana)}
                       </TableCell>
+                      <TableCell className="max-w-[260px] text-xs text-slate-500">
+                        <div className="space-y-0.5">
+                          {row.keterangan && (
+                            <div className="line-clamp-2" title={row.keterangan}>
+                              <span className="text-slate-400">Keterangan:</span> {row.keterangan}
+                            </div>
+                          )}
+                          {row.deskripsi && (
+                            <div className="line-clamp-2" title={row.deskripsi}>
+                              <span className="text-slate-400">Deskripsi:</span> {row.deskripsi}
+                            </div>
+                          )}
+                          {!row.keterangan && !row.deskripsi && (
+                            <span className="inline-flex items-center gap-1 text-slate-400">
+                              <Paperclip className="h-2.5 w-2.5" />
+                              {(row.buktiCount ?? row.bukti?.length ?? 0) > 0
+                                ? `${row.buktiCount ?? row.bukti?.length} bukti`
+                                : "-"}
+                            </span>
+                          )}
+                        </div>
+                        {row.bukti && row.bukti.length > 0 ? (
+                          <BuktiTransaksiList items={row.bukti} compact className="mt-1.5" />
+                        ) : (row.buktiCount ?? 0) > 0 ? (
+                          <span className="mt-1.5 inline-flex items-center gap-0.5 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600" title={row.buktiCount + " bukti"}>
+                            <Paperclip className="h-2.5 w-2.5" /> {row.buktiCount}
+                          </span>
+                        ) : null}
+                      </TableCell>
                       <TableCell className="text-xs text-slate-500">{row.admin.nama}</TableCell>
                       <TableCell>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full" onClick={() => openEdit(row)}>
+                          <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full" title="Lihat detail" onClick={() => openDetail(row)}>
+                            <Eye className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="sm" className="h-7 w-7 rounded-full" title="Edit transaksi" onClick={() => openEdit(row)}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                           {canDelete && (
@@ -585,7 +689,12 @@ export function TransaksiTable({
         open={dialogOpen}
         onOpenChange={(open) => {
           setDialogOpen(open);
-          if (!open) setMessage("");
+          if (!open) {
+            setMessage("");
+            editBuktiRequestRef.current++;
+            setEditBukti([]);
+            setEditBuktiLoading(false);
+          }
         }}
       >
         <DialogContent onClose={() => setDialogOpen(false)} className="max-w-lg">
@@ -673,7 +782,8 @@ export function TransaksiTable({
                 <Input
                   type="number"
                   min="1000"
-                  step="1000"
+                  step="any"
+                  inputMode="decimal"
                   value={form.jumlah}
                   onChange={(event) => updateForm("jumlah", event.target.value)}
                   placeholder="3500000"
@@ -686,6 +796,9 @@ export function TransaksiTable({
               <Field label="Keterangan" className="sm:col-span-2">
                 <Textarea value={form.keterangan} onChange={(event) => updateForm("keterangan", event.target.value)} placeholder="Opsional" />
               </Field>
+              <Field label="Deskripsi" className="sm:col-span-2">
+                <Textarea value={form.deskripsi} onChange={(event) => updateForm("deskripsi", event.target.value)} placeholder="Opsional" />
+              </Field>
               <div className="sm:col-span-2">
                 <span className="text-xs font-medium text-slate-600">Bukti Transaksi (Opsional)</span>
                 <input
@@ -696,6 +809,16 @@ export function TransaksiTable({
                   className="hidden"
                   onChange={(event) => handleBuktiFiles(event.target.files)}
                 />
+                {editBuktiLoading ? (
+                  <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Memuat bukti...
+                  </div>
+                ) : editBukti.length > 0 ? (
+                  <div className="mt-2">
+                    <div className="mb-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">Bukti tersimpan</div>
+                    <BuktiTransaksiList items={editBukti} />
+                  </div>
+                ) : null}
                 {pendingBukti.length > 0 && (
                   <ul className="mt-2 space-y-1.5">
                     {pendingBukti.map((item, index) => (
@@ -704,8 +827,22 @@ export function TransaksiTable({
                         className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2"
                       >
                         <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                          <span className="truncate">{item.fileName}</span>
+                          {isGambarBukti(item.fileType) ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.fileUrl}
+                              alt={item.fileName}
+                              className="h-9 w-9 shrink-0 rounded object-cover"
+                            />
+                          ) : (
+                            <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                          )}
+                          <div className="min-w-0">
+                            <div className="truncate">{item.fileName}</div>
+                            {item.fileSize > 0 && (
+                              <div className="text-[10px] text-slate-400">{formatUkuranBukti(item.fileSize)}</div>
+                            )}
+                          </div>
                         </div>
                         <Button
                           type="button"
@@ -760,11 +897,62 @@ export function TransaksiTable({
         </DialogContent>
       </Dialog>
 
+      <Dialog
+        open={Boolean(detailRow)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDetailRow(null);
+            setDetailBukti([]);
+            setDetailError("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Detail Transaksi</DialogTitle>
+            <DialogDescription>
+              {detailRow ? (detailRow.noTransaksi || detailRow.id) + " - " + detailRow.admin.nama : ""}
+            </DialogDescription>
+          </DialogHeader>
+          {detailRow && (
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div><div className="text-xs text-slate-500">Tanggal</div><div>{formatDate(detailRow.tanggal)}</div></div>
+                <div><div className="text-xs text-slate-500">Tipe</div><div>{detailRow.tipe}</div></div>
+                <div><div className="text-xs text-slate-500">Kategori</div><div>{detailRow.kodeAkun ? detailRow.kodeAkun + " - " : ""}{detailRow.kategori}</div></div>
+                <div><div className="text-xs text-slate-500">Jumlah</div><div className="font-semibold">{formatRupiahDesimal(detailRow.jumlah)}</div></div>
+                <div><div className="text-xs text-slate-500">Sumber Dana</div><div>{detailRow.tipe === "TRANSFER" && detailRow.sumberDanaTujuan ? labelSumberDana(detailRow.sumberDana) + " > " + labelSumberDana(detailRow.sumberDanaTujuan) : labelSumberDana(detailRow.sumberDana)}</div></div>
+                <div><div className="text-xs text-slate-500">Pihak</div><div>{detailRow.pihak || "-"}</div></div>
+                <div><div className="text-xs text-slate-500">Tag</div><div>{detailRow.tag || "-"}</div></div>
+                <div><div className="text-xs text-slate-500">Admin</div><div>{detailRow.admin.nama}</div></div>
+              </div>
+              <div><div className="text-xs text-slate-500">Keterangan</div><div className="whitespace-pre-line text-slate-700">{detailRow.keterangan || "-"}</div></div>
+              <div><div className="text-xs text-slate-500">Deskripsi</div><div className="whitespace-pre-line text-slate-700">{detailRow.deskripsi || "-"}</div></div>
+              <div>
+                <div className="mb-1 text-xs text-slate-500">Bukti Transaksi</div>
+                {detailLoading ? (
+                  <div className="flex items-center gap-2 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Memuat bukti...</div>
+                ) : detailError ? (
+                  <p className="text-xs text-red-600">{detailError}</p>
+                ) : detailBukti.length === 0 ? (
+                  <p className="text-xs text-slate-500">Tidak ada bukti.</p>
+                ) : (
+                  <BuktiTransaksiList items={detailBukti} />
+                )}
+              </div>
+              <div className="flex justify-end">
+                <Button type="button" variant="outline" onClick={() => setDetailRow(null)}>Tutup</Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
       <ConfirmDeleteDialog
         open={!!deleteRow}
         onOpenChange={(v) => { if (!v) setDeleteRow(null); }}
         itemName={`transaksi ${deleteRow?.kategori || ""}`}
-        description={`Anda akan menghapus transaksi ${deleteRow?.kategori} sebesar Rp ${deleteRow ? formatRupiah(deleteRow.jumlah) : ""}.`}
+        description={`Anda akan menghapus transaksi ${deleteRow?.kategori} sebesar Rp ${deleteRow ? formatRupiahDesimal(deleteRow.jumlah) : ""}.`}
         warning="Tindakan ini tidak dapat dibatalkan."
         onConfirm={async () => {
           if (!deleteRow) return;

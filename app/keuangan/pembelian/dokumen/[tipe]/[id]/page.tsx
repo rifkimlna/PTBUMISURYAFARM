@@ -8,7 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DokumenBeliActions } from "@/components/admin/pembelian-dokumen-form";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatKuantitas } from "@/lib/format-keuangan";
+import { Paperclip } from "lucide-react";
 
 const TIPE_VALID = ["permintaan", "penawaran", "pesanan", "tukar-faktur"] as const;
 const TIPE_DB: Record<string, "PERMINTAAN" | "PENAWARAN" | "PESANAN" | "TUKAR_FAKTUR"> = {
@@ -111,7 +112,7 @@ export default async function DetailDokumenBeliPage({
             {meta.judul} {doc.noDokumen}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            {doc.supplier?.nama ?? doc.departemen ?? "-"} · Total Rp {formatRupiah(Number(doc.total))}
+            {doc.supplier?.nama ?? doc.departemen ?? "-"} · Total {formatRupiahDesimal(Number(doc.total))}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -157,7 +158,7 @@ export default async function DetailDokumenBeliPage({
           </div>
           <div>
             <div className="text-xs uppercase tracking-wide text-slate-500">Total</div>
-            <div className="mt-0.5 text-sm font-semibold">Rp {formatRupiah(Number(doc.total))}</div>
+            <div className="mt-0.5 text-sm font-semibold">{formatRupiahDesimal(Number(doc.total))}</div>
           </div>
           {doc.noRefSupplier && (
             <div>
@@ -169,6 +170,38 @@ export default async function DetailDokumenBeliPage({
             <div>
               <div className="text-xs uppercase tracking-wide text-slate-500">Gudang</div>
               <div className="mt-0.5 text-sm">{doc.gudang}</div>
+            </div>
+          )}
+          {doc.pesan && (
+            <div className="sm:col-span-3">
+              <div className="text-xs uppercase tracking-wide text-slate-500">Pesan</div>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{doc.pesan}</p>
+            </div>
+          )}
+          {doc.memo && (
+            <div className="sm:col-span-3">
+              <div className="text-xs uppercase tracking-wide text-slate-500">Memo</div>
+              <p className="mt-0.5 whitespace-pre-wrap text-sm text-slate-600">{doc.memo}</p>
+            </div>
+          )}
+          {doc.lampiran.length > 0 && (
+            <div className="sm:col-span-3">
+              <div className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">Lampiran ({doc.lampiran.length})</div>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {doc.lampiran.map((l) => (
+                  <li key={l.id}>
+                    <a
+                      href={l.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                    >
+                      <Paperclip className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{l.fileName}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </CardContent>
@@ -199,15 +232,15 @@ export default async function DetailDokumenBeliPage({
                       <TableCell className="text-sm">{r.pihak}</TableCell>
                       <TableCell className="text-xs text-slate-500">{formatDate(r.jatuhTempo)}</TableCell>
                       <TableCell className="text-xs text-slate-500">{r.status === "LUNAS" ? "Dibayar" : r.status === "LUNAS_SEBAGIAN" ? "Dibayar Sebagian" : "Menunggu Pembayaran"}</TableCell>
-                      <TableCell className="text-right text-sm">Rp {formatRupiah(Number(r.jumlah))}</TableCell>
-                      <TableCell className="text-right text-sm font-medium">Rp {formatRupiah(Number(r.sisa))}</TableCell>
+                      <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(r.jumlah))}</TableCell>
+                      <TableCell className="text-right text-sm font-medium">{formatRupiahDesimal(Number(r.sisa))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
             <div className="border-t border-slate-100 px-5 py-3 text-right text-sm font-semibold">
-              Total sisa: Rp {formatRupiah(rujukanHutang.reduce((s, r) => s + Number(r.sisa), 0))}
+              Total sisa: {formatRupiahDesimal(rujukanHutang.reduce((s, r) => s + Number(r.sisa), 0))}
             </div>
           </CardContent>
         </Card>
@@ -232,17 +265,17 @@ export default async function DetailDokumenBeliPage({
                   {doc.items.map((it) => (
                     <TableRow key={it.id}>
                       <TableCell className="text-sm">{it.deskripsi}</TableCell>
-                      <TableCell className="text-right text-sm">{Number(it.kuantitas).toLocaleString("id-ID")}</TableCell>
+                      <TableCell className="text-right text-sm">{formatKuantitas(it.kuantitas)}</TableCell>
                       <TableCell className="text-sm text-slate-500">{it.unit}</TableCell>
-                      <TableCell className="text-right text-sm">Rp {formatRupiah(Number(it.harga))}</TableCell>
-                      <TableCell className="text-right text-sm font-medium">Rp {formatRupiah(Number(it.jumlah))}</TableCell>
+                      <TableCell className="text-right text-sm">{formatRupiahDesimal(Number(it.harga))}</TableCell>
+                      <TableCell className="text-right text-sm font-medium">{formatRupiahDesimal(Number(it.jumlah))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
             <div className="border-t border-slate-100 px-5 py-3 text-right text-sm font-semibold">
-              Total: Rp {formatRupiah(Number(doc.total))}
+              Total: {formatRupiahDesimal(Number(doc.total))}
             </div>
           </CardContent>
         </Card>
@@ -262,7 +295,7 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/dokumen/${slugByTipe[s.tipe]}/${s.id}`} className="text-green-700 hover:underline">
                       {s.noDokumen}
                     </Link>
-                    <span className="text-xs text-slate-500"> · {s.tipe} · Rp {formatRupiah(Number(s.total))}</span>
+                    <span className="text-xs text-slate-500"> · {s.tipe} · {formatRupiahDesimal(Number(s.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -292,7 +325,7 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/dokumen/${slugByTipe[t.tipe]}/${t.id}`} className="text-green-700 hover:underline">
                       {t.noDokumen}
                     </Link>
-                    <span className="text-xs text-slate-500"> · {t.tipe} · Rp {formatRupiah(Number(t.total))}</span>
+                    <span className="text-xs text-slate-500"> · {t.tipe} · {formatRupiahDesimal(Number(t.total))}</span>
                   </li>
                 ))}
               </ul>
@@ -307,7 +340,7 @@ export default async function DetailDokumenBeliPage({
                     <Link href={`/keuangan/pembelian/faktur/${f.id}`} className="text-green-700 hover:underline">
                       {f.noFaktur}
                     </Link>
-                    <span className="text-xs text-slate-500"> · Rp {formatRupiah(Number(f.total))}</span>
+                    <span className="text-xs text-slate-500"> · {formatRupiahDesimal(Number(f.total))}</span>
                   </li>
                 ))}
               </ul>

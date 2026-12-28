@@ -154,7 +154,7 @@ export function KontakFormFields({
             <Input
               type="number"
               min="0"
-              step="1000"
+              step="any"
               value={form.gajiPokok}
               onChange={(e) => setForm({ ...form, gajiPokok: e.target.value })}
               placeholder="3500000"

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Search, X, Pencil, Trash2, Check, PackageSearch, TrendingDown } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { KATEGORI_ASET } from "@/lib/aset";
 import { METODE_SUSUT_LABEL, SUMBER_DANA_BY_KODE_AKUN } from "@/lib/aset";
 
@@ -70,7 +70,7 @@ function dash(value: string | null | undefined) {
 }
 
 function rp(value: number | null | undefined) {
-  return value == null ? "—" : `Rp ${formatRupiah(value)}`;
+  return value == null ? "—" : `${formatRupiahDesimal(value)}`;
 }
 
 function formatTanggal(value: string | null) {
@@ -527,29 +527,29 @@ export function AsetContent({
                 {tab === "TERTUNDA" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Tgl Akuisisi</div><div className="font-medium">{formatTanggal(r.tanggalAkuisisi)}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Biaya</div><div className="font-semibold">Rp {formatRupiah(r.biayaTampil)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Biaya</div><div className="font-semibold">{formatRupiahDesimal(r.biayaTampil)}</div></div>
                   </div>
                 )}
                 {tab === "AKTIF" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Biaya Akuisisi</div><div className="font-medium">Rp {formatRupiah(r.biayaTampil)}</div></div>
-                    <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2"><div className="text-xs text-emerald-700">Nilai Buku</div><div className="font-semibold text-emerald-900">Rp {formatRupiah(r.nilaiBuku)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Biaya Akuisisi</div><div className="font-medium">{formatRupiahDesimal(r.biayaTampil)}</div></div>
+                    <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2"><div className="text-xs text-emerald-700">Nilai Buku</div><div className="font-semibold text-emerald-900">{formatRupiahDesimal(r.nilaiBuku)}</div></div>
                   </div>
                 )}
                 {tab === "LEPAS" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Harga Jual</div><div className="font-medium">{r.hargaJual == null ? "—" : `Rp ${formatRupiah(r.hargaJual)}`}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Harga Jual</div><div className="font-medium">{r.hargaJual == null ? "—" : `${formatRupiahDesimal(r.hargaJual)}`}</div></div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Untung/Rugi</div>
                       <div className={`font-semibold ${r.untungRugi == null ? "" : r.untungRugi >= 0 ? "text-green-700" : "text-red-600"}`}>
-                        {r.untungRugi == null ? "—" : `${r.untungRugi >= 0 ? "+" : "−"}Rp ${formatRupiah(Math.abs(r.untungRugi))}`}
+                        {r.untungRugi == null ? "—" : `${r.untungRugi >= 0 ? "+" : "−"}${formatRupiahDesimal(Math.abs(r.untungRugi))}`}
                       </div>
                     </div>
                   </div>
                 )}
                 {tab === "SUSUT" && (
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Nilai Buku</div><div className="font-medium">Rp {formatRupiah(r.nilaiBuku)}</div></div>
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Susut {periode}</div><div className="font-semibold">Rp {formatRupiah(r.susutBulanIni)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Nilai Buku</div><div className="font-medium">{formatRupiahDesimal(r.nilaiBuku)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Susut {periode}</div><div className="font-semibold">{formatRupiahDesimal(r.susutBulanIni)}</div></div>
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2">
@@ -575,7 +575,7 @@ export function AsetContent({
                       <TableRow key={r.id}>
                         <TableCell className="text-sm whitespace-nowrap">{formatTanggal(r.tanggalAkuisisi)}</TableCell>
                         <TableCell><DetailAset r={r} /></TableCell>
-                        <TableCell className="text-right text-sm font-semibold whitespace-nowrap">Rp {formatRupiah(r.biayaTampil)}</TableCell>
+                        <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{formatRupiahDesimal(r.biayaTampil)}</TableCell>
                         <TableCell><AksiTertunda r={r} /></TableCell>
                       </TableRow>
                     ))}
@@ -595,8 +595,8 @@ export function AsetContent({
                         <TableCell className="text-sm whitespace-nowrap">{formatTanggal(r.tanggalAkuisisi)}</TableCell>
                         <TableCell><DetailAset r={r} /></TableCell>
                         <TableCell className="text-xs text-slate-500 whitespace-nowrap">{akunLabel(r.akunAset, r.akunAsetNama)}</TableCell>
-                        <TableCell className="text-right text-sm whitespace-nowrap">Rp {formatRupiah(r.biayaTampil)}</TableCell>
-                        <TableCell className="text-right text-sm font-semibold whitespace-nowrap">Rp {formatRupiah(r.nilaiBuku)}</TableCell>
+                        <TableCell className="text-right text-sm whitespace-nowrap">{formatRupiahDesimal(r.biayaTampil)}</TableCell>
+                        <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{formatRupiahDesimal(r.nilaiBuku)}</TableCell>
                         <TableCell>
                           <div className="flex justify-end gap-1">
                             <Button variant="ghost" size="sm" className="h-8 cursor-pointer text-xs" onClick={() => openLepas(r)}>Jual/Lepas</Button>
@@ -646,9 +646,9 @@ export function AsetContent({
                             <span className="ml-1 text-xs text-slate-500">({r.akunPenerima})</span>
                           )}
                          </TableCell>
-                         <TableCell className="text-right text-sm whitespace-nowrap">{r.hargaJual == null ? "—" : `Rp ${formatRupiah(r.hargaJual)}`}</TableCell>
+                         <TableCell className="text-right text-sm whitespace-nowrap">{r.hargaJual == null ? "—" : `${formatRupiahDesimal(r.hargaJual)}`}</TableCell>
                          <TableCell className={`text-right text-sm font-semibold whitespace-nowrap ${r.untungRugi == null ? "" : r.untungRugi >= 0 ? "text-green-700" : "text-red-600"}`}>
-                           {r.untungRugi == null ? "—" : `${r.untungRugi >= 0 ? "+" : "−"}Rp ${formatRupiah(Math.abs(r.untungRugi))}`}
+                           {r.untungRugi == null ? "—" : `${r.untungRugi >= 0 ? "+" : "−"}${formatRupiahDesimal(Math.abs(r.untungRugi))}`}
                          </TableCell>
                          <TableCell className="text-sm whitespace-nowrap">
                            {r.statusPembayaran === "SUDAH_DIBAYAR" ? "Sudah Dibayar" : r.statusPembayaran === "BELUM_DIBAYAR" ? "Belum Dibayar" : r.statusPembayaran === "BELUM_DIKONFIRMASI" ? "Belum Dikonfirmasi" : "—"}
@@ -685,9 +685,9 @@ export function AsetContent({
                       <TableRow key={r.id}>
                         <TableCell><DetailAset r={r} /></TableCell>
                         <TableCell className="text-sm whitespace-nowrap">{periode}</TableCell>
-                        <TableCell className="text-right text-sm whitespace-nowrap">Rp {formatRupiah(r.nilaiBuku)}</TableCell>
+                        <TableCell className="text-right text-sm whitespace-nowrap">{formatRupiahDesimal(r.nilaiBuku)}</TableCell>
                         <TableCell className="text-xs text-slate-500 whitespace-nowrap">{metodeLabel(r.metodeSusut)} · {r.masaManfaatBulan ?? "—"} bln</TableCell>
-                        <TableCell className="text-right text-sm font-semibold whitespace-nowrap">Rp {formatRupiah(r.susutBulanIni)}</TableCell>
+                        <TableCell className="text-right text-sm font-semibold whitespace-nowrap">{formatRupiahDesimal(r.susutBulanIni)}</TableCell>
                       </TableRow>
                     ))}
                 </TableBody>
@@ -696,7 +696,7 @@ export function AsetContent({
           </div>
           <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
             {filtered.length} aset
-            {tab === "SUSUT" && ` · Total penyusutan ${periode}: Rp ${formatRupiah(totalSusutBulan)} (beban 5408, belum dijurnal)`}
+            {tab === "SUSUT" && ` · Total penyusutan ${periode}: ${formatRupiahDesimal(totalSusutBulan)} (beban 5408, belum dijurnal)`}
             {tab === "AKTIF" && ` · Nilai buku = biaya akuisisi − akumulasi penyusutan`}
           </div>
         </CardContent>
@@ -772,7 +772,7 @@ export function AsetContent({
                 </label>
                 {form.akunAset && form.akunKredit && form.biaya.trim() !== "" && (
                   <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 sm:col-span-2">
-                    Jurnal: Dr {form.akunAset} ({asetTerpilih?.nama ?? ""}) · Cr {form.akunKredit} ({kreditTerpilih?.nama ?? ""}) · Rp {formatRupiah(Number(form.biaya) || 0)}
+                    Jurnal: Dr {form.akunAset} ({asetTerpilih?.nama ?? ""}) · Cr {form.akunKredit} ({kreditTerpilih?.nama ?? ""}) · {formatRupiahDesimal(Number(form.biaya) || 0)}
                     {isKreditDipilih ? " (utang usaha)" : " (kas/bank)"}
                   </p>
                 )}
@@ -873,7 +873,7 @@ export function AsetContent({
         <DialogContent onClose={() => setLepasOpen(false)} className="max-w-md">
           <DialogHeader>
             <DialogTitle>Jual / Lepas Aset</DialogTitle>
-            <DialogDescription>{lepasRow ? `${lepasRow.namaAset} (${lepasRow.id}) · Nilai buku Rp ${formatRupiah(lepasRow.nilaiBuku)}` : ""}</DialogDescription>
+            <DialogDescription>{lepasRow ? `${lepasRow.namaAset} (${lepasRow.id}) · Nilai buku ${formatRupiahDesimal(lepasRow.nilaiBuku)}` : ""}</DialogDescription>
           </DialogHeader>
           <form onSubmit={saveLepas} className="grid gap-4">
             <Field label="Jenis pelepasan" required>
@@ -1061,6 +1061,9 @@ export function AsetContent({
         <div className="text-sm font-medium text-slate-900">{r.namaAset}</div>
         <div className="font-mono text-xs text-slate-500">{r.id}{r.jumlah > 1 ? ` · ×${r.jumlah}` : ""}</div>
         <div className="text-xs text-slate-500 truncate max-w-[240px]">{r.kategori} • {r.kondisi}</div>
+        {r.tags && <div className="text-xs text-slate-500 truncate max-w-[240px]" title={r.tags}>Tag: {r.tags}</div>}
+        {r.deskripsi && <div className="text-xs text-slate-500 line-clamp-2 max-w-[260px]" title={r.deskripsi}>{r.deskripsi}</div>}
+        {r.keteranganLepas && <div className="text-xs text-slate-500 line-clamp-2 max-w-[260px]" title={r.keteranganLepas}>Ket: {r.keteranganLepas}</div>}
       </div>
     );
   }

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { formatRasio } from "@/lib/ringkasan-bisnis-export";
 import {
   RINGKASAN_BISNIS_PERIODE_LABEL,
@@ -71,7 +71,7 @@ function rentangUntuk(periode: RingkasanBisnisPeriode): { dari: string; sampai: 
 }
 
 function rp(v: number) {
-  return `Rp ${formatRupiah(v)}`;
+  return `${formatRupiahDesimal(v)}`;
 }
 
 function SectionCard({

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import {
   ARUS_KAS_PERIODE_LABEL,
   type ArusKasPeriode,
@@ -70,7 +70,7 @@ function rentangUntuk(periode: ArusKasPeriode): { dari: string; sampai: string }
 }
 
 function rp(v: number) {
-  return `Rp ${formatRupiah(v)}`;
+  return `${formatRupiahDesimal(v)}`;
 }
 
 function AktivitasCard({ kelompok }: { kelompok: ArusKasSnapshot["operasional"] }) {

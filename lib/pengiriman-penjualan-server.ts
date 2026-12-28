@@ -168,7 +168,7 @@ export async function getPengirimanPenjualanSnapshot(
     const pesananItems = k.pesanan?.items ?? [];
     for (const it of k.items) {
       const qty = num(it.kuantitas);
-      const jumlah = Math.round(num(it.jumlah));
+      const jumlah = Math.round((num(it.jumlah)) * 100) / 100;
       const asal = pesananItems.find(
         (p) => p.deskripsi?.trim() === it.deskripsi?.trim() && (p.unit?.trim() || "") === (it.unit?.trim() || "")
       );

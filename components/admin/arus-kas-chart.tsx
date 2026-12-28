@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatRupiah, formatRupiahCompact } from "@/lib/utils";
+import { formatRupiahCompact } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 
 type Periode = "7-hari" | "bulan-ini" | "6-bulan" | "1-tahun";
 type ChartItem = { key: string; pemasukan: number; pengeluaran: number };
@@ -292,13 +293,13 @@ export function ArusKasChart({ refreshKey = 0 }: { refreshKey?: number }) {
                 <span className="flex items-center gap-1.5 text-slate-500">
                   <span className="h-2 w-2 rounded-full bg-green-600" /> Pemasukan
                 </span>
-                <span className="font-medium text-slate-900">{formatRupiah(hoverItem.pemasukan)}</span>
+                <span className="font-medium text-slate-900">{formatRupiahDesimal(hoverItem.pemasukan)}</span>
               </div>
               <div className="flex items-center justify-between gap-3 text-xs">
                 <span className="flex items-center gap-1.5 text-slate-500">
                   <span className="h-2 w-2 rounded-full bg-red-500" /> Pengeluaran
                 </span>
-                <span className="font-medium text-slate-900">{formatRupiah(hoverItem.pengeluaran)}</span>
+                <span className="font-medium text-slate-900">{formatRupiahDesimal(hoverItem.pengeluaran)}</span>
               </div>
             </div>
           </div>

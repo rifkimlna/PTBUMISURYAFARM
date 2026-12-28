@@ -64,7 +64,11 @@ export async function GET(req: NextRequest) {
         skip,
         take: limit,
         orderBy: { tanggal: "desc" },
-        include: { admin: { select: { id: true, nama: true, email: true } }, _count: { select: { bukti: true } } },
+        include: {
+          admin: { select: { id: true, nama: true, email: true } },
+          bukti: { orderBy: { createdAt: "asc" } },
+          _count: { select: { bukti: true } },
+        },
       }),
       prisma.transaksiKas.count({ where }),
       prisma.transaksiKas.groupBy({ by: ["tipe"], where: summaryWhere, _sum: { jumlah: true } }),

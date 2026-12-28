@@ -42,7 +42,9 @@ type DokumenJualDbRow = {
   total: unknown;
   pelanggan: { nama: string };
   referensi: { refId: string }[];
-  _count: { pengiriman: number };
+  pesan: string | null;
+  memo: string | null;
+  _count: { pengiriman: number; lampiran: number };
 };
 
 type DokumenTagihanDbRow = { id: string; tipe: string; tagihanId: string | null };
@@ -54,7 +56,9 @@ type KirimJualDbRow = {
   createdAt: Date;
   pelanggan: { nama: string };
   pesanan: { id: string; noDokumen: string; status: string };
-  _count: { items: number };
+  pesan: string | null;
+  memo: string | null;
+  _count: { items: number; lampiran: number };
 };
 
 type ReferensiDbRow = { tipe: string; referensi: { refId: string }[] };
@@ -135,7 +139,7 @@ export default async function PenjualanPage({
           include: {
             pelanggan: { select: { nama: true } },
             referensi: { select: { refId: true } },
-            _count: { select: { pengiriman: true } },
+            _count: { select: { pengiriman: true, lampiran: true } },
           },
         }),
         // Peta tagihan -> dokumen (agar tombol edit membuka form dokumen yang sama)
@@ -150,7 +154,7 @@ export default async function PenjualanPage({
           include: {
             pelanggan: { select: { nama: true } },
             pesanan: { select: { id: true, noDokumen: true, status: true } },
-            _count: { select: { items: true } },
+            _count: { select: { items: true, lampiran: true } },
           },
         }),
         // Rantai dokumen untuk status tampilan (pesanan terkirim/ditagih -> Selesai).
@@ -255,6 +259,9 @@ export default async function PenjualanPage({
               d.tipe === "TUKAR_FAKTUR"
                 ? d.referensi.reduce((s: number, r: { refId: string }) => s + (sisaRujukanMap.get(r.refId) ?? 0), 0)
                 : Number(d.total),
+            pesan: d.pesan,
+            memo: d.memo,
+            lampiranCount: d._count.lampiran,
           };
         })}
         kirim={kirim.map((p) => {
@@ -269,6 +276,9 @@ export default async function PenjualanPage({
             tanggal: (p.tanggalPengiriman ?? p.createdAt).toISOString(),
             jumlahItem: p._count.items,
             status,
+            pesan: p.pesan,
+            memo: p.memo,
+            lampiranCount: p._count.lampiran,
           };
         })}
       />

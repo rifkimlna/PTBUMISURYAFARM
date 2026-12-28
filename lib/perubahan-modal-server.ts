@@ -120,7 +120,7 @@ export async function getPerubahanModalSnapshot(
   periode: PerubahanModalPeriode,
   label: string
 ): Promise<PerubahanModalSnapshot> {
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
   const epoch = new Date(1970, 0, 1);
 
   const [akunDb] = await Promise.all([

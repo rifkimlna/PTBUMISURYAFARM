@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { punyaMaksDuaDesimal } from "@/lib/format-keuangan";
+
+const PESAN_DESIMAL = "Maksimal 2 angka desimal";
+const desimal2 = (v: number) => punyaMaksDuaDesimal(v);
 
 export const createSupplierSchema = z.object({
   nama: z.string().trim().min(2, "Nama supplier minimal 2 karakter").max(100),
@@ -24,10 +28,10 @@ export const lampiranFakturSchema = z.object({
 export const itemFakturSchema = z.object({
   produkId: z.string().max(50).optional().nullable(),
   deskripsi: z.string().trim().min(2, "Deskripsi produk minimal 2 karakter").max(500),
-  kuantitas: z.number({ message: "Kuantitas harus angka" }).positive("Kuantitas harus positif").max(1_000_000_000),
+  kuantitas: z.number({ message: "Kuantitas harus angka" }).positive("Kuantitas harus positif").max(1_000_000_000).refine(desimal2, PESAN_DESIMAL),
   unit: z.string().trim().min(1, "Unit wajib diisi").max(20),
-  harga: z.number({ message: "Harga harus angka" }).min(0, "Harga minimal 0").max(10_000_000_000),
-  diskonPersen: z.number({ message: "Diskon harus angka" }).min(0).max(100).default(0),
+  harga: z.number({ message: "Harga harus angka" }).min(0, "Harga minimal 0").max(10_000_000_000).refine(desimal2, PESAN_DESIMAL),
+  diskonPersen: z.number({ message: "Diskon harus angka" }).min(0).max(100).refine(desimal2, PESAN_DESIMAL).default(0),
   kodeAkun: z.string().trim().max(10).optional().nullable(),
 });
 
@@ -72,10 +76,10 @@ export type TipeDokumenBeli = z.infer<typeof TipeDokumenBeliEnum>;
 export const itemDokumenBeliSchema = z.object({
   produkId: z.string().max(50).optional().nullable(),
   deskripsi: z.string().trim().min(2, "Deskripsi produk minimal 2 karakter").max(500),
-  kuantitas: z.number({ message: "Kuantitas harus angka" }).positive("Kuantitas harus positif").max(1_000_000_000),
+  kuantitas: z.number({ message: "Kuantitas harus angka" }).positive("Kuantitas harus positif").max(1_000_000_000).refine(desimal2, PESAN_DESIMAL),
   unit: z.string().trim().min(1, "Unit wajib diisi").max(20),
-  harga: z.number({ message: "Harga harus angka" }).min(0, "Harga minimal 0").max(10_000_000_000),
-  diskonPersen: z.number({ message: "Diskon harus angka" }).min(0).max(100).default(0),
+  harga: z.number({ message: "Harga harus angka" }).min(0, "Harga minimal 0").max(10_000_000_000).refine(desimal2, PESAN_DESIMAL),
+  diskonPersen: z.number({ message: "Diskon harus angka" }).min(0).max(100).refine(desimal2, PESAN_DESIMAL).default(0),
   kodeAkun: z.string().trim().max(10).optional().nullable(),
 });
 

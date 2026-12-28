@@ -70,6 +70,13 @@ enum StatusTagihan {
   LUNAS
 }
 
+enum StatusPersetujuanBiaya {
+  TIDAK_DIMINTA
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
 enum TipeKontak {
   PELANGGAN
   SUPPLIER
@@ -145,6 +152,7 @@ model User {
   dokumenPembelian DokumenPembelian[] @relation("DokumenBeliCreatedBy")
   pengirimanBeli  PengirimanPembelian[] @relation("PengirimanBeliAdmin")
   biayaDibuat     Biaya[] @relation("BiayaCreatedBy")
+  biayaDiputuskan Biaya[] @relation("BiayaDiputuskanOleh")
   anggaranDibuat  AnggaranLabaRugi[] @relation("AnggaranCreatedBy")
 
   @@map("users")
@@ -996,6 +1004,13 @@ model Biaya {
   transaksiKasId String?  @unique
   transaksiKas   TransaksiKas? @relation(fields: [transaksiKasId], references: [id], onDelete: SetNull)
 
+  // Persetujuan bersifat informatif: tidak mengubah jurnal, kas, atau laporan.
+  butuhPersetujuan   Boolean                 @default(false)
+  statusPersetujuan StatusPersetujuanBiaya  @default(TIDAK_DIMINTA)
+  diputuskanPada     DateTime?
+  diputuskanOlehId   String?
+  diputuskanOleh     User?                   @relation("BiayaDiputuskanOleh", fields: [diputuskanOlehId], references: [id], onDelete: SetNull)
+
   adminId String
   admin   User   @relation("BiayaCreatedBy", fields: [adminId], references: [id], onDelete: Restrict)
 
@@ -1004,6 +1019,7 @@ model Biaya {
 
   @@index([tanggal])
   @@index([status])
+  @@index([butuhPersetujuan, statusPersetujuan])
   @@map("biaya")
 }
 

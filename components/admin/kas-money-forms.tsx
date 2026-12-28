@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Paperclip, X } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { labelSumberDana, SUMBER_DANA_KEYS, STATIC_COA_PEMASUKAN, STATIC_COA_PENGELUARAN, STATIC_COA_MODAL } from "@/lib/coa";
+import { formatUkuranBukti, isGambarBukti } from "@/components/admin/bukti-transaksi-list";
 
 type SumberKey = (typeof SUMBER_DANA_KEYS)[number];
 
@@ -114,7 +115,7 @@ function LampiranUploader({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-slate-600">Lampiran</span>
+        <span className="text-xs font-medium text-slate-600">Bukti Transaksi</span>
         <input
           ref={inputRef}
           type="file"
@@ -131,7 +132,7 @@ function LampiranUploader({
           onClick={() => inputRef.current?.click()}
         >
           {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Paperclip className="h-3.5 w-3.5" />}
-          {uploading ? "Mengupload..." : "+ Tambah Lampiran"}
+          {uploading ? "Mengupload..." : "+ Tambah Bukti"}
         </Button>
       </div>
       {value.length > 0 && (
@@ -142,8 +143,34 @@ function LampiranUploader({
               className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2"
             >
               <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                <span className="truncate">{item.fileName}</span>
+                <a
+                  href={item.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white"
+                  title={`Lihat ${item.fileName}`}
+                >
+                  {isGambarBukti(item.fileType) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.fileUrl} alt={item.fileName} className="h-full w-full object-cover" />
+                  ) : (
+                    <Paperclip className="h-3.5 w-3.5 text-slate-500" />
+                  )}
+                </a>
+                <div className="min-w-0">
+                  <a
+                    href={item.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate hover:underline"
+                    title={item.fileName}
+                  >
+                    {item.fileName}
+                  </a>
+                  {item.fileSize > 0 && (
+                    <span className="text-[10px] text-slate-400">{formatUkuranBukti(item.fileSize)}</span>
+                  )}
+                </div>
               </div>
               <Button
                 type="button"
@@ -321,14 +348,14 @@ export function TransferForm() {
           <Input
             type="number"
             min="1000"
-            step="1000"
+            step="any"
             value={jumlah}
             onChange={(e) => setJumlah(e.target.value)}
             placeholder="1000000"
             required
           />
           {jumlah && Number(jumlah) >= 1000 && (
-            <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
+            <span className="text-xs text-slate-500">{formatRupiahDesimal(Number(jumlah))}</span>
           )}
         </Field>
         <Field label="Tanggal Transaksi">
@@ -345,7 +372,7 @@ export function TransferForm() {
         <div className="sm:col-span-2">
           <LampiranUploader value={lampiran} onChange={setLampiran} />
         </div>
-        <Field label="Memo" className="sm:col-span-2">
+        <Field label="Keterangan" className="sm:col-span-2">
           <Textarea value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Catatan transfer (opsional)" />
         </Field>
       </div>
@@ -474,21 +501,21 @@ export function TerimaForm() {
             <Input
               type="number"
               min="1000"
-              step="1000"
+              step="any"
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
               placeholder="1000000"
               required
             />
             {jumlah && Number(jumlah) >= 1000 && (
-              <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
+              <span className="text-xs text-slate-500">{formatRupiahDesimal(Number(jumlah))}</span>
             )}
           </Field>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Memo">
+        <Field label="Keterangan">
           <Textarea value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Catatan transaksi (opsional)" />
         </Field>
         <LampiranUploader value={lampiran} onChange={setLampiran} />
@@ -618,21 +645,21 @@ export function KirimForm() {
             <Input
               type="number"
               min="1000"
-              step="1000"
+              step="any"
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
               placeholder="1000000"
               required
             />
             {jumlah && Number(jumlah) >= 1000 && (
-              <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
+              <span className="text-xs text-slate-500">{formatRupiahDesimal(Number(jumlah))}</span>
             )}
           </Field>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Memo">
+        <Field label="Keterangan">
           <Textarea value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Catatan transaksi (opsional)" />
         </Field>
         <LampiranUploader value={lampiran} onChange={setLampiran} />
@@ -727,14 +754,14 @@ export function SetorModalForm() {
           <Input
             type="number"
             min="1000"
-            step="1000"
+            step="any"
             value={jumlah}
             onChange={(e) => setJumlah(e.target.value)}
             placeholder="10000000"
             required
           />
           {jumlah && Number(jumlah) >= 1000 && (
-            <span className="text-xs text-slate-500">Rp {formatRupiah(Number(jumlah))}</span>
+            <span className="text-xs text-slate-500">{formatRupiahDesimal(Number(jumlah))}</span>
           )}
         </Field>
         <Field label="Tanggal Transaksi">
@@ -748,7 +775,7 @@ export function SetorModalForm() {
             maxLength={50}
           />
         </Field>
-        <Field label="Memo" className="sm:col-span-2">
+        <Field label="Keterangan" className="sm:col-span-2">
           <Textarea value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Catatan setoran (opsional)" />
         </Field>
         <div className="sm:col-span-2">

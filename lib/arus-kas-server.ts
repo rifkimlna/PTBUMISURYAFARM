@@ -139,7 +139,7 @@ function saldoSumber(
   sumber: string,
   namaAkun: (kode: string) => string
 ): SaldoSumber {
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
   const kode = SUMBER.find((s) => s.key === sumber)?.kode ?? sumber;
   const masuk = num(perSumber.find((r) => r.sumberDana === sumber && r.tipe === "PEMASUKAN")?._sum.jumlah);
   const keluar = num(perSumber.find((r) => r.sumberDana === sumber && r.tipe === "PENGELUARAN")?._sum.jumlah);
@@ -158,10 +158,10 @@ function susunKelompok(
     .map(([kode, v]) => ({
       kode,
       nama: v.nama,
-      nilai: Math.round(v.masuk - v.keluar),
+      nilai: Math.round((v.masuk - v.keluar) * 100) / 100,
     }));
-  const masuk = Math.round([...map.values()].reduce((s, v) => s + v.masuk, 0));
-  const keluar = Math.round([...map.values()].reduce((s, v) => s + v.keluar, 0));
+  const masuk = Math.round(([...map.values()].reduce((s, v) => s + v.masuk, 0)) * 100) / 100;
+  const keluar = Math.round(([...map.values()].reduce((s, v) => s + v.keluar, 0)) * 100) / 100;
   return { judul, baris, masuk, keluar, bersih: masuk - keluar };
 }
 
@@ -177,7 +177,7 @@ export async function getArusKasSnapshot(
 ): Promise<ArusKasSnapshot> {
   const kasCodes = ["1101", "1103", "1104"];
   const kasSet = new Set(kasCodes);
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const akunDb = await prisma.akunCOA.findMany({ where: { isActive: true }, select: { kode: true, nama: true } });
   const namaAkun = (kode: string) => akunDb.find((a) => a.kode === kode)?.nama ?? kode;

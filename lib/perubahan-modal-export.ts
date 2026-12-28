@@ -8,8 +8,8 @@ export const PERUBAHAN_MODAL_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -315,21 +315,21 @@ export function snapshotKeSheet(s: PerubahanModalSnapshot, sheetName: string): X
     rows.push([
       { v: b.kode },
       { v: b.nama },
-      { v: Math.round(b.permulaan), num: true },
-      { v: Math.round(b.debit), num: true },
-      { v: Math.round(b.kredit), num: true },
-      { v: Math.round(b.saldoAkhir), num: true },
-      { v: Math.round(b.pergerakan), num: true },
+      { v: Math.round((b.permulaan) * 100) / 100, num: true },
+      { v: Math.round((b.debit) * 100) / 100, num: true },
+      { v: Math.round((b.kredit) * 100) / 100, num: true },
+      { v: Math.round((b.saldoAkhir) * 100) / 100, num: true },
+      { v: Math.round((b.pergerakan) * 100) / 100, num: true },
     ]);
   }
   rows.push([
     { v: "Total", bold: true },
     { v: "", bold: true },
-    { v: Math.round(s.totalPermulaan), bold: true, num: true },
-    { v: Math.round(s.totalDebit), bold: true, num: true },
-    { v: Math.round(s.totalKredit), bold: true, num: true },
-    { v: Math.round(s.totalSaldoAkhir), bold: true, num: true },
-    { v: Math.round(s.totalPergerakan), bold: true, num: true },
+    { v: Math.round((s.totalPermulaan) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalDebit) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalKredit) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalSaldoAkhir) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalPergerakan) * 100) / 100, bold: true, num: true },
   ]);
   rows.push([]);
   rows.push([{ v: "Catatan:", bold: true }]);
@@ -439,7 +439,7 @@ export function buildXlsx(sheets: XlsxSheet[]): Buffer {
   const styles =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-    `<numFmts count="1"><numFmt numFmtId="165" formatCode="#,##0"/></numFmts>` +
+    `<numFmts count="1"><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts>` +
     `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
     `<fills count="1"><fill><patternFill patternType="none"/></fill></fills>` +
     `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +

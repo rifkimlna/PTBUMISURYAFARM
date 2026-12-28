@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { verifyToken } from "@/lib/auth";
 import type { Prisma } from "@/generated/prisma/client";
 import { BiayaContent } from "@/components/admin/biaya-content";
 
@@ -38,6 +40,10 @@ export default async function BiayaPage() {
     memo: string | null;
     tagihanId: string | null;
     transaksiKas: { sumberDana: string } | null;
+    butuhPersetujuan: boolean;
+    statusPersetujuan: string;
+    diputuskanPada: Date | null;
+    diputuskanOleh: { nama: string } | null;
   };
   type KasRow = {
     id: string;
@@ -61,6 +67,7 @@ export default async function BiayaPage() {
   let kasBulanIni: SumRow = { _sum: { jumlah: null }, _count: { id: 0 } };
   let kasTigaPuluhHari: SumRow = { _sum: { jumlah: null }, _count: { id: 0 } };
   let biayaRows: BiayaRow[] = [];
+  let pendingApprovals: BiayaRow[] = [];
   let kasRows: KasRow[] = [];
 
   try {
@@ -77,6 +84,7 @@ export default async function BiayaPage() {
       kasBulanIni,
       kasTigaPuluhHari,
       biayaRows,
+      pendingApprovals,
       kasRows,
     ] = await Promise.all([
       prisma.biaya.aggregate({
@@ -180,6 +188,36 @@ export default async function BiayaPage() {
           tags: true,
           memo: true,
           tagihanId: true,
+          butuhPersetujuan: true,
+          statusPersetujuan: true,
+          diputuskanPada: true,
+          diputuskanOleh: { select: { nama: true } },
+          transaksiKas: { select: { sumberDana: true } },
+        },
+      }),
+      prisma.biaya.findMany({
+        where: {
+          AND: [BIAYA_TERHUBUNG, { butuhPersetujuan: true, statusPersetujuan: "MENUNGGU" }],
+        },
+        orderBy: { tanggal: "asc" },
+        take: 200,
+        select: {
+          id: true,
+          noBiaya: true,
+          tanggal: true,
+          kategori: true,
+          kodeAkun: true,
+          penerima: true,
+          status: true,
+          sisa: true,
+          jumlah: true,
+          tags: true,
+          memo: true,
+          tagihanId: true,
+          butuhPersetujuan: true,
+          statusPersetujuan: true,
+          diputuskanPada: true,
+          diputuskanOleh: { select: { nama: true } },
           transaksiKas: { select: { sumberDana: true } },
         },
       }),
@@ -213,6 +251,29 @@ export default async function BiayaPage() {
     dbError = true;
   }
 
+  const mapBiayaRow = (b: BiayaRow) => ({
+    id: b.id,
+    tanggal: b.tanggal.toISOString(),
+    nomor: b.noBiaya ?? "-",
+    kategori: b.kodeAkun ? `${b.kodeAkun} - ${b.kategori}` : b.kategori,
+    penerima: b.penerima ?? "-",
+    status: b.status as "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS",
+    sisa: Number(b.sisa),
+    total: Number(b.jumlah),
+    tags: b.tags,
+    sumber: (b.tagihanId ? "HUTANG" : "TUNAI") as "TUNAI" | "HUTANG",
+    keterangan: b.memo,
+    sumberDana: b.transaksiKas?.sumberDana ?? null,
+    butuhPersetujuan: b.butuhPersetujuan,
+    statusPersetujuan: b.statusPersetujuan as "TIDAK_DIMINTA" | "MENUNGGU" | "DISETUJUI" | "DITOLAK",
+    diputuskanPada: b.diputuskanPada ? b.diputuskanPada.toISOString() : null,
+    diputuskanOlehNama: b.diputuskanOleh?.nama ?? null,
+  });
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
+  const session = token ? await verifyToken(token) : null;
+  const canApprove = session?.role === "SUPER_ADMIN";
+
   return (
     <div className="space-y-6">
       {dbError && (
@@ -231,20 +292,7 @@ export default async function BiayaPage() {
           belumDibayarCount: belumBayar._count.id,
         }}
         rows={[
-          ...biayaRows.map((b) => ({
-            id: b.id,
-            tanggal: b.tanggal.toISOString(),
-            nomor: b.noBiaya ?? "-",
-            kategori: b.kodeAkun ? `${b.kodeAkun} - ${b.kategori}` : b.kategori,
-            penerima: b.penerima ?? "-",
-            status: b.status as "BELUM_LUNAS" | "LUNAS_SEBAGIAN" | "LUNAS",
-            sisa: Number(b.sisa),
-            total: Number(b.jumlah),
-            tags: b.tags,
-            sumber: (b.tagihanId ? "HUTANG" : "TUNAI") as "TUNAI" | "HUTANG",
-            keterangan: b.memo,
-            sumberDana: b.transaksiKas?.sumberDana ?? null,
-          })),
+          ...biayaRows.map(mapBiayaRow),
           ...kasRows.map((k) => ({
             id: k.id,
             tanggal: k.tanggal.toISOString(),
@@ -258,8 +306,14 @@ export default async function BiayaPage() {
             sumber: "KAS" as const,
             keterangan: k.keterangan,
             sumberDana: k.sumberDana,
+            butuhPersetujuan: false,
+            statusPersetujuan: "TIDAK_DIMINTA" as const,
+            diputuskanPada: null,
+            diputuskanOlehNama: null,
           })),
         ]}
+        pendingApprovals={pendingApprovals.map(mapBiayaRow)}
+        canApprove={canApprove}
       />
     </div>
   );

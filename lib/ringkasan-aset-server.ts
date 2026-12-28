@@ -50,7 +50,7 @@ const KODE_ASET_BY_KATEGORI: Record<string, string> = {
 };
 
 function rupiah(v: unknown): number {
-  return Math.round(Number(v ?? 0));
+  return Math.round(Number(v ?? 0) * 100) / 100;
 }
 
 function isAktifPadaTanggal(

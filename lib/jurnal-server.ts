@@ -104,7 +104,7 @@ const SUMBER_KE_KODE: Record<string, string> = { KAS: "1101", BANK: "1103", TABU
 const NAMA_KAS_FALLBACK: Record<string, string> = { "1101": "Kas", "1103": "Bank", "1104": "Tabungan" };
 const BATAS_BARIS = 20000;
 
-const num = (v: unknown) => Math.round(Number(v ?? 0));
+const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
 function isTerimaPiutang(t: { tag?: string | null; kategori?: string | null }) {
   if (t.tag === "TERIMA_PIUTANG") return true;
@@ -405,7 +405,7 @@ export async function getJurnalSnapshot(
     const masukNilai = masukNilaiByBarang.get(id) ?? 0;
     if (masukQty === 0 || masukNilai === 0) continue;
     const avgCost = masukNilai / masukQty;
-    const nilaiHpp = Math.round(qty * avgCost);
+    const nilaiHpp = Math.round((qty * avgCost) * 100) / 100;
     if (nilaiHpp === 0) continue;
     const kodePersediaan = getAkunPersediaanKode(barang);
     if (!kodePersediaan) continue;

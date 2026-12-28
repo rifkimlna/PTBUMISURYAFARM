@@ -79,7 +79,7 @@ export async function getHutangSupplierSnapshot(
   opts: { page?: number; limit?: number; paginate?: boolean; from?: Date } = {}
 ): Promise<HutangSupplierSnapshot> {
   const lte = { lte: asOf };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
   const fromValid =
     opts.from instanceof Date && !Number.isNaN(opts.from.getTime()) ? startOfDay(opts.from) : undefined;
   const dalamPeriode = (d: Date) => !fromValid || d.getTime() >= fromValid.getTime();

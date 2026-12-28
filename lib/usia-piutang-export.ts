@@ -8,8 +8,8 @@ export const USIA_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -303,19 +303,19 @@ export function snapshotKeSheetUPRingkasan(s: UsiaPiutangSnapshot, sheetName: st
   for (const g of s.grup) {
     rows.push([
       { v: g.pelanggan },
-      { v: Math.round(g.total), num: true },
-      { v: Math.round(g.b0), num: true },
-      { v: Math.round(g.b1), num: true },
-      { v: Math.round(g.b2), num: true },
-      { v: Math.round(g.b3), num: true },
-      { v: Math.round(g.b4), num: true },
+      { v: Math.round((g.total) * 100) / 100, num: true },
+      { v: Math.round((g.b0) * 100) / 100, num: true },
+      { v: Math.round((g.b1) * 100) / 100, num: true },
+      { v: Math.round((g.b2) * 100) / 100, num: true },
+      { v: Math.round((g.b3) * 100) / 100, num: true },
+      { v: Math.round((g.b4) * 100) / 100, num: true },
     ]);
   }
   rows.push([
     { v: "Total Piutang", bold: true },
-    { v: Math.round(s.total), bold: true, num: true },
+    { v: Math.round((s.total) * 100) / 100, bold: true, num: true },
     ...KATEGORI_AGING.map<XlsxCell>((k) => ({
-      v: Math.round(nilaiBucket[bucketAging(k)]),
+      v: Math.round((nilaiBucket[bucketAging(k)]) * 100) / 100,
       bold: true,
       num: true,
     })),
@@ -350,8 +350,8 @@ export function snapshotKeSheetUP(s: UsiaPiutangSnapshot, sheetName: string): Xl
         { v: b.transaksi },
         { v: b.no },
         { v: b.deskripsi },
-        { v: Math.round(b.jumlah), num: true },
-        { v: Math.round(b.sisa), num: true },
+        { v: Math.round((b.jumlah) * 100) / 100, num: true },
+        { v: Math.round((b.sisa) * 100) / 100, num: true },
         { v: `${b.umurHari} hari` },
         { v: b.kategori },
       ]);
@@ -363,7 +363,7 @@ export function snapshotKeSheetUP(s: UsiaPiutangSnapshot, sheetName: string): Xl
       { v: "" },
       { v: "" },
       { v: "" },
-      { v: Math.round(g.total), bold: true, num: true },
+      { v: Math.round((g.total) * 100) / 100, bold: true, num: true },
       { v: "" },
       { v: "" },
     ]);
@@ -375,7 +375,7 @@ export function snapshotKeSheetUP(s: UsiaPiutangSnapshot, sheetName: string): Xl
     { v: "" },
     { v: "" },
     { v: "" },
-    { v: Math.round(s.total), bold: true, num: true },
+    { v: Math.round((s.total) * 100) / 100, bold: true, num: true },
     { v: "" },
     { v: "" },
   ]);

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { tanggalYMD, type RingkasanStokSnapshot } from "@/lib/ringkasan-stok-types";
 
 function formatQty(v: number) {
@@ -16,7 +16,7 @@ function formatQty(v: number) {
 }
 
 function rp(value: number | null) {
-  return value == null ? "—" : `Rp ${formatRupiah(value)}`;
+  return value == null ? "—" : `${formatRupiahDesimal(value)}`;
 }
 
 export function RingkasanStokContent() {

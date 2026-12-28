@@ -9,16 +9,16 @@ export const DAFTAR_PRODUK_PERUSAHAAN = "PT BUMI SURYA FARM";
 /** Format IDR akuntansi: negatif dalam kurung, null -> "—". */
 export function formatIDRDaftar(n: number | null): string {
   if (n == null) return "—";
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
 /** Jumlah stok gaya Indonesia (boleh 0/negatif), null -> "—". */
 export function stokDaftar(n: number | null): string {
   if (n == null) return "—";
-  const v = Math.round(Number(n) || 0);
-  return v.toLocaleString("id-ID");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  return v.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 }
 
 /** Tanggal laporan (YYYYMMDD) untuk nama file & footer. */
@@ -267,8 +267,8 @@ export function snapshotKeSheetDaftarProduk(s: DaftarProdukSnapshot, sheetName: 
       { v: b.kode },
       { v: b.namaProduk },
       { v: b.satuan },
-      b.totalStok == null ? { v: "—" } : { v: Math.round(b.totalStok), num: true },
-      b.totalStok == null ? { v: "—" } : { v: Math.round(b.batasMinimum), num: true },
+      b.totalStok == null ? { v: "—" } : { v: Math.round((b.totalStok) * 100) / 100, num: true },
+      b.totalStok == null ? { v: "—" } : { v: Math.round((b.batasMinimum) * 100) / 100, num: true },
       { v: formatIDRDaftar(b.hargaBeli) },
       { v: formatIDRDaftar(b.hargaJual) },
     ]);

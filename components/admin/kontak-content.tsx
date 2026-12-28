@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Plus, Search, ContactRound, X, RefreshCw } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import {
   TIPE_KONTAK_LABEL,
   STATUS_KERJA_LABEL,
@@ -254,7 +254,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                     </div>
                     <div className="rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 col-span-2">
                       <div className="text-xs text-emerald-700">Gaji Pokok</div>
-                      <div className="font-semibold text-emerald-900">{k.gajiPokok == null ? "—" : `Rp ${formatRupiah(k.gajiPokok)}`}</div>
+                      <div className="font-semibold text-emerald-900">{k.gajiPokok == null ? "—" : `${formatRupiahDesimal(k.gajiPokok)}`}</div>
                     </div>
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                     </div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2">
                       <div className="text-xs text-slate-500">Saldo</div>
-                      <div className="font-semibold">{k.saldo === null ? "—" : `Rp ${formatRupiah(k.saldo)}`}</div>
+                      <div className="font-semibold">{k.saldo === null ? "—" : `${formatRupiahDesimal(k.saldo)}`}</div>
                     </div>
                   </div>
                   <div className="text-xs text-slate-500 truncate">{dash(k.email)}</div>
@@ -329,7 +329,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                           <TableCell className="text-sm max-w-[180px] truncate" title={k.email ?? ""}>{dash(k.email)}</TableCell>
                           <TableCell className="text-sm whitespace-nowrap">{formatTanggal(k.tanggalMasuk)}</TableCell>
                           <TableCell className="text-right text-sm font-semibold whitespace-nowrap">
-                            {k.gajiPokok == null ? <span className="font-normal text-slate-500">—</span> : `Rp ${formatRupiah(k.gajiPokok)}`}
+                            {k.gajiPokok == null ? <span className="font-normal text-slate-500">—</span> : `${formatRupiahDesimal(k.gajiPokok)}`}
                           </TableCell>
                         </TableRow>
                       ))
@@ -407,7 +407,7 @@ export function KontakContent({ data }: { data: KontakRow[] }) {
                           <TableCell className="text-sm max-w-[200px] truncate" title={k.email ?? ""}>{dash(k.email)}</TableCell>
                           <TableCell className="text-sm whitespace-nowrap">{dash(k.noHp)}</TableCell>
                           <TableCell className="text-right text-sm font-semibold whitespace-nowrap">
-                            {k.saldo === null ? <span className="font-normal text-slate-500">—</span> : `Rp ${formatRupiah(k.saldo)}`}
+                            {k.saldo === null ? <span className="font-normal text-slate-500">—</span> : `${formatRupiahDesimal(k.saldo)}`}
                           </TableCell>
                         </TableRow>
                       ))

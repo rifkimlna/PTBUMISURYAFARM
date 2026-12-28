@@ -71,7 +71,7 @@ export function resolvePiutangTanggal(
 
 export async function getPiutangPelangganSnapshot(asOf: Date, label: string): Promise<PiutangPelangganSnapshot> {
   const lte = { lte: asOf };
-  const num = (v: unknown) => Math.round(Number(v ?? 0));
+  const num = (v: unknown) => Math.round(Number(v ?? 0) * 100) / 100;
 
   const tagihan = await prisma.tagihan.findMany({
     where: { tipe: "PIUTANG", tanggal: lte },

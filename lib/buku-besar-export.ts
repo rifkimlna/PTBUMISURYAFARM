@@ -8,8 +8,8 @@ export const BUKU_BESAR_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -128,11 +128,11 @@ function snapshotKeLines(s: BukuBesarSnapshot): PdfLine[] {
     });
     lines.push({ kind: "left", text: "", size: 9, bold: false });
   }
-  const selisih = Math.round(Number(s.totalDebit) || 0) - Math.round(Number(s.totalKredit) || 0);
+  const selisih = Math.round(((Number(s.totalDebit) || 0) - (Number(s.totalKredit) || 0)) * 100) / 100;
   lines.push({
     kind: "row", tgl: "", transaksi: ["Grand Total"], nomor: "", keterangan: [""],
-    debit: formatIDREkspor(Math.round(Number(s.totalDebit) || 0)),
-    kredit: formatIDREkspor(Math.round(Number(s.totalKredit) || 0)),
+    debit: formatIDREkspor(Number(s.totalDebit) || 0),
+    kredit: formatIDREkspor(Number(s.totalKredit) || 0),
     saldo: formatIDREkspor(selisih), bold: true,
   });
   lines.push({ kind: "left", text: "Catatan:", size: 8, bold: true });
@@ -308,7 +308,7 @@ export function snapshotKeSheet(s: BukuBesarSnapshot, sheetName: string): XlsxSh
     rows.push([
       { v: a.kode }, { v: a.nama }, { v: "" }, { v: "Saldo awal" },
       { v: "" }, { v: "" },
-      { v: "" }, { v: "" }, { v: Math.round(a.saldoAwal), num: true },
+      { v: "" }, { v: "" }, { v: Math.round((a.saldoAwal) * 100) / 100, num: true },
     ]);
     for (const b of a.baris) {
       rows.push([
@@ -318,32 +318,32 @@ export function snapshotKeSheet(s: BukuBesarSnapshot, sheetName: string): XlsxSh
         { v: b.transaksi || b.uraian },
         { v: b.noTransaksi ?? "-" },
         { v: b.keterangan ?? "-" },
-        { v: Math.round(b.debit), num: true },
-        { v: Math.round(b.kredit), num: true },
-        { v: Math.round(b.saldo), num: true },
+        { v: Math.round((b.debit) * 100) / 100, num: true },
+        { v: Math.round((b.kredit) * 100) / 100, num: true },
+        { v: Math.round((b.saldo) * 100) / 100, num: true },
       ]);
     }
     rows.push([
       { v: `Total mutasi ${a.kode}`, bold: true }, { v: "", bold: true }, { v: "", bold: true },
       { v: "", bold: true }, { v: "", bold: true }, { v: "", bold: true },
-      { v: Math.round(a.totalDebit), bold: true, num: true },
-      { v: Math.round(a.totalKredit), bold: true, num: true },
+      { v: Math.round((a.totalDebit) * 100) / 100, bold: true, num: true },
+      { v: Math.round((a.totalKredit) * 100) / 100, bold: true, num: true },
       { v: "", bold: true },
     ]);
     rows.push([
       { v: `Saldo Akhir ${a.kode} - ${a.nama}`, bold: true }, { v: "", bold: true }, { v: "", bold: true },
       { v: "", bold: true }, { v: "", bold: true }, { v: "", bold: true },
       { v: "", bold: true }, { v: "", bold: true },
-      { v: Math.round(a.saldoAkhir), bold: true, num: true },
+      { v: Math.round((a.saldoAkhir) * 100) / 100, bold: true, num: true },
     ]);
     rows.push([]);
   }
-  const selisih = Math.round(Number(s.totalDebit) || 0) - Math.round(Number(s.totalKredit) || 0);
+  const selisih = Math.round(((Number(s.totalDebit) || 0) - (Number(s.totalKredit) || 0)) * 100) / 100;
   rows.push([
     { v: "Grand Total", bold: true }, { v: "", bold: true }, { v: "", bold: true },
     { v: "", bold: true }, { v: "", bold: true }, { v: "", bold: true },
-    { v: Math.round(Number(s.totalDebit) || 0), bold: true, num: true },
-    { v: Math.round(Number(s.totalKredit) || 0), bold: true, num: true },
+    { v: Math.round((Number(s.totalDebit) || 0) * 100) / 100, bold: true, num: true },
+    { v: Math.round((Number(s.totalKredit) || 0) * 100) / 100, bold: true, num: true },
     { v: selisih, bold: true, num: true },
   ]);
   rows.push([]);
@@ -454,7 +454,7 @@ export function buildXlsx(sheets: XlsxSheet[]): Buffer {
   const styles =
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
     `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
-    `<numFmts count="1"><numFmt numFmtId="165" formatCode="#,##0"/></numFmts>` +
+    `<numFmts count="1"><numFmt numFmtId="165" formatCode="#,##0.00"/></numFmts>` +
     `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
     `<fills count="1"><fill><patternFill patternType="none"/></fill></fills>` +
     `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +

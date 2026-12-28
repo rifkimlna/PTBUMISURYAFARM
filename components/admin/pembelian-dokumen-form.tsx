@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2, Paperclip, X } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatKuantitas } from "@/lib/format-keuangan";
 import { jatuhTempoDari } from "@/lib/tempo";
 import {
   SupplierField,
@@ -258,7 +258,7 @@ export function DokumenBeliForm({ tipe, initial }: { tipe: TipeDokBeli; initial?
             </div>
           </div>
           <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            Total Rp {formatRupiah(total)} hanya informasi — tidak dicatat sebagai utang. Utang baru terbentuk saat Faktur dibuat.
+            Total {formatRupiahDesimal(total)} hanya informasi — tidak dicatat sebagai utang. Utang baru terbentuk saat Faktur dibuat.
           </p>
         </CardContent>
       </Card>
@@ -556,7 +556,7 @@ export function PengirimanBeliForm({ pesanan }: { pesanan: PengirimanBeliPesanan
                   {pesanan.items.map((it, i) => (
                     <TableRow key={i}>
                       <TableCell className="text-sm">{it.deskripsi}</TableCell>
-                      <TableCell className="text-right text-sm">{it.kuantitas.toLocaleString("id-ID")}</TableCell>
+                            <TableCell className="text-right text-sm">{formatKuantitas(it.kuantitas)}</TableCell>
                       <TableCell className="text-sm text-slate-500">{it.unit}</TableCell>
                     </TableRow>
                   ))}
@@ -601,7 +601,7 @@ export function PengirimanBeliForm({ pesanan }: { pesanan: PengirimanBeliPesanan
             </div>
           </div>
           <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            Nilai barang Rp {formatRupiah(pesanan.items.reduce((s, it) => s + it.jumlah, 0))} hanya informasi — tidak
+            Nilai barang {formatRupiahDesimal(pesanan.items.reduce((s, it) => s + it.jumlah, 0))} hanya informasi — tidak
             dicatat sebagai utang. Utang baru terbentuk saat Faktur dibuat.
           </p>
         </CardContent>

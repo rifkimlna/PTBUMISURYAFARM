@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
 import {
   RINGKASAN_ASET_PERIODE_LABEL,
   awalUntukRingkasanAset,
@@ -365,19 +365,19 @@ export function PenjualanPelepasanAsetContent() {
                         TOTAL ({totalAset} aset)
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalBiayaAwal)}
+                        {formatRupiahDesimal(totalBiayaAwal)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalAkumulasi)}
+                        {formatRupiahDesimal(totalAkumulasi)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalNilaiBuku)}
+                        {formatRupiahDesimal(totalNilaiBuku)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalHargaJual)}
+                        {formatRupiahDesimal(totalHargaJual)}
                       </TableCell>
                       <TableCell className={`whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white ${totalUntungRugi >= 0 ? "text-green-300" : "text-red-300"}`}>
-                        {totalUntungRugi >= 0 ? `+${formatRupiah(totalUntungRugi)}` : `−${formatRupiah(Math.abs(totalUntungRugi))}`}
+                        {totalUntungRugi >= 0 ? `+${formatNominalDesimal(totalUntungRugi)}` : `−${formatRupiahDesimal(Math.abs(totalUntungRugi))}`}
                       </TableCell>
                       <TableCell colSpan={2} className="whitespace-nowrap text-right text-xs font-semibold text-white">
                         —
@@ -445,19 +445,19 @@ function FragmentGroup({
               {formatTanggal(b.tanggalPelepasan)}
             </TableCell>
             <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-slate-700 pl-2">
-              {formatRupiah(b.biayaAwal)}
+              {formatRupiahDesimal(b.biayaAwal)}
             </TableCell>
             <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-slate-700 pl-2">
-              {formatRupiah(b.akumulasiPenyusutan)}
+              {formatRupiahDesimal(b.akumulasiPenyusutan)}
             </TableCell>
             <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-slate-900 pl-2 font-medium">
-              {formatRupiah(b.nilaiBuku)}
+              {formatRupiahDesimal(b.nilaiBuku)}
             </TableCell>
             <TableCell className="whitespace-nowrap text-right text-xs tabular-nums text-slate-700 pl-2">
-              {formatRupiah(b.hargaJual)}
+              {formatRupiahDesimal(b.hargaJual)}
             </TableCell>
             <TableCell className={`whitespace-nowrap text-right text-xs tabular-nums pl-2 ${isUntungPositif ? "text-green-700" : "text-red-700"} font-medium`}>
-              {b.untungRugi >= 0 ? `+${formatRupiah(b.untungRugi)}` : `−${formatRupiah(Math.abs(b.untungRugi))}`}
+              {b.untungRugi >= 0 ? `+${formatNominalDesimal(b.untungRugi)}` : `−${formatRupiahDesimal(Math.abs(b.untungRugi))}`}
             </TableCell>
             <TableCell className="whitespace-nowrap text-xs text-slate-600 pl-2">
               {b.statusLabel}
@@ -473,19 +473,19 @@ function FragmentGroup({
           Subtotal {grup.kode === "(tanpa akun)" ? "tanpa akun" : grup.kode}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700 pl-2">
-          {formatRupiah(grup.subtotalBiayaAwal)}
+          {formatRupiahDesimal(grup.subtotalBiayaAwal)}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700 pl-2">
-          {formatRupiah(grup.subtotalAkumulasiPenyusutan)}
+          {formatRupiahDesimal(grup.subtotalAkumulasiPenyusutan)}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-900 pl-2 font-medium">
-          {formatRupiah(grup.subtotalNilaiBuku)}
+          {formatRupiahDesimal(grup.subtotalNilaiBuku)}
         </TableCell>
         <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700 pl-2">
-          {formatRupiah(grup.subtotalHargaJual)}
+          {formatRupiahDesimal(grup.subtotalHargaJual)}
         </TableCell>
         <TableCell className={`whitespace-nowrap text-right text-xs font-semibold tabular-nums pl-2 ${grup.subtotalUntungRugi >= 0 ? "text-green-700" : "text-red-700"}`}>
-          {grup.subtotalUntungRugi >= 0 ? `+${formatRupiah(grup.subtotalUntungRugi)}` : `−${formatRupiah(Math.abs(grup.subtotalUntungRugi))}`}
+          {grup.subtotalUntungRugi >= 0 ? `+${formatNominalDesimal(grup.subtotalUntungRugi)}` : `−${formatRupiahDesimal(Math.abs(grup.subtotalUntungRugi))}`}
         </TableCell>
         <TableCell colSpan={2} className="whitespace-nowrap text-xs text-slate-600 pl-2">
           —

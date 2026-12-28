@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Plus, Pencil, Trash2, Search, AlertTriangle, Clock, Loader2 } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import { labelSumberDanaDenganKode } from "@/lib/coa";
 import { useFeedback } from "@/components/ui/feedback-provider";
 
@@ -120,7 +120,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
 
   const openBayar = (row: TagihanRow) => {
     setBayarRow(row);
-    setBayar({ jumlahBayar: String(Math.round(row.sisa)), sumberDana: "KAS", tanggal: "", keterangan: "" });
+    setBayar({ jumlahBayar: String(row.sisa), sumberDana: "KAS", tanggal: "", keterangan: "" });
     setMessage("");
   };
 
@@ -181,7 +181,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
 
   const deleteTagihan = async (row: TagihanRow) => {
     const ok = await confirm({
-      title: `Hapus tagihan ${row.pihak} Rp ${formatRupiah(row.jumlah)}?`,
+      title: `Hapus tagihan ${row.pihak} ${formatRupiahDesimal(row.jumlah)}?`,
       description: "Dokumen sumber yang tertaut (bila ada) ikut terhapus dan tidak dapat dikembalikan.",
       confirmLabel: "Ya, Hapus",
     });
@@ -222,7 +222,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
           <CardContent className="p-5">
             <div className="text-xs tracking-wide text-slate-500">Total Hutang Beredar</div>
             <div className="mt-2 text-2xl font-semibold tracking-tight text-red-600">
-              Rp {formatRupiah(summary.totalHutang)}
+              {formatRupiahDesimal(summary.totalHutang)}
             </div>
             <div className="mt-1 text-xs text-slate-500">belum lunas</div>
           </CardContent>
@@ -231,7 +231,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
           <CardContent className="p-5">
             <div className="text-xs tracking-wide text-slate-500">Total Piutang Beredar</div>
             <div className="mt-2 text-2xl font-semibold tracking-tight text-green-700">
-              Rp {formatRupiah(summary.totalPiutang)}
+              {formatRupiahDesimal(summary.totalPiutang)}
             </div>
             <div className="mt-1 text-xs text-slate-500">belum lunas</div>
           </CardContent>
@@ -281,7 +281,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
                     <Badge variant={STATUS_VARIANT[t.status]}>{STATUS_LABEL[t.status]}</Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Sisa</div><div className="font-semibold">Rp {formatRupiah(t.sisa)}</div></div>
+                    <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Sisa</div><div className="font-semibold">{formatRupiahDesimal(t.sisa)}</div></div>
                     <div className="rounded-lg bg-slate-50 px-3 py-2"><div className="text-xs text-slate-500">Jatuh Tempo</div><div className={`font-medium ${isOverdue(t) ? "text-red-600" : ""}`}>{formatDate(t.jatuhTempo)}</div></div>
                   </div>
 <div className="flex flex-wrap gap-2">
@@ -334,8 +334,8 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
                       <TableRow key={t.id}>
                         <TableCell className="text-sm font-medium">{t.pihak}</TableCell>
                         <TableCell className="text-sm max-w-[200px] truncate" title={t.keterangan ?? ""}>{t.keterangan || "-"}</TableCell>
-                        <TableCell className="text-sm whitespace-nowrap">Rp {formatRupiah(t.jumlah)}</TableCell>
-                        <TableCell className="text-sm font-semibold whitespace-nowrap">Rp {formatRupiah(t.sisa)}</TableCell>
+                        <TableCell className="text-sm whitespace-nowrap">{formatRupiahDesimal(t.jumlah)}</TableCell>
+                        <TableCell className="text-sm font-semibold whitespace-nowrap">{formatRupiahDesimal(t.sisa)}</TableCell>
                         <TableCell className={`text-sm whitespace-nowrap ${isOverdue(t) ? "text-red-600 font-medium" : ""}`}>
                           {formatDate(t.jatuhTempo)}
                         </TableCell>
@@ -388,7 +388,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
                 <Input value={form.pihak} onChange={(e) => setForm({ ...form, pihak: e.target.value })} placeholder={isHutang ? "Nama supplier" : "Nama tengkulak"} />
               </Field>
               <Field label="Jumlah (Rp)">
-                <Input type="number" min="1000" step="1000" value={form.jumlah} onChange={(e) => setForm({ ...form, jumlah: e.target.value })} placeholder="1000000" />
+                <Input type="number" min="1000" step="any" value={form.jumlah} onChange={(e) => setForm({ ...form, jumlah: e.target.value })} placeholder="1000000" />
               </Field>
               <Field label="Tanggal">
                 <Input type="date" value={form.tanggal} onChange={(e) => setForm({ ...form, tanggal: e.target.value })} />
@@ -415,13 +415,13 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
           <DialogHeader>
             <DialogTitle>{isHutang ? "Bayar Hutang" : "Terima Piutang"}</DialogTitle>
             <DialogDescription>
-              {bayarRow && `${bayarRow.pihak} • Sisa Rp ${formatRupiah(bayarRow.sisa)}. Otomatis tercatat di Keuangan Kas.`}
+              {bayarRow && `${bayarRow.pihak} • Sisa ${formatRupiahDesimal(bayarRow.sisa)}. Otomatis tercatat di Keuangan Kas.`}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={saveBayar} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Nominal (Rp)">
-                <Input type="number" min="1000" step="1000" value={bayar.jumlahBayar} onChange={(e) => setBayar({ ...bayar, jumlahBayar: e.target.value })} placeholder="500000" />
+                <Input type="number" min="1000" step="any" value={bayar.jumlahBayar} onChange={(e) => setBayar({ ...bayar, jumlahBayar: e.target.value })} placeholder="500000" />
               </Field>
               <Field label="Sumber Dana">
                 <Select value={bayar.sumberDana} onChange={(e) => setBayar({ ...bayar, sumberDana: e.target.value })}>
@@ -452,7 +452,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
           <DialogHeader>
             <DialogTitle>Riwayat Pembayaran</DialogTitle>
             <DialogDescription>
-              {riwayatRow && `${riwayatRow.pihak} • Tagihan Rp ${formatRupiah(riwayatRow.jumlah)} • Sisa Rp ${formatRupiah(riwayatRow.sisa)}`}
+              {riwayatRow && `${riwayatRow.pihak} • Tagihan ${formatRupiahDesimal(riwayatRow.jumlah)} • Sisa ${formatRupiahDesimal(riwayatRow.sisa)}`}
             </DialogDescription>
           </DialogHeader>
           {riwayatLoading ? (
@@ -480,7 +480,7 @@ export function TagihanTable({ data, summary, tab }: { data: TagihanRow[]; summa
                   {riwayatData.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell className="text-sm text-slate-500 whitespace-nowrap">{formatDate(p.tanggal)}</TableCell>
-                      <TableCell className="text-sm font-semibold text-green-600">Rp {formatRupiah(p.jumlah)}</TableCell>
+                      <TableCell className="text-sm font-semibold text-green-600">{formatRupiahDesimal(p.jumlah)}</TableCell>
                       <TableCell className="text-sm text-slate-500">{labelSumberDanaDenganKode(p.sumberDana)}</TableCell>
                       <TableCell className="text-sm text-slate-500">
                         {p.tipe === "PIUTANG"

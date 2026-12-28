@@ -7,8 +7,8 @@ export const PROFORMA_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -272,8 +272,8 @@ export function snapshotKeSheetPF(s: ProformaSnapshot, sheetName: string): XlsxS
       { v: fmtTglEkspor(b.jatuhTempo) },
       { v: b.pelanggan },
       { v: b.status },
-      { v: Math.round(b.total), num: true },
-      { v: Math.round(b.sisa), num: true },
+      { v: Math.round((b.total) * 100) / 100, num: true },
+      { v: Math.round((b.sisa) * 100) / 100, num: true },
       { v: b.mataUang },
     ]);
   }
@@ -283,8 +283,8 @@ export function snapshotKeSheetPF(s: ProformaSnapshot, sheetName: string): XlsxS
     { v: "" },
     { v: "" },
     { v: "" },
-    { v: Math.round(s.totalInvoice), bold: true, num: true },
-    { v: Math.round(s.totalSisa), bold: true, num: true },
+    { v: Math.round((s.totalInvoice) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalSisa) * 100) / 100, bold: true, num: true },
     { v: "" },
   ]);
   return { name: sheetName.slice(0, 31), rows };

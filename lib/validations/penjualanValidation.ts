@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { punyaMaksDuaDesimal } from "@/lib/format-keuangan";
+
+const PESAN_DESIMAL = "Maksimal 2 angka desimal";
+const desimal2 = (v: number) => punyaMaksDuaDesimal(v);
 
 export const TipeDokumenEnum = z.enum(["PENAWARAN", "PESANAN", "PROFORMA", "TUKAR_FAKTUR", "PENAGIHAN"]);
 export type TipeDokumen = z.infer<typeof TipeDokumenEnum>;
@@ -28,10 +32,10 @@ export const lampiranDokumenSchema = z.object({
 export const itemDokumenSchema = z.object({
   produkId: z.string().max(50).optional().nullable(),
   deskripsi: z.string().trim().min(2, "Deskripsi produk minimal 2 karakter").max(500),
-  kuantitas: z.number({ message: "Kuantitas harus angka" }).positive("Kuantitas harus positif").max(1_000_000_000),
+  kuantitas: z.number({ message: "Kuantitas harus angka" }).positive("Kuantitas harus positif").max(1_000_000_000).refine(desimal2, PESAN_DESIMAL),
   unit: z.string().trim().min(1, "Unit wajib diisi").max(20),
-  harga: z.number({ message: "Harga harus angka" }).min(0, "Harga minimal 0").max(10_000_000_000),
-  diskonPersen: z.number({ message: "Diskon harus angka" }).min(0).max(100).default(0),
+  harga: z.number({ message: "Harga harus angka" }).min(0, "Harga minimal 0").max(10_000_000_000).refine(desimal2, PESAN_DESIMAL),
+  diskonPersen: z.number({ message: "Diskon harus angka" }).min(0).max(100).refine(desimal2, PESAN_DESIMAL).default(0),
 });
 
 export const baseDokumenSchema = z.object({
@@ -103,6 +107,7 @@ export const updatePenagihanSchema = z
       .positive("Total harus positif")
       .min(1000, "Total minimal Rp 1.000")
       .max(10_000_000_000, "Total terlalu besar")
+      .refine(desimal2, PESAN_DESIMAL)
       .optional(),
   })
   .refine((d) => Object.keys(d).length > 0, { message: "Minimal satu field harus diisi" });

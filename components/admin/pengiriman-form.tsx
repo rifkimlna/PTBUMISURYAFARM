@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2, Paperclip, X } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 
 export type PengirimanPesanan = {
   id: string;
@@ -241,7 +241,7 @@ export function PengirimanForm({ pesanan }: { pesanan: PengirimanPesanan }) {
             </div>
           </div>
           <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            Nilai barang Rp {formatRupiah(pesanan.items.reduce((s, it) => s + it.jumlah, 0))} hanya informasi — tidak
+            Nilai barang {formatRupiahDesimal(pesanan.items.reduce((s, it) => s + it.jumlah, 0))} hanya informasi — tidak
             dicatat sebagai pemasukan. Pemasukan hanya tercatat saat Penagihan dibayar.
           </p>
         </CardContent>

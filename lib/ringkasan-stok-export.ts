@@ -7,8 +7,8 @@ export const RINGKASAN_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDREkspor(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -263,8 +263,8 @@ export function snapshotKeSheetRingkasan(s: RingkasanStokSnapshot, sheetName: st
       { v: b.namaProduk },
       { v: b.satuan },
       { v: b.stok == null ? TANPA_DATA : b.stok, num: b.stok != null },
-      { v: b.hargaRataRata == null ? TANPA_DATA : Math.round(b.hargaRataRata), num: b.hargaRataRata != null },
-      { v: b.totalNilai == null ? TANPA_DATA : Math.round(b.totalNilai), num: b.totalNilai != null },
+      { v: b.hargaRataRata == null ? TANPA_DATA : Math.round((b.hargaRataRata) * 100) / 100, num: b.hargaRataRata != null },
+      { v: b.totalNilai == null ? TANPA_DATA : Math.round((b.totalNilai) * 100) / 100, num: b.totalNilai != null },
     ]);
   }
   rows.push([
@@ -275,7 +275,7 @@ export function snapshotKeSheetRingkasan(s: RingkasanStokSnapshot, sheetName: st
     { v: "" },
     s.totalNilai == null
       ? { v: TANPA_DATA, bold: true }
-      : { v: Math.round(s.totalNilai), bold: true, num: true },
+      : { v: Math.round((s.totalNilai) * 100) / 100, bold: true, num: true },
   ]);
   return { name: sheetName.slice(0, 31), rows };
 }

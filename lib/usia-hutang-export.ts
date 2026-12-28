@@ -8,8 +8,8 @@ export const USIA_HUTANG_PERUSAHAAN = "PT BUMI SURYA FARM";
 
 /** Format IDR akuntansi: negatif dalam kurung, ex: "Rp 1.000.000" / "(Rp 250.000)". */
 export function formatIDRUsiaHutang(n: number): string {
-  const v = Math.round(Number(n) || 0);
-  const abs = Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const v = Math.round((Number(n) || 0) * 100) / 100;
+  const abs = Math.abs(v).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return v < 0 ? `(Rp ${abs})` : `Rp ${abs}`;
 }
 
@@ -267,22 +267,22 @@ export function snapshotKeSheetUH(s: UsiaHutangSnapshot, sheetName: string): Xls
   for (const g of s.grup) {
     rows.push([
       { v: g.supplier },
-      { v: Math.round(g.total), num: true },
-      { v: Math.round(g.b0), num: true },
-      { v: Math.round(g.b1), num: true },
-      { v: Math.round(g.b2), num: true },
-      { v: Math.round(g.b3), num: true },
-      { v: Math.round(g.b4), num: true },
+      { v: Math.round((g.total) * 100) / 100, num: true },
+      { v: Math.round((g.b0) * 100) / 100, num: true },
+      { v: Math.round((g.b1) * 100) / 100, num: true },
+      { v: Math.round((g.b2) * 100) / 100, num: true },
+      { v: Math.round((g.b3) * 100) / 100, num: true },
+      { v: Math.round((g.b4) * 100) / 100, num: true },
     ]);
   }
   rows.push([
     { v: "TOTAL", bold: true },
-    { v: Math.round(s.total), bold: true, num: true },
-    { v: Math.round(s.totalB0), bold: true, num: true },
-    { v: Math.round(s.totalB1), bold: true, num: true },
-    { v: Math.round(s.totalB2), bold: true, num: true },
-    { v: Math.round(s.totalB3), bold: true, num: true },
-    { v: Math.round(s.totalB4), bold: true, num: true },
+    { v: Math.round((s.total) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalB0) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalB1) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalB2) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalB3) * 100) / 100, bold: true, num: true },
+    { v: Math.round((s.totalB4) * 100) / 100, bold: true, num: true },
   ]);
   return { name: sheetName.slice(0, 31), rows, widths: [30, 18, 14, 14, 14, 14, 14] };
 }
@@ -317,8 +317,8 @@ export function snapshotKeSheetUHDetail(s: UsiaHutangSnapshot, sheetName: string
         { v: b.no },
         { v: b.jatuhTempo ? fmtTglUsiaHutang(b.jatuhTempo) : "—" },
         { v: b.deskripsi },
-        { v: Math.round(b.jumlah), num: true },
-        { v: Math.round(b.sisa), num: true },
+        { v: Math.round((b.jumlah) * 100) / 100, num: true },
+        { v: Math.round((b.sisa) * 100) / 100, num: true },
         { v: `${b.umurHari} hari` },
         { v: b.kategori },
       ]);
@@ -331,7 +331,7 @@ export function snapshotKeSheetUHDetail(s: UsiaHutangSnapshot, sheetName: string
       { v: "" },
       { v: "" },
       { v: "" },
-      { v: Math.round(g.total), bold: true, num: true },
+      { v: Math.round((g.total) * 100) / 100, bold: true, num: true },
       { v: "" },
       { v: "" },
     ]);
@@ -344,7 +344,7 @@ export function snapshotKeSheetUHDetail(s: UsiaHutangSnapshot, sheetName: string
     { v: "" },
     { v: "" },
     { v: "" },
-    { v: Math.round(s.total), bold: true, num: true },
+    { v: Math.round((s.total) * 100) / 100, bold: true, num: true },
     { v: "" },
     { v: "" },
   ]);

@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ChevronDown, ChevronRight, Download, FileSpreadsheet, FileText } from "lucide-react";
-import { formatRupiah } from "@/lib/utils";
+import { formatRupiahDesimal } from "@/lib/format-keuangan";
 import {
   RINGKASAN_ASET_PERIODE_LABEL,
   awalUntukRingkasanAset,
@@ -404,13 +404,13 @@ export function DetailAsetTetapContent() {
                                 {b.namaAkun}
                               </TableCell>
                               <TableCell className="whitespace-nowrap text-right text-xs tabular-nums pl-8">
-                                {b.debit > 0 ? formatRupiah(b.debit) : "—"}
+                                {b.debit > 0 ? formatRupiahDesimal(b.debit) : "—"}
                               </TableCell>
                               <TableCell className="whitespace-nowrap text-right text-xs tabular-nums pl-8">
-                                {b.kredit > 0 ? formatRupiah(b.kredit) : "—"}
+                                {b.kredit > 0 ? formatRupiahDesimal(b.kredit) : "—"}
                               </TableCell>
                               <TableCell className="whitespace-nowrap text-right text-xs tabular-nums font-medium pl-8">
-                                {formatRupiah(b.nilaiBuku)}
+                                {formatRupiahDesimal(b.nilaiBuku)}
                               </TableCell>
                             </TableRow>
                           ))}
@@ -419,13 +419,13 @@ export function DetailAsetTetapContent() {
                               Subtotal {g.kode}
                             </TableCell>
                             <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700">
-                              {formatRupiah(g.subtotalDebit)}
+                              {formatRupiahDesimal(g.subtotalDebit)}
                             </TableCell>
                             <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-700">
-                              {formatRupiah(g.subtotalKredit)}
+                              {formatRupiahDesimal(g.subtotalKredit)}
                             </TableCell>
                             <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-slate-900">
-                              {formatRupiah(g.saldoAkhir)}
+                              {formatRupiahDesimal(g.saldoAkhir)}
                             </TableCell>
                           </TableRow>
                         </React.Fragment>
@@ -436,13 +436,13 @@ export function DetailAsetTetapContent() {
                         TOTAL ({totalAset} aset)
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalDebit)}
+                        {formatRupiahDesimal(totalDebit)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalKredit)}
+                        {formatRupiahDesimal(totalKredit)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-white">
-                        {formatRupiah(totalSaldo)}
+                        {formatRupiahDesimal(totalSaldo)}
                       </TableCell>
                     </TableRow>
                   </TableBody>
