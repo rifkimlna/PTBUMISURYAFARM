@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   PERUBAHAN_MODAL_PERIODE_LABEL,
   type PerubahanModalPeriode,
@@ -141,6 +142,8 @@ export function PerubahanModalContent() {
   const [menuUnduh, setMenuUnduh] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
 
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError, "tanggal");
+
   const queryDaftar = useCallback(() => {
     const p = new URLSearchParams({ periode: applied.periode });
     if (applied.periode === "tanggal") {
@@ -237,7 +240,7 @@ export function PerubahanModalContent() {
                 value={draft.tanggal}
                 onChange={(e) => {
                   setFilterError("");
-                  setDraft((d) => ({ ...d, tanggal: e.target.value }));
+                  setDraft((d) => ({ ...d, tanggal: e.target.value, periode: "tanggal" }));
                 }}
                 className="h-10 text-sm"
               />

@@ -99,6 +99,25 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Ikon kalender input tanggal di area keuangan selalu di sisi kanan input */
+[data-keuangan-scope] input[type="date"] {
+  position: relative;
+  padding-right: 2.25rem;
+}
+
+[data-keuangan-scope] input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  cursor: pointer;
+  opacity: 0.65;
+}
+
+[data-keuangan-scope] input[type="date"]:hover::-webkit-calendar-picker-indicator {
+  opacity: 1;
+}
+
 /* Skip link: tersembunyi hingga menerima fokus keyboard */
 .skip-link {
   position: fixed;

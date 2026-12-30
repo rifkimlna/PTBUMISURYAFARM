@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   PENJUALAN_PER_PRODUK_PERIODE_LABEL,
   tanggalWIB,
@@ -43,6 +44,8 @@ export function PenjualanPerProdukContent() {
   const [filterError, setFilterError] = useState("");
   const [menuEkspor, setMenuEkspor] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
 
   const queryFor = useCallback((f: Draft) => {
     const q = new URLSearchParams({

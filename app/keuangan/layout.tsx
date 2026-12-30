@@ -7,5 +7,11 @@ export const metadata: Metadata = {
 };
 
 export default function KeuanganLayout({ children }: { children: React.ReactNode }) {
-  return <AdminShell module="keuangan">{children}</AdminShell>;
+  return (
+    <AdminShell module="keuangan">
+      <div data-keuangan-scope className="contents">
+        {children}
+      </div>
+    </AdminShell>
+  );
 }

@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   JURNAL_PERIODE_LABEL,
   type JurnalPeriode,
@@ -191,6 +192,8 @@ export function JurnalContent() {
   const [filterError, setFilterError] = useState("");
   const [menuUnduh, setMenuUnduh] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
 
   const queryDaftar = useCallback(() => {
     const p = new URLSearchParams({ periode: applied.periode });

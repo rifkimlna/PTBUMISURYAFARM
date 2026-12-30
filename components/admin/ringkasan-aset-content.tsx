@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   RINGKASAN_ASET_PERIODE_LABEL,
   awalUntukRingkasanAset,
@@ -68,6 +69,8 @@ export function RingkasanAsetContent() {
   const [filterError, setFilterError] = useState("");
   const [menuEkspor, setMenuEkspor] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
 
   const queryFor = useCallback((f: Draft) => {
     return new URLSearchParams({

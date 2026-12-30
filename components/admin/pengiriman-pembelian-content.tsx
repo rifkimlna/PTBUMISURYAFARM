@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   PENGIRIMAN_PEMBELIAN_PERIODE_LABEL,
   rentangUntukPengirimanPembelian,
@@ -49,6 +50,11 @@ export function PengirimanPembelianContent() {
   const [filterError, setFilterError] = useState("");
   const [menuEkspor, setMenuEkspor] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
+  useEffect(() => {
+    setPage(1);
+  }, [applied]);
 
   const queryFor = useCallback((f: Draft) => {
     const q = new URLSearchParams({ periode: f.periode, dari: f.dari, sampai: f.sampai });

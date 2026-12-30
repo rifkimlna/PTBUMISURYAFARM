@@ -157,6 +157,16 @@ function AnggaranLabaRugiIsi() {
   const [menuUnduh, setMenuUnduh] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
 
+  useEffect(() => {
+    if (mode !== "monitor") return;
+    if (!parseMonth(draft.berakhirPada)) {
+      setFilterError("Isi tanggal berakhir anggaran terlebih dahulu");
+      return;
+    }
+    setFilterError("");
+    setApplied(draft);
+  }, [draft, mode]);
+
   // ---- Pembuatan/ubah anggaran (dipertahankan) ----
   const [akun, setAkun] = useState<Akun[]>([]);
   const [akunError, setAkunError] = useState("");

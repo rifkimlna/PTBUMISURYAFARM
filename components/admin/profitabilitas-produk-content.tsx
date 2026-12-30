@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, SlidersHorizontal } from "lucide-react";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   labelRentang,
   todayYMDLokal,
@@ -132,6 +133,11 @@ export function ProfitabilitasProdukContent() {
   const [filterError, setFilterError] = useState("");
   const [menuEkspor, setMenuEkspor] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
+  useEffect(() => {
+    setPage(1);
+  }, [applied]);
 
   useEffect(() => {
     let cancelled = false;

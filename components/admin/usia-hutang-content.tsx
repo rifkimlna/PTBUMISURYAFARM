@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText, SlidersHorizontal } from "lucide-react";
 import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   USIA_HUTANG_KATEGORI,
   USIA_HUTANG_PERIODE_LABEL,
@@ -57,6 +58,8 @@ export function UsiaHutangContent() {
   const [filterError, setFilterError] = useState("");
   const [menuEkspor, setMenuEkspor] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
 
   const queryFor = useCallback((f: Draft) => {
     const q = new URLSearchParams({ periode: f.periode, tanggal: f.tanggal });

@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { ChevronDown, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   NERACA_PERIODE_LABEL,
   type NeracaPeriode,
@@ -223,6 +224,8 @@ export function NeracaContent() {
   const [menuUnduh, setMenuUnduh] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
 
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
+
   // Query daftar: periode bulanan selalu memakai endpoint bulanan yang sama.
   // Neraca adalah laporan posisi: angka dihitung kumulatif s/d tanggal akhir.
   const queryDaftar = useCallback(() => {
@@ -336,7 +339,7 @@ export function NeracaContent() {
                 type="date"
                 value={draft.dari}
                 onChange={(e) => {
-                  setDraft((d) => ({ ...d, dari: e.target.value }));
+                  setDraft((d) => ({ ...d, dari: e.target.value, periode: "custom" }));
                   setFilterError("");
                 }}
                 className="h-10 text-sm"
@@ -351,7 +354,7 @@ export function NeracaContent() {
                 type="date"
                 value={draft.sampai}
                 onChange={(e) => {
-                  setDraft((d) => ({ ...d, sampai: e.target.value }));
+                  setDraft((d) => ({ ...d, sampai: e.target.value, periode: "custom" }));
                   setFilterError("");
                 }}
                 className="h-10 text-sm"

@@ -220,21 +220,26 @@ async function labaRugi(start: Date, end: Date, buckets: Bucket[]) {
   };
 }
 
-// Status terhutang (PIUTANG penjualan / HUTANG) berdasarkan tanggal dokumen dalam rentang.
+// Status terhutang (PIUTANG penjualan / HUTANG) berdasarkan tanggal dokumen dan posisi per tanggal akhir.
 async function terhutang(tipe: "PIUTANG" | "HUTANG", start: Date, end: Date) {
-  const now = startOfDay(new Date());
+  const batasTelat = startOfDay(end);
   const rows = await prisma.tagihan.findMany({
     where: { tipe, tanggal: { gte: start, lte: end } },
-    select: { status: true, sisa: true, jumlah: true, jatuhTempo: true },
+    select: {
+      jumlah: true,
+      jatuhTempo: true,
+      pembayaran: { where: { tanggal: { lte: end } }, select: { jumlah: true } },
+    },
   });
   let belumCount = 0, belumNominal = 0;
   let telatCount = 0, telatNominal = 0;
   let lunasCount = 0, lunasNominal = 0;
   for (const r of rows) {
-    const sisa = Number(r.sisa);
     const jumlah = Number(r.jumlah);
-    if (r.status === "LUNAS") { lunasCount++; lunasNominal += jumlah; continue; }
-    if (r.jatuhTempo && new Date(r.jatuhTempo) < now) { telatCount++; telatNominal += sisa; }
+    const dibayar = r.pembayaran.reduce((total, bayar) => total + Number(bayar.jumlah), 0);
+    const sisa = Math.max(0, jumlah - dibayar);
+    if (sisa <= 0.005) { lunasCount++; lunasNominal += jumlah; continue; }
+    if (r.jatuhTempo && new Date(r.jatuhTempo) < batasTelat) { telatCount++; telatNominal += sisa; }
     else { belumCount++; belumNominal += sisa; }
   }
   return {
@@ -257,34 +262,33 @@ async function biayaOperasional(start: Date, end: Date) {
   };
 }
 
-// Akun terpantau: Kas/Bank/Tabungan = saldo transfer-aware dalam rentang
-// (rumus yang sama dengan halaman Kas & Bank: masuk - keluar - transfer
-// keluar + transfer masuk); Piutang/Utang = sisa berjalan.
-async function akunTerpantau() {
-  const now = new Date();
-  const awalBulan = new Date(now.getFullYear(), now.getMonth(), 1);
-  const awalTahun = new Date(now.getFullYear(), 0, 1);
-  const akhir = endOfDay(now);
+async function saldoTagihanPerTanggal(tipe: "PIUTANG" | "HUTANG", end: Date) {
+  const rows = await prisma.tagihan.findMany({
+    where: { tipe, tanggal: { lte: end } },
+    select: {
+      jumlah: true,
+      pembayaran: { where: { tanggal: { lte: end } }, select: { jumlah: true } },
+    },
+  });
+  let saldo = 0;
+  let count = 0;
+  for (const row of rows) {
+    const dibayar = row.pembayaran.reduce((total, bayar) => total + Number(bayar.jumlah), 0);
+    const sisa = Math.max(0, Number(row.jumlah) - dibayar);
+    if (sisa > 0.005) {
+      saldo += sisa;
+      count += 1;
+    }
+  }
+  return { saldo, count };
+}
 
-  const [saldoBulan, saldoTahun, piutangBulan, piutangTahun, hutangBulan, hutangTahun, akunDb] = await Promise.all([
-    getSaldoPerSumber({ gte: awalBulan, lte: akhir }),
-    getSaldoPerSumber({ gte: awalTahun, lte: akhir }),
-    prisma.tagihan.aggregate({
-      where: { tipe: "PIUTANG", status: { not: "LUNAS" }, tanggal: { gte: awalBulan, lte: akhir } },
-      _sum: { sisa: true }, _count: { id: true },
-    }),
-    prisma.tagihan.aggregate({
-      where: { tipe: "PIUTANG", status: { not: "LUNAS" }, tanggal: { gte: awalTahun, lte: akhir } },
-      _sum: { sisa: true }, _count: { id: true },
-    }),
-    prisma.tagihan.aggregate({
-      where: { tipe: "HUTANG", status: { not: "LUNAS" }, tanggal: { gte: awalBulan, lte: akhir } },
-      _sum: { sisa: true }, _count: { id: true },
-    }),
-    prisma.tagihan.aggregate({
-      where: { tipe: "HUTANG", status: { not: "LUNAS" }, tanggal: { gte: awalTahun, lte: akhir } },
-      _sum: { sisa: true }, _count: { id: true },
-    }),
+// Akun terpantau: saldo Kas/Bank/Tabungan/Piutang/Utang per tanggal akhir.
+async function akunTerpantau(end: Date) {
+  const [saldo, piutang, hutang, akunDb] = await Promise.all([
+    getSaldoPerSumber({ lte: end }),
+    saldoTagihanPerTanggal("PIUTANG", end),
+    saldoTagihanPerTanggal("HUTANG", end),
     prisma.akunCOA.findMany({
       where: { kode: { in: ["1101", "1102", "1103", "1104", "2101"] }, isActive: true },
       select: { kode: true, nama: true },
@@ -295,11 +299,11 @@ async function akunTerpantau() {
 
   return {
     akun: [
-      { kode: "1101", nama: nama("1101", "Kas"), bulanIni: saldoBulan.KAS, tahunIni: saldoTahun.KAS },
-      { kode: "1103", nama: nama("1103", "Bank"), bulanIni: saldoBulan.BANK, tahunIni: saldoTahun.BANK },
-      { kode: "1104", nama: nama("1104", "Tabungan"), bulanIni: saldoBulan.TABUNGAN, tahunIni: saldoTahun.TABUNGAN },
-      { kode: "1102", nama: nama("1102", "Piutang"), bulanIni: Number(piutangBulan._sum.sisa ?? 0), tahunIni: Number(piutangTahun._sum.sisa ?? 0), countBulan: piutangBulan._count.id, countTahun: piutangTahun._count.id },
-      { kode: "2101", nama: nama("2101", "Utang Usaha"), bulanIni: Number(hutangBulan._sum.sisa ?? 0), tahunIni: Number(hutangTahun._sum.sisa ?? 0), countBulan: hutangBulan._count.id, countTahun: hutangBulan._count.id },
+      { kode: "1101", nama: nama("1101", "Kas"), saldo: saldo.KAS },
+      { kode: "1103", nama: nama("1103", "Bank"), saldo: saldo.BANK },
+      { kode: "1104", nama: nama("1104", "Tabungan"), saldo: saldo.TABUNGAN },
+      { kode: "1102", nama: nama("1102", "Piutang"), saldo: piutang.saldo, count: piutang.count },
+      { kode: "2101", nama: nama("2101", "Utang Usaha"), saldo: hutang.saldo, count: hutang.count },
     ],
   };
 }
@@ -323,7 +327,7 @@ async function produkTerlaris(start: Date, end: Date) {
 }
 
 // Piutang usaha: saldo berjalan + terbentuk vs terlunasi per bucket (data nyata).
-async function piutangUsaha(buckets: Bucket[], start: Date) {
+async function piutangUsaha(buckets: Bucket[], start: Date, end: Date) {
   const formedBefore = await prisma.tagihan.aggregate({
     where: { tipe: "PIUTANG", tanggal: { lt: start } },
     _sum: { jumlah: true },
@@ -351,22 +355,19 @@ async function piutangUsaha(buckets: Bucket[], start: Date) {
     return { label: b.label, terbentuk: f, terlunasi: p, saldo: Math.max(0, berjalan) };
   });
 
-  const saldoKini = await prisma.tagihan.aggregate({
-    where: { tipe: "PIUTANG", status: { not: "LUNAS" } },
-    _sum: { sisa: true }, _count: { id: true },
-  });
+  const saldoAkhir = await saldoTagihanPerTanggal("PIUTANG", end);
   return {
-    saldo: Number(saldoKini._sum.sisa ?? 0),
-    count: saldoKini._count.id,
+    saldo: saldoAkhir.saldo,
+    count: saldoAkhir.count,
     items,
   };
 }
 
 // Kas: saldo Bank, saldo Jurnal (seluruh sumber), grafik saldo berjalan kumulatif.
 // Saldo memakai rumus transfer-aware yang sama dengan halaman Kas & Bank.
-async function kasSection(buckets: Bucket[], start: Date) {
+async function kasSection(buckets: Bucket[], start: Date, end: Date) {
   const [saldoSemua, beforeRows] = await Promise.all([
-    getSaldoPerSumber(),
+    getSaldoPerSumber({ lte: end }),
     prisma.transaksiKas.findMany({
       where: { tanggal: { lt: start }, tipe: { in: ["PEMASUKAN", "PENGELUARAN"] } },
       select: { tipe: true, jumlah: true, tanggal: true },
@@ -425,13 +426,13 @@ export async function GET(req: NextRequest) {
       case "biaya-operasional":
         return successResponse({ ...(await biayaOperasional(start, end)), periode });
       case "akun-terpantau":
-        return successResponse({ ...(await akunTerpantau()), periode });
+        return successResponse({ ...(await akunTerpantau(end)), periode });
       case "produk-terlaris":
         return successResponse({ ...(await produkTerlaris(start, end)), periode });
       case "piutang-usaha":
-        return successResponse({ ...(await piutangUsaha(buckets, start)), periode });
+        return successResponse({ ...(await piutangUsaha(buckets, start, end)), periode });
       case "kas":
-        return successResponse({ ...(await kasSection(buckets, start)), periode });
+        return successResponse({ ...(await kasSection(buckets, start, end)), periode });
     }
   } catch (e) {
     if (e instanceof z.ZodError) {

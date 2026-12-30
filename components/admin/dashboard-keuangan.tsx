@@ -2,47 +2,42 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatRupiahDesimal } from "@/lib/format-keuangan";
+import { PeriodeFilter } from "@/components/admin/periode-filter";
+import { formatRupiahBulat, formatRupiahDesimal } from "@/lib/format-keuangan";
+import {
+  buatQueryPeriode,
+  filterPeriodeAwal,
+  validasiRentang,
+  type PeriodeFilterValue,
+} from "@/lib/periode-filter";
 
 // Dashboard Keuangan PT BST — tiap section membaca API ringkasannya sendiri
 // dengan filter periode inline (dropdown langsung di section, tanpa popup).
 // Filter satu section tidak memengaruhi section lain.
 
-const PERIODE_DASAR = [
-  { value: "hari-ini", label: "Hari ini" },
-  { value: "pekan-ini", label: "Pekan ini" },
-  { value: "bulan-ini", label: "Bulan ini" },
-  { value: "kuartal-ini", label: "Kuartal ini" },
-  { value: "tahun-ini", label: "Tahun ini" },
-];
-
-const PERIODE_PRODUK = [
-  ...PERIODE_DASAR,
-  { value: "kemarin", label: "Kemarin" },
-  { value: "pekan-lalu", label: "Pekan Lalu" },
-  { value: "bulan-lalu", label: "Bulan lalu" },
-  { value: "kuartal-lalu", label: "Kuartal lalu" },
-  { value: "tahun-lalu", label: "Tahun lalu" },
-  { value: "custom", label: "Custom" },
-];
-
-function todayYMD() {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function useSectionFilter(initial = "bulan-ini") {
+  const [filter, setFilter] = useState<PeriodeFilterValue>(() => filterPeriodeAwal(initial));
+  const error = validasiRentang(filter, { maxDays: 372 }) ?? "";
+  return { filter, error, onChange: setFilter };
 }
 
-function useSection<T>(section: string, periode: string, extra = "") {
+function useSection<T>(section: string, filter: PeriodeFilterValue | null) {
+  const query = filter ? buatQueryPeriode(filter).toString() : "";
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   useEffect(() => {
+    if (!query) {
+      setData(null);
+      setLoading(false);
+      setError("");
+      return;
+    }
     let cancelled = false;
     setLoading(true);
     setError("");
-    fetch(`/api/keuangan/dashboard?section=${section}&periode=${periode}${extra}`, { credentials: "include", cache: "no-store" })
+    fetch(`/api/keuangan/dashboard?section=${section}&${query}`, { credentials: "include", cache: "no-store" })
       .then((res) => res.json())
       .then((result) => {
         if (cancelled) return;
@@ -58,31 +53,83 @@ function useSection<T>(section: string, periode: string, extra = "") {
     return () => {
       cancelled = true;
     };
-  }, [section, periode, extra]);
+  }, [section, query]);
   return { data, loading, error };
+}
+
+function NominalValue({ value, className = "" }: { value: number; className?: string }) {
+  return (
+    <div
+      title={formatRupiahDesimal(value)}
+      className={`mt-1 min-w-0 whitespace-nowrap text-[clamp(0.76rem,8cqw,1.2rem)] font-semibold leading-tight tracking-tight tabular-nums ${className}`}
+    >
+      {formatRupiahBulat(value)}
+    </div>
+  );
+}
+
+function tanggalPendek(ymd: string) {
+  const date = new Date(`${ymd}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return ymd;
+  return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+const STAT_TONES = {
+  neutral: { box: "border-slate-200 bg-slate-50/70", value: "text-slate-900" },
+  green: { box: "border-emerald-200 bg-emerald-50/70", value: "text-emerald-700" },
+  red: { box: "border-red-200 bg-red-50/70", value: "text-red-600" },
+  amber: { box: "border-amber-200 bg-amber-50/70", value: "text-amber-700" },
+} as const;
+
+function StatCard({
+  label,
+  value,
+  sublabel,
+  tone = "neutral",
+  children,
+}: {
+  label: string;
+  value?: number;
+  sublabel?: React.ReactNode;
+  tone?: keyof typeof STAT_TONES;
+  children?: React.ReactNode;
+}) {
+  const palette = STAT_TONES[tone];
+  return (
+    <div className={`@container flex min-w-0 flex-col rounded-xl border p-4 ${palette.box}`}>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</div>
+      {children ?? (value !== undefined && <NominalValue value={value} className={palette.value} />)}
+      {sublabel && <div className="mt-auto pt-2 text-xs text-slate-500">{sublabel}</div>}
+    </div>
+  );
 }
 
 function SectionShell({
   title,
   desc,
   filter,
+  actions,
   children,
 }: {
   title: string;
   desc: string;
   filter: React.ReactNode;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <Card className="border-slate-200">
-      <CardHeader className="flex flex-col gap-3 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <CardTitle className="text-sm">{title}</CardTitle>
-          <p className="mt-1 text-xs text-slate-500">{desc}</p>
+    <Card className="flex h-full min-w-0 flex-col overflow-hidden border-slate-200/90">
+      <CardHeader className="space-y-0 border-b border-slate-100 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-[260px]">
+            <CardTitle className="text-base font-semibold text-slate-900">{title}</CardTitle>
+            <p className="mt-1.5 max-w-2xl text-xs leading-5 text-slate-500">{desc}</p>
+          </div>
+          {actions && <div className="shrink-0">{actions}</div>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">{filter}</div>
+        <div className="mt-4">{filter}</div>
       </CardHeader>
-      <CardContent className="p-5">{children}</CardContent>
+      <CardContent className="flex-1 p-5">{children}</CardContent>
     </Card>
   );
 }
@@ -118,7 +165,7 @@ function PagedTable<T>({
   const to = Math.min(rows.length, safe * pageSize + pageSize);
   const btn = "rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader><TableRow className="bg-slate-50">{head}</TableRow></TableHeader>
@@ -135,7 +182,7 @@ function PagedTable<T>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between border-t border-slate-200 bg-white px-4 py-2.5">
+      <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/60 px-4 py-2.5">
         <span className="text-xs text-slate-500">
           {from}–{to} dari {rows.length}
         </span>
@@ -155,27 +202,15 @@ function PagedTable<T>({
   );
 }
 
-function PeriodeSelect({ value, onChange, options }: { value: string; onChange: (v: string) => void; options?: { value: string; label: string }[] }) {
-  return (
-    <Select value={value} onChange={(e) => onChange(e.target.value)} className="w-auto text-xs" aria-label="Filter periode">
-      {(options ?? PERIODE_DASAR).map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </Select>
-  );
-}
-
 function ViewToggle({ view, onChange }: { view: "grafik" | "tabel"; onChange: (v: "grafik" | "tabel") => void }) {
   return (
-    <div className="inline-flex w-fit items-center gap-1 rounded-full bg-slate-100 p-1 text-xs font-medium">
+    <div className="inline-flex w-fit items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs font-medium">
       {(["grafik", "tabel"] as const).map((v) => (
         <button
           key={v}
           type="button"
           onClick={() => onChange(v)}
-          className={`rounded-full px-3 py-1 capitalize transition-colors ${view === v ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-900"}`}
+          className={`rounded-md px-3 py-1.5 capitalize transition-colors ${view === v ? "bg-slate-900 text-white shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
         >
           {v === "grafik" ? "Grafik" : "Tabel"}
         </button>
@@ -217,8 +252,6 @@ function BarChart<T extends { label: string }>({
     items.reduce((m, it) => Math.max(m, ...series.map((s) => Math.abs(s.get(it)))), 0)
   );
   const hasData = items.some((it) => series.some((s) => s.get(it) !== 0));
-  if (!hasData) return <p className="py-6 text-center text-sm text-slate-500">Belum ada data</p>;
-  if (width === 0) return <div ref={ref} style={{ height }} />;
 
   const innerW = Math.max(0, width - PAD.left - PAD.right);
   const innerH = height - PAD.top - PAD.bottom;
@@ -231,8 +264,14 @@ function BarChart<T extends { label: string }>({
   });
 
   return (
-    <div ref={ref}>
-      <div className="mb-3 flex items-center gap-4">
+    <div ref={ref} className="w-full min-w-0">
+      {!hasData ? (
+        <p className="py-6 text-center text-sm text-slate-500">Belum ada data</p>
+      ) : width === 0 ? (
+        <div style={{ height }} />
+      ) : (
+        <>
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
         {series.map((s) => (
           <span key={s.key} className="inline-flex shrink-0 items-center gap-2 text-xs font-medium text-slate-600">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: s.color }} />
@@ -272,6 +311,8 @@ function BarChart<T extends { label: string }>({
           </text>
         ))}
       </svg>
+        </>
+      )}
     </div>
   );
 }
@@ -292,8 +333,6 @@ function LineChart<T extends { label: string }>({ items, get, color, height = 22
   const min = Math.min(0, ...vals);
   const span = max - min || 1;
   const hasData = vals.some((v) => v !== 0);
-  if (!hasData) return <p className="py-6 text-center text-sm text-slate-500">Belum ada data</p>;
-  if (width === 0) return <div ref={ref} style={{ height }} />;
   const innerW = Math.max(0, width - PAD.left - PAD.right);
   const innerH = height - PAD.top - PAD.bottom;
   const px = (i: number) => (items.length === 1 ? PAD.left + innerW / 2 : PAD.left + (i * innerW) / (items.length - 1));
@@ -306,7 +345,12 @@ function LineChart<T extends { label: string }>({ items, get, color, height = 22
         : Math.round(v);
   const d = items.map((it, i) => `${i === 0 ? "M" : "L"} ${px(i).toFixed(1)} ${py(get(it)).toFixed(1)}`).join(" ");
   return (
-    <div ref={ref}>
+    <div ref={ref} className="w-full min-w-0">
+      {!hasData ? (
+        <p className="py-6 text-center text-sm text-slate-500">Belum ada data</p>
+      ) : width === 0 ? (
+        <div style={{ height }} />
+      ) : (
       <svg width={width} height={height} className="block w-full" role="img">
         {[0, 1, 2, 3, 4].map((i) => {
           const v = min + (span / 4) * i;
@@ -334,6 +378,7 @@ function LineChart<T extends { label: string }>({ items, get, color, height = 22
           </g>
         ))}
       </svg>
+      )}
     </div>
   );
 }
@@ -341,40 +386,38 @@ function LineChart<T extends { label: string }>({ items, get, color, height = 22
 // ================= SECTION 1: ARUS KAS =================
 type ArusKasData = { totalMasuk: number; totalKeluar: number; bersih: number; items: { label: string; masuk: number; keluar: number; bersih: number }[] };
 function ArusKasSection() {
-  const [periode, setPeriode] = useState("bulan-ini");
+  const { filter, error: filterError, onChange } = useSectionFilter();
   const [view, setView] = useState<"grafik" | "tabel">("grafik");
-  const { data, loading, error } = useSection<ArusKasData>("arus-kas", periode);
+  const { data, loading, error } = useSection<ArusKasData>("arus-kas", filterError ? null : filter);
   return (
     <SectionShell
       title="Arus Kas"
       desc="Kas masuk, kas keluar, dan perpindahan kas bersih dari transaksi Kas & Bank."
-      filter={<><PeriodeSelect value={periode} onChange={setPeriode} /><ViewToggle view={view} onChange={setView} /></>}
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
+      actions={<ViewToggle view={view} onChange={setView} />}
     >
       <StateMsg loading={loading} error={error} />
-      {data && (
+      {data && !filterError && (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-              <div className="text-xs text-slate-500">Total Kas Masuk</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(data.totalMasuk)}</div>
-            </div>
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-              <div className="text-xs text-slate-500">Total Kas Keluar</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-red-600">{formatRupiahDesimal(data.totalKeluar)}</div>
-            </div>
-            <div className={`rounded-xl border p-4 ${data.bersih >= 0 ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
-              <div className="text-xs text-slate-500">Perpindahan Kas Bersih</div>
-              <div className={`mt-1 text-xl font-semibold tabular-nums ${data.bersih >= 0 ? "text-green-700" : "text-red-600"}`}>{formatRupiahDesimal(data.bersih)}</div>
-            </div>
+            <StatCard label="Total Kas Masuk" value={data.totalMasuk} tone="green" />
+            <StatCard label="Total Kas Keluar" value={data.totalKeluar} tone="red" />
+            <StatCard
+              label="Perpindahan Kas Bersih"
+              value={data.bersih}
+              tone={data.bersih >= 0 ? "green" : "red"}
+            />
           </div>
           {view === "grafik" ? (
-            <BarChart
-              items={data.items}
-              series={[
-                { key: "masuk", label: "Masuk", color: "#16a34a", get: (it) => it.masuk },
-                { key: "keluar", label: "Keluar", color: "#ef4444", get: (it) => it.keluar },
-              ]}
-            />
+            <div className="rounded-xl border border-slate-200 p-4">
+              <BarChart
+                items={data.items}
+                series={[
+                  { key: "masuk", label: "Masuk", color: "#16a34a", get: (it) => it.masuk },
+                  { key: "keluar", label: "Keluar", color: "#ef4444", get: (it) => it.keluar },
+                ]}
+              />
+            </div>
           ) : (
             <PagedTable
               head={<><TableHead>Periode</TableHead><TableHead className="text-right">Total Kas Masuk</TableHead><TableHead className="text-right">Total Kas Keluar</TableHead><TableHead className="text-right">Perpindahan Kas Bersih</TableHead></>}
@@ -399,34 +442,30 @@ function ArusKasSection() {
 // ================= SECTION 2 & 3: TERHUTANG =================
 type TerhutangData = { belumDibayar: { count: number; nominal: number }; telatDibayar: { count: number; nominal: number }; lunas: { count: number; nominal: number } };
 function TerhutangSection({ section, title, desc }: { section: "penjualan-terhutang" | "tagihan-belum-dibayar"; title: string; desc: string }) {
-  const [periode, setPeriode] = useState("bulan-ini");
-  const { data, loading, error } = useSection<TerhutangData>(section, periode);
-  const cards = data ? [
-    { label: "Belum Dibayar", count: data.belumDibayar.count, nominal: data.belumDibayar.nominal, box: "border-amber-200 bg-amber-50", value: "text-amber-700" },
-    { label: "Telat Dibayar", count: data.telatDibayar.count, nominal: data.telatDibayar.nominal, box: "border-red-200 bg-red-50", value: "text-red-600" },
+  const { filter, error: filterError, onChange } = useSectionFilter();
+  const { data, loading, error } = useSection<TerhutangData>(section, filterError ? null : filter);
+  const rows = data ? [
+    { label: "Belum Dibayar", count: data.belumDibayar.count, nominal: data.belumDibayar.nominal, box: "border-amber-200 bg-amber-50/70", value: "text-amber-700" },
+    { label: "Telat Dibayar", count: data.telatDibayar.count, nominal: data.telatDibayar.nominal, box: "border-red-200 bg-red-50/70", value: "text-red-600" },
+    { label: "Lunas", count: data.lunas.count, nominal: data.lunas.nominal, box: "border-emerald-200 bg-emerald-50/70", value: "text-emerald-700" },
   ] : [];
-  const lunas = data ? { count: data.lunas.count, nominal: data.lunas.nominal } : null;
   return (
-    <SectionShell title={title} desc={desc} filter={<PeriodeSelect value={periode} onChange={setPeriode} />}>
+    <SectionShell title={title} desc={desc} filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}>
       <StateMsg loading={loading} error={error} />
-      {data && lunas && (
-        <div className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2 items-stretch">
-            {cards.map((c) => (
-              <div key={c.label} className={`flex flex-col rounded-xl border p-4 ${c.box}`}>
-                <div className="text-xs font-medium text-slate-500">{c.label}</div>
-                <div className={`mt-2 text-xl font-semibold tabular-nums ${c.value}`}>{formatRupiahDesimal(c.nominal)}</div>
-                <div className="mt-auto pt-2 text-xs text-slate-500">{c.count} transaksi</div>
+      {data && !filterError && (
+        <div className="space-y-2.5">
+          {rows.map((c) => (
+            <div
+              key={c.label}
+              className={`@container flex min-w-0 items-center justify-between gap-3 rounded-xl border p-4 ${c.box}`}
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-slate-700">{c.label}</div>
+                <div className="mt-1 text-xs text-slate-500">{c.count} transaksi</div>
               </div>
-            ))}
-          </div>
-          <div className="flex flex-col rounded-xl border border-green-200 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <div>
-              <div className="text-xs font-medium text-slate-500">Lunas</div>
-              <div className="mt-2 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(lunas.nominal)}</div>
+              <NominalValue value={c.nominal} className={`mt-0 shrink-0 text-right ${c.value}`} />
             </div>
-            <div className="mt-1 text-xs text-slate-500 sm:mt-0 sm:text-right">{lunas.count} transaksi</div>
-          </div>
+          ))}
         </div>
       )}
     </SectionShell>
@@ -436,41 +475,39 @@ function TerhutangSection({ section, title, desc }: { section: "penjualan-terhut
 // ================= SECTION 4: LABA RUGI =================
 type LabaRugiData = { pendapatan: number; beban: number; labaBersih: number; basis: string; items: { label: string; pendapatan: number; beban: number; laba: number }[] };
 function LabaRugiSection() {
-  const [periode, setPeriode] = useState("bulan-ini");
+  const { filter, error: filterError, onChange } = useSectionFilter();
   const [view, setView] = useState<"grafik" | "tabel">("grafik");
-  const { data, loading, error } = useSection<LabaRugiData>("laba-rugi", periode);
+  const { data, loading, error } = useSection<LabaRugiData>("laba-rugi", filterError ? null : filter);
   return (
     <SectionShell
       title="Laba Rugi"
       desc="Pendapatan vs beban basis akrual, sama dengan Laporan Laba Rugi."
-      filter={<><PeriodeSelect value={periode} onChange={setPeriode} /><ViewToggle view={view} onChange={setView} /></>}
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
+      actions={<ViewToggle view={view} onChange={setView} />}
     >
       <StateMsg loading={loading} error={error} />
-      {data && (
+      {data && !filterError && (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-              <div className="text-xs text-slate-500">Pendapatan</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(data.pendapatan)}</div>
-            </div>
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-              <div className="text-xs text-slate-500">Beban</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-red-600">{formatRupiahDesimal(data.beban)}</div>
-            </div>
-            <div className={`rounded-xl border p-4 ${data.labaBersih >= 0 ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
-              <div className="text-xs text-slate-500">Laba Bersih</div>
-              <div className={`mt-1 text-xl font-semibold tabular-nums ${data.labaBersih >= 0 ? "text-green-700" : "text-red-600"}`}>{formatRupiahDesimal(data.labaBersih)}</div>
-            </div>
+            <StatCard label="Pendapatan" value={data.pendapatan} tone="green" />
+            <StatCard label="Beban" value={data.beban} tone="red" />
+            <StatCard
+              label="Laba Bersih"
+              value={data.labaBersih}
+              tone={data.labaBersih >= 0 ? "green" : "red"}
+            />
           </div>
           {view === "grafik" ? (
-            <BarChart
-              items={data.items}
-              series={[
-                { key: "pendapatan", label: "Pendapatan", color: "#16a34a", get: (it) => it.pendapatan },
-                { key: "beban", label: "Beban", color: "#ef4444", get: (it) => it.beban },
-                { key: "laba", label: "Laba Bersih", color: "#0f766e", get: (it) => it.laba },
-              ]}
-            />
+            <div className="rounded-xl border border-slate-200 p-4">
+              <BarChart
+                items={data.items}
+                series={[
+                  { key: "pendapatan", label: "Pendapatan", color: "#16a34a", get: (it) => it.pendapatan },
+                  { key: "beban", label: "Beban", color: "#ef4444", get: (it) => it.beban },
+                  { key: "laba", label: "Laba Bersih", color: "#0f766e", get: (it) => it.laba },
+                ]}
+              />
+            </div>
           ) : (
             <PagedTable
               head={<><TableHead>Periode</TableHead><TableHead className="text-right">Pendapatan</TableHead><TableHead className="text-right">Beban</TableHead><TableHead className="text-right">Laba Bersih</TableHead></>}
@@ -546,10 +583,10 @@ function HorizontalBarList<T>({
 }
 
 function RincianPendapatanBebanSection() {
-  const [periode, setPeriode] = useState("bulan-ini");
+  const { filter, error: filterError, onChange } = useSectionFilter();
   const { data, loading, error } = useSection<RincianPendapatanBebanData>(
     "rincian-pendapatan-beban",
-    periode
+    filterError ? null : filter
   );
   const pendapatanItems = data
     ? [...data.pendapatan.items].sort((a, b) => b.nilai - a.nilai)
@@ -561,12 +598,12 @@ function RincianPendapatanBebanSection() {
     <SectionShell
       title="Rincian Pendapatan & Beban"
       desc="Pendapatan per akun dan beban per golongan dari sumber yang sama dengan Laba Rugi."
-      filter={<PeriodeSelect value={periode} onChange={setPeriode} />}
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
     >
       <StateMsg loading={loading} error={error} />
-      {data && (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-4">
+      {data && !filterError && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="flex h-full min-w-0 flex-col rounded-xl border border-slate-200 p-4">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Pendapatan per Akun (Rp)</h3>
@@ -587,7 +624,7 @@ function RincianPendapatanBebanSection() {
               emptyText="Belum ada pendapatan pada periode ini"
             />
           </div>
-          <div className="rounded-xl border border-slate-200 p-4">
+          <div className="flex h-full min-w-0 flex-col rounded-xl border border-slate-200 p-4">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-slate-800">Beban per Golongan (Rp)</h3>
@@ -617,34 +654,33 @@ function RincianPendapatanBebanSection() {
 // ================= SECTION 5: BIAYA OPERASIONAL =================
 type BiayaData = { total: number; items: { kategori: string; nominal: number; count: number }[] };
 function BiayaOperasionalSection() {
-  const [periode, setPeriode] = useState("bulan-ini");
-  const { data, loading, error } = useSection<BiayaData>("biaya-operasional", periode);
+  const { filter, error: filterError, onChange } = useSectionFilter();
+  const { data, loading, error } = useSection<BiayaData>("biaya-operasional", filterError ? null : filter);
   return (
     <SectionShell
       title="Biaya Operasional"
       desc="Rincian beban operasional per kategori dari transaksi pengeluaran."
-      filter={<PeriodeSelect value={periode} onChange={setPeriode} />}
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
     >
       <StateMsg loading={loading} error={error} empty={!!data && data.items.length === 0} />
-      {data && data.items.length > 0 && (
+      {data && data.items.length > 0 && !filterError && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-xs text-slate-500">Total Biaya Operasional</div>
-            <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{formatRupiahDesimal(data.total)}</div>
+          <StatCard label="Total Biaya Operasional" value={data.total} />
+          <div className="rounded-xl border border-slate-200 p-4">
+            <ul className="space-y-3.5">
+              {data.items.map((it) => (
+                <li key={it.kategori}>
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="min-w-0 truncate font-medium text-slate-700" title={it.kategori}>{it.kategori}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-slate-500">{formatRupiahDesimal(it.nominal)} · {it.count}x</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-full rounded-full bg-emerald-600" style={{ width: `${data.total > 0 ? Math.max(2, (it.nominal / data.total) * 100) : 0}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-3">
-            {data.items.map((it) => (
-              <li key={it.kategori}>
-                <div className="flex items-center justify-between gap-2 text-sm">
-                  <span className="font-medium text-slate-700">{it.kategori}</span>
-                  <span className="text-xs text-slate-500">{formatRupiahDesimal(it.nominal)} · {it.count}x</span>
-                </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full rounded-full bg-emerald-600" style={{ width: `${data.total > 0 ? Math.max(2, (it.nominal / data.total) * 100) : 0}%` }} />
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </SectionShell>
@@ -652,31 +688,28 @@ function BiayaOperasionalSection() {
 }
 
 // ================= SECTION 6: AKUN TERPANTAU =================
-type AkunData = { akun: { kode: string; nama: string; bulanIni: number; tahunIni: number; countBulan?: number; countTahun?: number }[] };
+type AkunData = { akun: { kode: string; nama: string; saldo: number; count?: number }[] };
 function AkunTerpantauSection() {
-  const [periode, setPeriode] = useState("bulan-ini");
-  const { data, loading, error } = useSection<AkunData>("akun-terpantau", periode);
-  const tahun = periode === "tahun-ini";
+  const { filter, error: filterError, onChange } = useSectionFilter();
+  const { data, loading, error } = useSection<AkunData>("akun-terpantau", filterError ? null : filter);
   return (
     <SectionShell
       title="Daftar Akun Terpantau"
-      desc="Saldo akun penting: Kas/Bank/Tabungan (arus bersih) serta Piutang & Utang (sisa berjalan)."
-      filter={
-        <Select value={periode} onChange={(e) => setPeriode(e.target.value)} className="w-auto text-xs" aria-label="Filter periode akun">
-          <option value="bulan-ini">Bulan ini</option>
-          <option value="tahun-ini">Tahun ini</option>
-        </Select>
-      }
+      desc="Saldo akun penting per tanggal akhir: Kas/Bank/Tabungan, Piutang, dan Utang."
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
     >
       <StateMsg loading={loading} error={error} />
-      {data && (
+      {data && !filterError && (
         <PagedTable
-          head={<><TableHead>Akun COA</TableHead><TableHead className="text-right">Saldo {tahun ? "Tahun ini" : "Bulan ini"}</TableHead></>}
+          head={<><TableHead>Akun COA</TableHead><TableHead className="text-right">Saldo per {tanggalPendek(filter.sampai)}</TableHead></>}
           rows={data.akun}
           renderRow={(a) => (
             <TableRow key={a.kode}>
               <TableCell className="text-sm font-medium text-slate-700">{a.kode} - {a.nama}</TableCell>
-              <TableCell className="text-right text-sm tabular-nums">{formatRupiahDesimal(tahun ? a.tahunIni : a.bulanIni)}</TableCell>
+              <TableCell className="text-right text-sm tabular-nums">
+                {formatRupiahDesimal(a.saldo)}
+                {a.count !== undefined && <span className="ml-1 text-xs text-slate-500">({a.count} transaksi)</span>}
+              </TableCell>
             </TableRow>
           )}
         />
@@ -688,30 +721,16 @@ function AkunTerpantauSection() {
 // ================= SECTION 7: PRODUK TERLARIS =================
 type ProdukData = { items: { deskripsi: string; unit: string; qty: number; nilai: number; transaksi: number }[] };
 function ProdukTerlarisSection() {
-  const [periode, setPeriode] = useState("bulan-ini");
-  const [dari, setDari] = useState(todayYMD());
-  const [sampai, setSampai] = useState(todayYMD());
-  const extra = periode === "custom" ? `&dari=${dari}&sampai=${sampai}` : "";
-  const { data, loading, error } = useSection<ProdukData>("produk-terlaris", periode, extra);
+  const { filter, error: filterError, onChange } = useSectionFilter();
+  const { data, loading, error } = useSection<ProdukData>("produk-terlaris", filterError ? null : filter);
   return (
     <SectionShell
       title="Produk Terlaris"
       desc="Peringkat penjualan dari item Penagihan nyata, berdasarkan nilai tertinggi."
-      filter={
-        <>
-          <PeriodeSelect value={periode} onChange={setPeriode} options={PERIODE_PRODUK} />
-          {periode === "custom" && (
-            <span className="flex items-center gap-1.5 text-xs text-slate-500">
-              <Input type="date" value={dari} onChange={(e) => setDari(e.target.value)} className="h-9 w-auto text-xs" aria-label="Dari tanggal" />
-              <span>–</span>
-              <Input type="date" value={sampai} onChange={(e) => setSampai(e.target.value)} className="h-9 w-auto text-xs" aria-label="Sampai tanggal" />
-            </span>
-          )}
-        </>
-      }
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
     >
       <StateMsg loading={loading} error={error} empty={!!data && data.items.length === 0} />
-      {data && data.items.length > 0 && (
+      {data && data.items.length > 0 && !filterError && (
         <PagedTable
           head={<><TableHead>#</TableHead><TableHead>Produk</TableHead><TableHead className="text-right">Terjual</TableHead><TableHead className="text-right">Nilai</TableHead><TableHead className="text-right">Transaksi</TableHead></>}
           rows={data.items}
@@ -733,28 +752,24 @@ function ProdukTerlarisSection() {
 // ================= SECTION 8: PIUTANG USAHA =================
 type PiutangData = { saldo: number; count: number; items: { label: string; terbentuk: number; terlunasi: number; saldo: number }[] };
 function PiutangUsahaSection() {
-  const [periode, setPeriode] = useState("bulanan");
-  const { data, loading, error } = useSection<PiutangData>("piutang-usaha", periode);
+  const { filter, error: filterError, onChange } = useSectionFilter();
+  const { data, loading, error } = useSection<PiutangData>("piutang-usaha", filterError ? null : filter);
   return (
     <SectionShell
       title="Piutang Usaha"
-      desc="Saldo piutang berjalan serta piutang terbentuk vs pelunasan dari transaksi nyata."
-      filter={
-        <Select value={periode} onChange={(e) => setPeriode(e.target.value)} className="w-auto text-xs" aria-label="Filter piutang">
-          <option value="harian">Harian</option>
-          <option value="bulanan">Bulanan</option>
-        </Select>
-      }
+      desc="Saldo piutang per tanggal akhir serta piutang terbentuk vs pelunasan dari transaksi nyata."
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
     >
       <StateMsg loading={loading} error={error} />
-      {data && (
+      {data && !filterError && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <div className="text-xs font-medium text-slate-500">Saldo Piutang (belum lunas)</div>
-            <div className="mt-2 text-xl font-semibold tabular-nums text-amber-700">{formatRupiahDesimal(data.saldo)}</div>
-            <div className="mt-1 text-xs text-slate-500">{data.count} piutang terbuka</div>
-          </div>
-          <div>
+          <StatCard
+            label="Saldo Piutang"
+            value={data.saldo}
+            tone="amber"
+            sublabel={`Per ${tanggalPendek(filter.sampai)} · ${data.count} piutang terbuka`}
+          />
+          <div className="rounded-xl border border-slate-200 p-4">
             <div className="mb-2 text-xs font-medium text-slate-500">Perkembangan saldo piutang</div>
             <LineChart items={data.items} get={(it) => it.saldo} color="#16a34a" />
           </div>
@@ -767,38 +782,42 @@ function PiutangUsahaSection() {
 // ================= SECTION 9: KAS =================
 type KasData = { saldoBank: number; saldoJurnal: number; rekonsiliasi: { perlu: number; didukung: boolean }; items: { label: string; saldo: number }[] };
 function KasSection() {
-  const [periode, setPeriode] = useState("bulanan");
-  const { data, loading, error } = useSection<KasData>("kas", periode);
+  const { filter, error: filterError, onChange } = useSectionFilter();
+  const { data, loading, error } = useSection<KasData>("kas", filterError ? null : filter);
   return (
     <SectionShell
       title="Kas"
-      desc="Posisi kas dari transaksi Kas & Bank. Rekonsiliasi belum didukung sistem."
-      filter={
-        <Select value={periode} onChange={(e) => setPeriode(e.target.value)} className="w-auto text-xs" aria-label="Filter kas">
-          <option value="harian">Harian</option>
-          <option value="bulanan">Bulanan</option>
-        </Select>
-      }
+      desc="Posisi saldo per tanggal akhir dan pergerakan kas dari transaksi Kas & Bank. Rekonsiliasi belum didukung sistem."
+      filter={<PeriodeFilter value={filter} onChange={onChange} error={filterError} />}
     >
       <StateMsg loading={loading} error={error} />
-      {data && (
+      {data && !filterError && (
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="text-xs text-slate-500">Saldo di Bank</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{formatRupiahDesimal(data.saldoBank)}</div>
-            </div>
-            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-              <div className="text-xs text-slate-500">Saldo Kas & Bank (dari transaksi)</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-green-700">{formatRupiahDesimal(data.saldoJurnal)}</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="text-xs text-slate-500">Perlu Rekonsiliasi</div>
-              <div className="mt-1 text-xl font-semibold tabular-nums text-slate-900">{data.rekonsiliasi.perlu} transaksi</div>
-              <div className="mt-1 text-xs text-slate-500">Fitur rekonsiliasi belum tersedia</div>
-            </div>
+            <StatCard
+              label="Saldo di Bank"
+              value={data.saldoBank}
+              sublabel={`Per ${tanggalPendek(filter.sampai)}`}
+            />
+            <StatCard
+              label="Saldo Kas & Bank"
+              value={data.saldoJurnal}
+              tone="green"
+              sublabel={`Per ${tanggalPendek(filter.sampai)}`}
+            />
+            <StatCard
+              label="Perlu Rekonsiliasi"
+              sublabel="Fitur rekonsiliasi belum tersedia"
+              tone="neutral"
+            >
+              <div className="mt-1 whitespace-nowrap text-[clamp(0.9rem,8cqw,1.2rem)] font-semibold leading-tight tracking-tight tabular-nums text-slate-900">
+                {data.rekonsiliasi.perlu} transaksi
+              </div>
+            </StatCard>
           </div>
-          <LineChart items={data.items} get={(it) => it.saldo} color="#16a34a" />
+          <div className="rounded-xl border border-slate-200 p-4">
+            <LineChart items={data.items} get={(it) => it.saldo} color="#16a34a" />
+          </div>
         </div>
       )}
     </SectionShell>
@@ -851,10 +870,10 @@ function KarirSummarySection() {
 
 export function DashboardKeuangan() {
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="min-w-0 space-y-5 lg:space-y-6">
       <KarirSummarySection />
       <ArusKasSection />
-      <div className="grid gap-4 sm:gap-6 xl:grid-cols-2">
+      <div className="grid min-w-0 gap-4 sm:gap-6 xl:grid-cols-2">
         <TerhutangSection section="penjualan-terhutang" title="Penjualan Terhutang" desc="Status piutang penjualan (belum, telat, lunas) pada periode." />
         <TerhutangSection section="tagihan-belum-dibayar" title="Tagihan Belum Dibayar" desc="Status hutang usaha (belum, telat, lunas) pada periode." />
       </div>

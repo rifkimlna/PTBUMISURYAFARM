@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { formatRupiahDesimal, formatNominalDesimal } from "@/lib/format-keuangan";
+import { useAutoApplyFilter } from "@/lib/use-auto-filter";
 import {
   DAFTAR_PEMBELIAN_PERIODE_LABEL,
   type DaftarPembelianPeriode,
@@ -119,6 +120,11 @@ export function DaftarPembelianContent() {
   const [filterError, setFilterError] = useState("");
   const [menuEkspor, setMenuEkspor] = useState(false);
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
+
+  useAutoApplyFilter(draft, applied, setApplied, setFilterError);
+  useEffect(() => {
+    setPage(1);
+  }, [applied]);
 
   const queryFor = useCallback((f: Draft, p: number) => {
     const q = new URLSearchParams({
@@ -233,7 +239,7 @@ export function DaftarPembelianContent() {
                 type="date"
                 value={draft.dari}
                 onChange={(e) => {
-                  setDraft((d) => ({ ...d, dari: e.target.value }));
+                  setDraft((d) => ({ ...d, dari: e.target.value, periode: "custom" }));
                   setFilterError("");
                 }}
                 className="h-10 text-sm"
@@ -248,7 +254,7 @@ export function DaftarPembelianContent() {
                 type="date"
                 value={draft.sampai}
                 onChange={(e) => {
-                  setDraft((d) => ({ ...d, sampai: e.target.value }));
+                  setDraft((d) => ({ ...d, sampai: e.target.value, periode: "custom" }));
                   setFilterError("");
                 }}
                 className="h-10 text-sm"

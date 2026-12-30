@@ -17,6 +17,10 @@ const nominalFormater = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 2,
 });
 
+const nominalBulatFormater = new Intl.NumberFormat("id-ID", {
+  maximumFractionDigits: 0,
+});
+
 const kuantitasFormater = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 2,
 });
@@ -42,6 +46,13 @@ export function formatNominalDesimal(value: NilaiKeuangan): string {
 export function formatRupiahDesimal(value: NilaiKeuangan): string {
   const num = keAngka(value);
   return `${num < 0 ? "-" : ""}Rp ${nominalFormater.format(Math.abs(num))}`;
+}
+
+// Contoh: 123456789 -> "Rp 123.456.789"
+export function formatRupiahBulat(value: NilaiKeuangan): string {
+  const num = keAngka(value);
+  const rounded = Math.round(num);
+  return `${rounded < 0 ? "-" : ""}Rp ${nominalBulatFormater.format(Math.abs(rounded))}`;
 }
 
 // Contoh kuantitas transaksi: 1.5 -> "1,5", 1.25 -> "1,25"

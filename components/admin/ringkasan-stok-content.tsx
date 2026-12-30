@@ -30,6 +30,15 @@ export function RingkasanStokContent() {
   const [dl, setDl] = useState<"pdf" | "xlsx" | null>(null);
   const [terakhirDiperbarui, setTerakhirDiperbarui] = useState<Date | null>(null);
 
+  useEffect(() => {
+    if (!draftTanggal) {
+      setFilterError("Isi tanggal terlebih dahulu");
+      return;
+    }
+    setFilterError("");
+    setApplied(draftTanggal);
+  }, [draftTanggal]);
+
   const queryFor = useCallback((tanggal: string) => {
     return new URLSearchParams({ tanggal }).toString();
   }, []);
